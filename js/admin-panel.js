@@ -61,7 +61,11 @@ import {
 } from './i18n.js';
 import { renderQrSvg } from './qr-svg.js';
 import { createPinCanvas } from './pin-canvas.js';
-import { downloadVoucherCardPng } from './voucher-card.js';
+import {
+  downloadVoucherCardPng,
+  renderVoucherCardPngBase64,
+  renderVoucherCardPngBlob,
+} from './voucher-card.js';
 
 const PENDING_ADMIN_TICKET_KEY = 'mendtrack_pending_admin_ticket';
 const PENDING_ADMIN_INVITE_KEY = 'mendtrack_pending_admin_invite';
@@ -9556,7 +9560,7 @@ function handleVoucherPrint() {
   window.print();
 }
 
-function handleVoucherShareWa() {
+async function handleVoucherShareWa() {
   if (!currentVoucherModalRecord) return;
   const data = getVoucherFormDraftData();
   const phone = normalizePhone(data.customer_phone || currentVoucherModalRecord.customer_phone || '');
@@ -9564,6 +9568,9 @@ function handleVoucherShareWa() {
     setVoucherFeedback(t('voucher.phoneMissingWarn'), 'warn');
     return;
   }
+  const waBtn = document.getElementById('voucher-share-wa-btn');
+  if (waBtn) waBtn.disabled = true;
+
   const p = buildVoucherCardPayload();
   const msg = t('voucher.waShareMessage', {
     customer: p.customerName,
@@ -9573,7 +9580,64 @@ function handleVoucherShareWa() {
     expiry: p.expiryLabel,
     trackingUrl: p.trackingUrl,
   });
-  window.location.href = buildWhatsAppLink(phone, msg);
+
+  try {
+    const { blob, file, fileName } = await renderVoucherCardPngBlob(p);
+    const isMobilePointer =
+      (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) ||
+      /Android|iPhone|iPad/i.test(navigator.userAgent || '');
+
+    if (
+      isMobilePointer &&
+      file &&
+      typeof navigator.share === 'function' &&
+      typeof navigator.canShare === 'function' &&
+      navigator.canShare({ files: [file] })
+    ) {
+      try {
+        await navigator.share({
+          title: p.workshopName,
+          text: msg,
+          files: [file],
+        });
+        setVoucherFeedback(t('voucher.waSharedNative'), 'ok');
+        return;
+      } catch (shareErr) {
+        if (shareErr?.name === 'AbortError') return;
+      }
+    }
+
+    let copiedPng = false;
+    if (
+      navigator.clipboard &&
+      typeof navigator.clipboard.write === 'function' &&
+      typeof window.ClipboardItem === 'function'
+    ) {
+      try {
+        await navigator.clipboard.write([new window.ClipboardItem({ 'image/png': blob })]);
+        copiedPng = true;
+      } catch (_) {
+        copiedPng = false;
+      }
+    }
+
+    if (!copiedPng) {
+      await downloadVoucherCardPng(p);
+      setVoucherFeedback(t('voucher.waDownloadedPngHint', { file: fileName }), 'ok');
+    } else {
+      setVoucherFeedback(t('voucher.waCopiedPngHint'), 'ok');
+    }
+
+    const waUrl = buildWhatsAppLink(phone, msg);
+    const opened = window.open(waUrl, '_blank', 'noopener,noreferrer');
+    if (!opened) {
+      window.location.href = waUrl;
+    }
+  } catch (_) {
+    window.location.href = buildWhatsAppLink(phone, msg);
+  } finally {
+    if (waBtn) waBtn.disabled = false;
+  }
 }
 
 async function handleVoucherSendEmail() {
@@ -9608,14 +9672,25 @@ async function handleVoucherSendEmail() {
       currentVoucherModalRecord.customer_email = email;
     }
 
+    let voucherPngBase64 = '';
+    try {
+      const rendered = await renderVoucherCardPngBase64(buildVoucherCardPayload());
+      voucherPngBase64 = rendered.base64 || '';
+    } catch (_) {
+      voucherPngBase64 = '';
+    }
+
     const res = await dispatchTransactionalEmail({
       tenant_id: tenantId,
       event_type: 'voucher_issued',
       voucher_id: currentVoucherModalRecord.id,
+      voucher_png_base64: voucherPngBase64 || undefined,
     });
 
     if (res?.status === 'sent') {
-      setVoucherFeedback(t('voucher.emailSent', { email: res.recipient_email || email }), 'ok');
+      const sentKey = res.has_attachment ? 'voucher.emailSent' : 'voucher.emailSentTextOnly';
+      setVoucherFeedback(t(sentKey, { email: res.recipient_email || email }), 'ok');
+      if (currentAppPage === 'reports') renderReports();
     } else if (res?.status === 'skipped') {
       setVoucherFeedback(t('voucher.emailSkipped'), 'warn');
     } else {

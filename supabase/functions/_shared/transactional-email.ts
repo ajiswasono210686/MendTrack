@@ -19,6 +19,12 @@ export interface EmailEnvConfig {
   appBaseUrl: string;
 }
 
+export interface EmailAttachment {
+  filename: string;
+  content: string;
+  content_type?: string;
+}
+
 export interface SendAndLogParams {
   tenantId: string;
   eventType: TransactionalEventType;
@@ -32,6 +38,7 @@ export interface SendAndLogParams {
   relatedEntityId?: string | null;
   createdBy?: string | null;
   skipEmailLog?: boolean;
+  attachments?: EmailAttachment[];
 }
 
 export interface SendAndLogResult {
@@ -227,6 +234,9 @@ export async function sendResendEmailAndLog(
     const safeReplyTo = normalizeEmail(params.replyTo);
     if (safeReplyTo && isValidEmail(safeReplyTo)) {
       payload.reply_to = safeReplyTo;
+    }
+    if (Array.isArray(params.attachments) && params.attachments.length > 0) {
+      payload.attachments = params.attachments;
     }
 
     const res = await fetch(RESEND_ENDPOINT, {

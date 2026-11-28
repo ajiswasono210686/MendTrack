@@ -378,6 +378,28 @@ Deno.serve(async (req: Request) => {
       trackingUrl,
     });
 
+    const rawPngBase64 = String(body.voucher_png_base64 || "")
+      .trim()
+      .replace(/^data:image\/png;base64,/i, "")
+      .replace(/\s+/g, "");
+    const safeVoucherFileCode =
+      String(voucher.code || "CARD")
+        .trim()
+        .toUpperCase()
+        .replace(/[^A-Z0-9_-]/g, "") || "CARD";
+    const attachments =
+      rawPngBase64.startsWith("iVBORw0KGgo") &&
+      rawPngBase64.length <= 2_500_000 &&
+      /^[A-Za-z0-9+/=]+$/.test(rawPngBase64)
+        ? [
+            {
+              filename: `voucher-${safeVoucherFileCode}.png`,
+              content: rawPngBase64,
+              content_type: "image/png",
+            },
+          ]
+        : [];
+
     const result = await sendResendEmailAndLog(supabaseAdmin, {
       tenantId: tenant.id,
       eventType: "voucher_issued",
@@ -389,6 +411,7 @@ Deno.serve(async (req: Request) => {
       replyTo: tenant.notification_email || null,
       createdBy: caller.id,
       skipEmailLog: true,
+      attachments,
     });
 
     await supabaseAdmin
@@ -409,6 +432,7 @@ Deno.serve(async (req: Request) => {
         status: result.status,
         reason: result.reason || null,
         recipient_email: recipient,
+        has_attachment: attachments.length > 0,
         provider_message_id: result.provider_message_id || null,
       },
       origin,
