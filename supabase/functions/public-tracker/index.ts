@@ -132,17 +132,32 @@ Deno.serve(async (req: Request) => {
   }
 
   if (action === "profile") {
-    const { data: servicesData, error: servicesError } = await supabaseAdmin
-      .from("services")
-      .select("id, name, service_category, estimated_minutes, base_price")
-      .eq("tenant_id", tenant.id)
-      .eq("is_active", true)
-      .order("sort_order", { ascending: true })
-      .order("name", { ascending: true });
+    const [{ data: servicesData, error: servicesError }, entRes] = await Promise.all([
+      supabaseAdmin
+        .from("services")
+        .select("id, name, service_category, estimated_minutes, base_price")
+        .eq("tenant_id", tenant.id)
+        .eq("is_active", true)
+        .order("sort_order", { ascending: true })
+        .order("name", { ascending: true }),
+      supabaseAdmin.rpc("get_tenant_entitlement_status", { p_tenant_id: tenant.id }),
+    ]);
+
+    // Non-blocking privacy-safe daily visit counter (zero visitor PII).
+    try {
+      await supabaseAdmin.rpc("increment_tracker_visit", { p_tenant_id: tenant.id });
+    } catch {
+      // Never block public tracking response if metrics upsert fails.
+    }
 
     if (servicesError) {
       console.error("public-tracker services query failed:", servicesError.message);
     }
+
+    const ent = entRes?.data && typeof entRes.data === "object" ? (entRes.data as Record<string, unknown>) : null;
+    const visualQuoteEnabled = ent
+      ? Boolean(ent.is_active_subscription) && ent.allow_visual_quotes !== false
+      : true;
 
     const services = Array.isArray(servicesData)
       ? servicesData.map((svc) => ({
@@ -168,6 +183,7 @@ Deno.serve(async (req: Request) => {
           locale: tenant.locale || "id",
           currency: tenant.currency || "IDR",
           timezone: tenant.timezone || "Asia/Jakarta",
+          visual_quote_enabled: visualQuoteEnabled,
         },
         services,
       },

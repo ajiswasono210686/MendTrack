@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#F5F2EB" />
   <link rel="manifest" href="/manifest.webmanifest" />
-  <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
-  <link rel="icon" href="/icons/icon-192.png" type="image/png" />
-  <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+  <link rel="icon" href="/icons/app-icon-32.png" sizes="32x32" type="image/png" />
+  <link rel="icon" href="/icons/icon-192.png" sizes="192x192" type="image/png" />
+  <link rel="apple-touch-icon" href="/icons/app-icon-180.png" />
   <title>Lacak Status Pengerjaan | MendTrack</title>
   <meta name="description" content="Portal pelacakan status pengerjaan reparasi, vermak, dan custom pakaian di workshop." />
 
@@ -29,8 +29,8 @@
   <header class="mt-header-dark sticky top-0 z-30 no-print">
     <div class="max-w-3xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
       <a id="tracker-brand-link" href="/" class="flex items-center gap-2.5 min-w-0 min-h-11">
-        <div data-store-logo class="mt-store-logo w-10 h-10">
-          <i data-lucide="scissors" class="w-5 h-5" aria-hidden="true"></i>
+        <div data-store-logo class="mt-store-logo mt-brand-tile w-10 h-10">
+          <img src="/icons/icon-192.png" alt="MendTrack" width="40" height="40" class="w-full h-full object-contain" />
         </div>
         <span data-store-name class="font-bold tracking-tight text-base truncate">MendTrack</span>
       </a>
@@ -200,6 +200,17 @@
     <div id="tracking-result" class="hidden space-y-4"></div>
 
     <section id="quote-intake-section" class="hidden space-y-4" aria-labelledby="intake-form-heading">
+      <div id="quote-unavailable-card" class="hidden mt-card p-6 text-center space-y-3">
+        <h2 data-i18n="tracker.quoteUnavailableTitle" class="text-base font-bold mt-text">Formulir estimasi visual belum tersedia</h2>
+        <p data-i18n="tracker.quoteUnavailableDesc" class="text-xs sm:text-sm mt-muted max-w-md mx-auto leading-relaxed">Workshop ini saat ini hanya membuka pelacakan order aktif. Silakan hubungi workshop langsung melalui WhatsApp untuk menanyakan estimasi reparasi.</p>
+        <div>
+          <a id="quote-unavailable-wa-btn" href="#" target="_blank" rel="noopener noreferrer" class="hidden mt-btn mt-btn-success text-xs sm:text-sm inline-flex">
+            <i data-lucide="message-circle" class="w-4 h-4" aria-hidden="true"></i>
+            <span data-i18n="tracker.quoteUnavailableWaBtn">Tanya Estimasi via WhatsApp</span>
+          </a>
+        </div>
+      </div>
+
       <div id="intake-services-card" class="hidden mt-card p-5 space-y-3">
         <div>
           <h2 data-i18n="intake.servicesHeading" class="text-sm font-bold mt-text">Layanan tersedia di workshop</h2>

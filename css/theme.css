@@ -463,6 +463,10 @@ html[data-theme="dark"] .mt-badge-offline .mt-badge-dot { background: #FDA4AF; }
   flex: none;
 }
 
+.mt-store-logo.mt-brand-tile {
+  background-color: transparent;
+}
+
 .mt-theme-toggle {
   display: inline-flex;
   align-items: center;
@@ -598,6 +602,8 @@ html[data-theme="dark"] .mt-badge-offline .mt-badge-dot { background: #FDA4AF; }
   background-color: var(--mt-hero-bg);
   color: var(--mt-hero-ink);
   border-bottom: 1px dashed rgba(244, 177, 131, 0.45);
+  border-top-left-radius: 11px;
+  border-top-right-radius: 11px;
 }
 
 .mt-popover {
@@ -606,6 +612,22 @@ html[data-theme="dark"] .mt-badge-offline .mt-badge-dot { background: #FDA4AF; }
   border-radius: 12px;
   color: var(--mt-ink);
   box-shadow: var(--mt-shadow-elevated);
+}
+
+.mt-date-popover {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 80;
+  width: min(330px, calc(100vw - 48px));
+  max-width: calc(100vw - 32px);
+}
+
+@media (min-width: 640px) {
+  .mt-date-popover-end {
+    left: auto;
+    right: 0;
+  }
 }
 
 .mt-toast {
@@ -3032,22 +3054,6 @@ html[data-theme="dark"] .mt-warranty-banner {
   border-color: #0f766e;
 }
 
-.mt-warranty-check-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 44px;
-  padding: 8px 14px;
-  cursor: pointer;
-}
-
-.mt-warranty-check-row input[type="checkbox"] {
-  width: 18px;
-  height: 18px;
-  accent-color: #0f766e;
-  flex-shrink: 0;
-}
-
 .mt-discount-row {
   color: #166534;
 }
@@ -3096,6 +3102,220 @@ html[data-theme="dark"] .mt-discount-row {
     page-break-inside: avoid;
   }
 }
+
+/* Stage 7: Billing, Fair-Use Meters, Subscription Banners, & Super Admin (/hq) */
+.mt-billing-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  margin-bottom: 16px;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+.mt-billing-banner-info {
+  background-color: var(--mt-surface-muted);
+  border: 1px solid var(--mt-border);
+  color: var(--mt-ink);
+}
+
+.mt-billing-banner-warn {
+  background-color: #FEF3C7;
+  border: 1px solid #D97706;
+  color: #78350F;
+}
+
+.mt-billing-banner-danger {
+  background-color: #FFE4E6;
+  border: 1px solid #BE123C;
+  color: #881337;
+}
+
+html[data-theme="dark"] .mt-billing-banner-warn {
+  background-color: #5C3D0E;
+  border-color: #D97706;
+  color: #FEF3C7;
+}
+
+html[data-theme="dark"] .mt-billing-banner-danger {
+  background-color: #6B1C2D;
+  border-color: #F43F5E;
+  color: #FFE4E6;
+}
+
+.mt-billing-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+@media (min-width: 1024px) {
+  .mt-billing-grid {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+.mt-meter-track {
+  width: 100%;
+  height: 10px;
+  border-radius: 6px;
+  background-color: var(--mt-surface-muted);
+  border: 1px solid var(--mt-border);
+  overflow: hidden;
+}
+
+.mt-meter-fill {
+  height: 100%;
+  background-color: var(--mt-accent);
+  transition: width 150ms ease;
+}
+
+.mt-meter-fill-warn {
+  background-color: #B45309;
+}
+
+.mt-meter-fill-danger {
+  background-color: #9F1239;
+}
+
+html[data-theme="dark"] .mt-meter-fill-warn {
+  background-color: #F59E0B;
+}
+
+html[data-theme="dark"] .mt-meter-fill-danger {
+  background-color: #FB7185;
+}
+
+.mt-plan-price-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+@media (min-width: 640px) {
+  .mt-plan-price-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.mt-plan-price-box {
+  border: 1px solid var(--mt-border);
+  border-radius: 10px;
+  padding: 16px;
+  background-color: var(--mt-bg);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.mt-plan-price-box.is-featured {
+  border-color: var(--mt-accent);
+}
+
+.mt-hq-shell {
+  max-width: 80rem;
+  margin: 0 auto;
+  padding: 20px 16px 48px;
+}
+
+.mt-hq-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  border-bottom: 1px solid var(--mt-border);
+  padding-bottom: 12px;
+  margin-bottom: 20px;
+}
+
+.mt-hq-tab {
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--mt-border);
+  background-color: var(--mt-surface);
+  color: var(--mt-ink);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.mt-hq-tab:hover {
+  background-color: var(--mt-surface-muted);
+}
+
+.mt-hq-tab.is-active {
+  background-color: var(--mt-accent);
+  border-color: var(--mt-accent);
+  color: #FFFDF9;
+}
+
+html[data-theme="dark"] .mt-hq-tab.is-active {
+  color: #101623;
+}
+
+.mt-hq-kpi-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+
+@media (min-width: 640px) {
+  .mt-hq-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .mt-hq-kpi-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.mt-hq-two-col {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+@media (min-width: 1024px) {
+  .mt-hq-two-col {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.mt-hq-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.mt-hq-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8125rem;
+}
+
+.mt-hq-table th,
+.mt-hq-table td {
+  padding: 12px 14px;
+  text-align: left;
+  border-bottom: 1px solid var(--mt-border);
+  vertical-align: top;
+}
+
+.mt-hq-table th {
+  font-weight: 700;
+  color: var(--mt-text-muted);
+  background-color: var(--mt-surface-muted);
+  white-space: nowrap;
+}
+
 
 
 

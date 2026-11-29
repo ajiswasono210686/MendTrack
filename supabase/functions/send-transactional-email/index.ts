@@ -167,6 +167,23 @@ Deno.serve(async (req: Request) => {
     return jsonResponse({ ok: false, error: "Hanya Owner atau Admin yang dapat mengirim email ini." }, origin, 403);
   }
 
+  const { data: entData } = await supabaseAdmin.rpc("get_tenant_entitlement_status", {
+    p_tenant_id: tenant.id,
+  });
+  const ent = entData && typeof entData === "object" ? (entData as Record<string, unknown>) : null;
+  if (ent && (!ent.is_active_subscription || ent.allow_transactional_emails === false)) {
+    return jsonResponse(
+      {
+        ok: true,
+        event_type: eventType,
+        status: "skipped",
+        reason: "subscription_expired",
+      },
+      origin,
+      200
+    );
+  }
+
   if (eventType === "team_invite") {
     const invitationId = String(body.invitation_id || "").trim();
     if (!UUID_REGEX.test(invitationId)) {

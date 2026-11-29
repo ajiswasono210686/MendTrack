@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#F5F2EB" />
   <link rel="manifest" href="/manifest.webmanifest" />
-  <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
-  <link rel="icon" href="/icons/icon-192.png" type="image/png" />
-  <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+  <link rel="icon" href="/icons/app-icon-32.png" sizes="32x32" type="image/png" />
+  <link rel="icon" href="/icons/icon-192.png" sizes="192x192" type="image/png" />
+  <link rel="apple-touch-icon" href="/icons/app-icon-180.png" />
   <script>try{if(localStorage.getItem("mendtrack-sidebar")==="collapsed")document.documentElement.dataset.sidebar="collapsed"}catch(_){}</script>
   <title>MendTrack Admin | Manajemen Order Workshop</title>
 
@@ -30,8 +30,8 @@
 
   <section id="auth-loading-screen" role="status" aria-live="polite" class="mt-auth min-h-screen flex items-center justify-center p-4">
     <div class="w-full max-w-md mt-modal-panel p-6 sm:p-8 text-center space-y-3">
-      <div class="mt-store-logo w-11 h-11 mx-auto">
-        <i data-lucide="scissors" class="w-6 h-6" aria-hidden="true"></i>
+      <div class="mt-store-logo mt-brand-tile w-11 h-11 mx-auto">
+        <img src="/icons/icon-192.png" alt="MendTrack" width="44" height="44" class="w-full h-full object-contain" />
       </div>
       <h2 data-i18n="admin.authCheckingTitle" class="text-base font-bold mt-text">Memeriksa sesi akun workshop...</h2>
       <p data-i18n="admin.authCheckingDesc" class="text-xs mt-muted">Mohon tunggu sebentar, sedang memuat ruang kerja Anda.</p>
@@ -41,8 +41,8 @@
   <section id="auth-screen" aria-labelledby="auth-heading" class="hidden mt-auth min-h-screen flex items-center justify-center p-4">
     <div class="w-full max-w-md mt-modal-panel p-6 sm:p-8">
       <div class="flex items-center gap-3 mb-5 pb-4 mt-seam-b">
-        <div data-store-logo class="mt-store-logo w-11 h-11">
-          <i data-lucide="scissors" class="w-6 h-6" aria-hidden="true"></i>
+        <div data-store-logo class="mt-store-logo mt-brand-tile w-11 h-11">
+          <img src="/icons/icon-192.png" alt="MendTrack" width="44" height="44" class="w-full h-full object-contain" />
         </div>
         <div class="min-w-0">
           <h2 id="auth-heading" data-i18n="admin.authHeading" class="text-xl font-extrabold tracking-tight mt-text">MendTrack Admin</h2>
@@ -472,6 +472,39 @@
     </div>
   </section>
 
+  <section id="paused-team-screen" class="hidden min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-md mt-card p-6 sm:p-8 space-y-5">
+      <div class="flex items-start gap-3">
+        <div class="w-11 h-11 rounded-lg flex items-center justify-center shrink-0" style="background-color: var(--mt-surface-muted); color: var(--mt-accent);">
+          <i data-lucide="pause-circle" class="w-6 h-6" aria-hidden="true"></i>
+        </div>
+        <div>
+          <h2 data-i18n="pausedTeam.title" class="text-lg font-extrabold mt-text">Akses Tim Dijeda Sementara</h2>
+          <p id="paused-team-email" class="text-xs font-mono-code mt-muted mt-0.5"></p>
+        </div>
+      </div>
+      <p id="paused-team-desc" class="text-sm mt-muted leading-relaxed"></p>
+      <div class="flex flex-wrap gap-2.5 pt-2">
+        <button type="button" id="paused-team-refresh-btn" class="mt-btn mt-btn-primary flex-1 text-xs sm:text-sm">
+          <i data-lucide="refresh-cw" class="w-4 h-4" aria-hidden="true"></i>
+          <span data-i18n="pausedTeam.refreshBtn">Periksa Status Lagi</span>
+        </button>
+        <button type="button" id="paused-team-logout-btn" class="mt-btn mt-btn-secondary text-xs sm:text-sm">
+          <i data-lucide="log-out" class="w-4 h-4" aria-hidden="true"></i>
+          <span data-i18n="common.logout">Keluar</span>
+        </button>
+      </div>
+      <div class="pt-4 mt-seam-t flex items-center justify-end gap-2">
+        <button type="button" class="mt-lang-toggle" data-mt-lang-toggle aria-label="Bahasa saat ini: Indonesia. Ganti ke English" title="Bahasa: Indonesia (klik untuk English)">
+          <span class="is-active">ID</span><span class="mt-lang-sep" aria-hidden="true">/</span><span>EN</span>
+        </button>
+        <button type="button" class="mt-theme-toggle" data-mt-theme-toggle aria-label="Aktifkan mode gelap" title="Mode gelap">
+          <i data-lucide="moon" aria-hidden="true"></i><span class="mt-theme-label">Gelap</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
   <div id="admin-workspace" class="hidden min-h-screen flex flex-col">
 
     <aside id="admin-sidebar" class="mt-sidebar no-print" data-i18n-aria-label="sidebar.aria" aria-label="Menu samping">
@@ -481,8 +514,8 @@
       <div class="mt-sb-inner">
         <div class="mt-sb-top">
           <div class="mt-sb-brand">
-            <div data-store-logo id="header-store-logo-wrap" class="mt-store-logo mt-sb-logo">
-              <i data-lucide="scissors" class="w-5 h-5" aria-hidden="true"></i>
+            <div data-store-logo id="header-store-logo-wrap" class="mt-store-logo mt-brand-tile mt-sb-logo">
+              <img src="/icons/icon-192.png" alt="MendTrack" width="36" height="36" class="w-full h-full object-contain" />
             </div>
             <div class="mt-sb-brandtext">
               <span data-store-name id="header-store-name" class="mt-sb-name">MendTrack</span>
@@ -542,6 +575,9 @@
           <button type="button" class="mt-sb-item" data-app-page="team" data-i18n-title="nav.team" data-i18n-aria-label="nav.team" title="Tim &amp; Peran" aria-label="Tim dan Peran">
             <i data-lucide="users" aria-hidden="true"></i><span data-i18n="nav.team" class="mt-sb-label">Tim &amp; Peran</span>
           </button>
+          <button type="button" class="mt-sb-item" data-app-page="billing" data-i18n-title="nav.billing" data-i18n-aria-label="nav.billing" title="Langganan" aria-label="Langganan">
+            <i data-lucide="credit-card" aria-hidden="true"></i><span data-i18n="nav.billing" class="mt-sb-label">Langganan</span>
+          </button>
           <button type="button" id="open-store-settings-btn" data-i18n-title="nav.storeSettings" data-i18n-aria-label="nav.storeSettings" title="Pengaturan Toko" aria-label="Pengaturan Toko" class="mt-sb-item">
             <i data-lucide="settings-2" aria-hidden="true"></i><span data-i18n="nav.storeSettings" class="mt-sb-label">Pengaturan Toko</span>
           </button>
@@ -592,6 +628,11 @@
       <div id="workspace-invite-ok-banner" role="status" aria-live="polite" class="hidden p-4 mt-notice-ok flex items-center justify-between gap-3 text-xs">
         <p id="workspace-invite-ok-text" class="font-semibold"></p>
         <button type="button" id="workspace-invite-ok-dismiss-btn" data-i18n="invite.dismissBtn" class="mt-btn mt-btn-secondary text-xs shrink-0">Tutup Pemberitahuan</button>
+      </div>
+
+      <div id="billing-status-banner" role="status" aria-live="polite" class="hidden mt-billing-banner">
+        <p id="billing-status-banner-text" class="font-medium"></p>
+        <button type="button" id="billing-status-banner-btn" data-i18n="billing.bannerManageBtn" class="mt-btn mt-btn-primary text-xs shrink-0">Kelola Langganan</button>
       </div>
 
       <div class="pb-3 mt-seam-b">
@@ -655,8 +696,11 @@
       <section id="daily-workload-section" class="mt-calendar-card p-4 sm:p-5 space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h2 data-i18n="workload.heading" class="text-lg font-bold mt-text">Beban Kerja Harian</h2>
-            <p data-i18n="workload.desc" class="text-xs mt-muted mt-0.5">Beban kerja dihitung berdasarkan target selesai setiap order aktif.</p>
+            <div class="flex flex-wrap items-center gap-2">
+              <h2 data-i18n="workload.heading" class="text-lg font-bold mt-text">Beban Kerja Harian</h2>
+              <span id="workload-daily-capacity-badge" class="mt-badge mt-badge-received font-mono-code"></span>
+            </div>
+            <p data-i18n="workload.desc" class="text-xs mt-muted mt-0.5">Beban kerja dihitung berdasarkan target selesai setiap order aktif terhadap total jam-orang tim.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <button type="button" id="workload-prev-month" class="mt-calendar-nav" data-i18n-aria-label="common.prevMonth" aria-label="Bulan sebelumnya">
@@ -1035,6 +1079,131 @@
         </section>
       </section>
 
+      <section id="billing-page" class="hidden space-y-5">
+        <div id="billing-return-notice" role="status" aria-live="polite" class="hidden p-4 mt-notice-ok text-xs font-medium"></div>
+
+        <div class="mt-billing-grid">
+          <section class="mt-card p-5 space-y-4" aria-labelledby="billing-status-heading">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <h3 id="billing-status-heading" data-i18n="billing.currentPlanHeading" class="text-sm font-bold mt-text">Status Langganan Saat Ini</h3>
+                <p id="billing-plan-name" class="text-lg font-extrabold mt-text mt-1">MendTrack Pro</p>
+              </div>
+              <span id="billing-status-badge" class="mt-badge">-</span>
+            </div>
+            <dl class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs pt-3 mt-seam-t">
+              <div>
+                <dt data-i18n="billing.validUntil" class="mt-muted">Berlaku hingga</dt>
+                <dd id="billing-valid-until" class="font-mono-code font-bold mt-text mt-0.5">-</dd>
+              </div>
+              <div>
+                <dt data-i18n="billing.providerLabel" class="mt-muted">Jalur pembayaran</dt>
+                <dd id="billing-provider-label" class="font-semibold mt-text mt-0.5">-</dd>
+              </div>
+            </dl>
+          </section>
+
+          <section class="mt-card p-5 space-y-4" aria-labelledby="billing-usage-heading">
+            <h3 id="billing-usage-heading" data-i18n="billing.usageHeading" class="text-sm font-bold mt-text">Pemakaian Fair-Use Workshop</h3>
+            <div class="space-y-3 text-xs">
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span data-i18n="billing.usageOrders" class="mt-muted">Order bulan ini</span>
+                  <span id="billing-usage-orders-val" class="font-mono-code font-semibold mt-text">-</span>
+                </div>
+                <div class="mt-meter-track"><div id="billing-usage-orders-bar" class="mt-meter-fill" style="width: 0%;"></div></div>
+              </div>
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span data-i18n="billing.usageTeam" class="mt-muted">Anggota tim &amp; undangan aktif</span>
+                  <span id="billing-usage-team-val" class="font-mono-code font-semibold mt-text">-</span>
+                </div>
+                <div class="mt-meter-track"><div id="billing-usage-team-bar" class="mt-meter-fill" style="width: 0%;"></div></div>
+              </div>
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span data-i18n="billing.usageStorage" class="mt-muted">Penyimpanan foto pakaian</span>
+                  <span id="billing-usage-storage-val" class="font-mono-code font-semibold mt-text">-</span>
+                </div>
+                <div class="mt-meter-track"><div id="billing-usage-storage-bar" class="mt-meter-fill" style="width: 0%;"></div></div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <section class="mt-card p-5 space-y-4" aria-labelledby="billing-plan-card-heading">
+          <div>
+            <h3 id="billing-plan-card-heading" data-i18n="billing.planCardTitle" class="text-base font-extrabold mt-text">MendTrack Pro (Satu Paket Lengkap)</h3>
+            <p data-i18n="billing.planCardDesc" class="text-xs mt-muted mt-1 leading-relaxed">Seluruh fitur operasional bengkel tanpa batasan tier: Order tidak terbatas, Visual Quote Intake, Email Transaksional Otomatis, Voucher Loyalitas, hingga 10 anggota tim, dan 5 GB storage foto.</p>
+          </div>
+
+          <div class="mt-plan-price-grid">
+            <div class="mt-plan-price-box">
+              <div>
+                <p data-i18n="billing.priceMonthlyLabel" class="text-xs font-semibold mt-muted">Bulanan</p>
+                <p class="mt-1">
+                  <span id="billing-price-monthly" class="text-2xl font-extrabold font-mono-code mt-text">$9</span>
+                  <span data-i18n="billing.perMonth" class="text-xs mt-muted">/ bulan</span>
+                </p>
+              </div>
+              <button type="button" id="billing-checkout-monthly-btn" class="mt-btn mt-btn-secondary w-full text-xs sm:text-sm">
+                <i data-lucide="external-link" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+                <span data-i18n="billing.checkoutMonthlyBtn">Langganan Bulanan via Gumroad</span>
+              </button>
+            </div>
+            <div class="mt-plan-price-box is-featured">
+              <div>
+                <p data-i18n="billing.priceYearlyLabel" class="text-xs font-semibold mt-accent">Tahunan (Hemat 2 bulan)</p>
+                <p class="mt-1">
+                  <span id="billing-price-yearly" class="text-2xl font-extrabold font-mono-code mt-text">$90</span>
+                  <span data-i18n="billing.perYear" class="text-xs mt-muted">/ tahun</span>
+                </p>
+              </div>
+              <button type="button" id="billing-checkout-yearly-btn" class="mt-btn mt-btn-primary w-full text-xs sm:text-sm">
+                <i data-lucide="external-link" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+                <span data-i18n="billing.checkoutYearlyBtn">Langganan Tahunan via Gumroad</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="billing-checkout-feedback" role="status" aria-live="polite" class="hidden p-3 text-xs font-medium"></div>
+
+          <div id="billing-manual-box" class="hidden mt-card-muted p-4 space-y-2.5">
+            <p data-i18n="billing.checkoutManualTitle" class="text-xs font-bold mt-text">Pembayaran Transfer Bank / QRIS Lokal</p>
+            <p id="billing-manual-desc" class="text-xs mt-muted leading-relaxed"></p>
+            <a id="billing-manual-wa-link" href="#" target="_blank" rel="noopener noreferrer" class="hidden mt-btn mt-btn-success text-xs inline-flex">
+              <i data-lucide="message-circle" class="w-4 h-4" aria-hidden="true"></i>
+              <span data-i18n="billing.checkoutManualWaBtn">Konfirmasi Pembayaran Manual via WhatsApp</span>
+            </a>
+          </div>
+        </section>
+
+        <section class="mt-card p-5 space-y-3" aria-labelledby="billing-license-heading">
+          <div>
+            <h3 id="billing-license-heading" data-i18n="billing.licenseHeading" class="text-sm font-bold mt-text">Sudah beli di Gumroad? Masukkan License Key</h3>
+            <p data-i18n="billing.licenseDesc" class="text-xs mt-muted mt-0.5">Tempel License Key dari email bukti pembelian Gumroad untuk mengaktifkan MendTrack Pro pada workshop ini secara instan.</p>
+          </div>
+          <div id="billing-license-feedback" role="status" aria-live="polite" class="hidden p-3 text-xs font-medium"></div>
+          <form id="billing-license-form" class="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-end">
+            <div class="flex-1">
+              <label for="billing-license-input" data-i18n="billing.licenseLabel" class="block text-xs font-semibold mt-text mb-1">Gumroad License Key</label>
+              <input id="billing-license-input" type="text" required autocomplete="off" maxlength="120" data-i18n-placeholder="billing.licensePlaceholder" placeholder="Contoh: A1B2C3D4-E5F67890-12345678-90ABCDEF" class="mt-input font-mono-code" />
+            </div>
+            <button type="submit" id="billing-license-submit-btn" class="mt-btn mt-btn-primary text-xs sm:text-sm shrink-0">
+              <i data-lucide="key-round" class="w-4 h-4" aria-hidden="true"></i>
+              <span data-i18n="billing.licenseSubmitBtn">Aktifkan License Key</span>
+            </button>
+          </form>
+        </section>
+
+        <section class="mt-card p-5 space-y-3" aria-labelledby="billing-invoices-heading">
+          <h3 id="billing-invoices-heading" data-i18n="billing.invoicesHeading" class="text-sm font-bold mt-text">Riwayat Pembayaran &amp; Invoice</h3>
+          <div id="billing-invoices-list" class="mt-hq-table-wrap">
+            <p class="text-xs mt-muted" data-i18n="billing.invoicesEmpty">Belum ada riwayat invoice pembayaran.</p>
+          </div>
+        </section>
+      </section>
+
     </main>
 
     <footer class="no-print mt-seam-t text-center text-xs mt-muted py-5" style="background-color: var(--mt-surface);">
@@ -1056,6 +1225,7 @@
 
       <form id="order-crud-form" class="p-5 space-y-5">
         <input type="hidden" id="form-order-id" />
+        <input type="hidden" id="form-is-warranty" value="0" />
         <input type="hidden" id="form-warranty-source-order-id" />
 
         <div id="form-warranty-banner" class="hidden mt-warranty-banner space-y-1 text-xs">
@@ -1065,11 +1235,6 @@
           </p>
           <p id="form-warranty-banner-desc"></p>
         </div>
-
-        <label class="mt-warranty-check-row mt-card-muted text-xs font-semibold mt-text">
-          <input type="checkbox" id="form-is-warranty" />
-          <span data-i18n="warranty.toggleLabel">Tandai sebagai order Klaim Garansi</span>
-        </label>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           <div>
@@ -1107,7 +1272,7 @@
                 aria-expanded="false"
               />
               <i data-lucide="calendar-days" class="w-4 h-4 absolute right-3 top-3.5 mt-muted pointer-events-none" aria-hidden="true"></i>
-              <div id="order-date-picker" class="hidden absolute z-[80] top-[calc(100%+6px)] left-0 w-[min(330px,calc(100vw-48px))] mt-popover p-3" role="dialog" data-i18n-aria-label="orderForm.datePickerAria" aria-label="Pilih tanggal target selesai">
+              <div id="order-date-picker" class="hidden mt-date-popover mt-popover p-3" role="dialog" data-i18n-aria-label="orderForm.datePickerAria" aria-label="Pilih tanggal target selesai">
                 <div class="flex items-center justify-between mb-2">
                   <button type="button" id="order-date-prev" data-i18n-aria-label="common.prevMonth" aria-label="Bulan sebelumnya" class="mt-btn-icon mt-btn-secondary">
                     <i data-lucide="chevron-left" class="w-4 h-4" aria-hidden="true"></i>
@@ -1207,7 +1372,7 @@
         </div>
 
         <div class="mt-card-muted p-4 space-y-3">
-          <div class="space-y-2 pb-3 mt-seam-b">
+          <div id="form-voucher-discount-wrap" class="space-y-2 pb-3 mt-seam-b">
             <label for="form-voucher-code" data-i18n="orderForm.voucherLabel" class="block text-xs font-semibold mt-text">Kode voucher (opsional)</label>
             <div class="mt-voucher-input-row">
               <input
@@ -1518,10 +1683,14 @@
 
       <div id="receipt-content" class="p-6 text-sm mt-text space-y-4"></div>
 
+      <div id="receipt-wa-feedback-wrap" class="hidden px-5 pb-4 no-print">
+        <div id="receipt-wa-feedback" role="status" aria-live="polite" class="p-3 text-xs font-medium"></div>
+      </div>
+
       <div class="px-5 py-4 mt-seam-t flex gap-2.5 no-print" style="background-color: var(--mt-surface-muted);">
         <button type="button" id="copy-receipt-wa-btn" class="mt-btn mt-btn-success flex-1 text-xs sm:text-sm">
           <i data-lucide="send" class="w-4 h-4" aria-hidden="true"></i>
-          <span data-i18n="receipt.sendWaBtn">Kirim Nota WA</span>
+          <span data-i18n="receipt.sendWaBtn">Kirim Nota + QR WA</span>
         </button>
         <button type="button" id="print-receipt-btn" class="mt-btn mt-btn-secondary text-xs sm:text-sm">
           <i data-lucide="printer" class="w-4 h-4" aria-hidden="true"></i>
@@ -1706,13 +1875,13 @@
 
           <div class="pt-4 mt-seam-t space-y-3">
             <div>
-              <h3 data-i18n="settings.capacityHeading" class="text-sm font-bold mt-text">Kapasitas kerja harian</h3>
-              <p data-i18n="settings.capacityDesc" class="text-xs mt-muted mt-0.5">Kapasitas tetap yang berlaku setiap hari.</p>
+              <h3 data-i18n="settings.capacityHeading" class="text-sm font-bold mt-text">Kapasitas kerja harian (jam-orang tim)</h3>
+              <p data-i18n="settings.capacityDesc" class="text-xs mt-muted mt-0.5">Total kemampuan kerja seluruh tim produksi/penjahit per hari (jam-orang). Contoh: 3 penjahit x 8 jam = 24 jam.</p>
             </div>
             <div class="grid grid-cols-2 gap-3">
               <div>
-                <label for="daily-capacity-hours" data-i18n="settings.capacityHours" class="block text-xs font-semibold mt-text mb-1">Jam</label>
-                <input id="daily-capacity-hours" type="number" min="0" max="24" step="1" value="8" class="mt-input font-mono-code" />
+                <label for="daily-capacity-hours" data-i18n="settings.capacityHours" class="block text-xs font-semibold mt-text mb-1">Total jam-orang (maks. 240)</label>
+                <input id="daily-capacity-hours" type="number" min="0" max="240" step="1" value="8" class="mt-input font-mono-code" />
               </div>
               <div>
                 <label for="daily-capacity-minutes" data-i18n="settings.capacityMinutes" class="block text-xs font-semibold mt-text mb-1">Menit</label>
@@ -1827,7 +1996,7 @@
   </div>
 
   <div id="quote-detail-modal" role="dialog" aria-modal="true" aria-labelledby="quote-detail-title" class="hidden fixed inset-0 z-[65] mt-modal-backdrop overflow-y-auto p-3 sm:p-6 no-print">
-    <div class="mt-modal-quote-panel mx-auto my-2 mt-modal-panel overflow-hidden">
+    <div class="mt-modal-quote-panel mx-auto my-2 mt-modal-panel">
       <div class="mt-modal-head px-5 py-4 flex items-center justify-between gap-2">
         <div class="min-w-0">
           <h2 id="quote-detail-title" data-i18n="quotes.modalTitle" class="text-base sm:text-lg font-bold truncate">Tinjau Permintaan Quote</h2>
@@ -1892,7 +2061,45 @@
                 </div>
                 <div>
                   <label for="quote-est-date-input" data-i18n="quotes.estDateLabel" class="block text-xs font-semibold mt-text mb-1">Atau target tanggal selesai (opsional)</label>
-                  <input id="quote-est-date-input" type="date" class="mt-input font-mono-code" />
+                  <div class="relative">
+                    <input
+                      type="text"
+                      id="quote-est-date-input"
+                      readonly
+                      autocomplete="off"
+                      data-i18n-placeholder="orderForm.deadlinePlaceholder"
+                      placeholder="Pilih tanggal target selesai"
+                      class="mt-input pr-10 cursor-pointer font-mono-code"
+                      aria-haspopup="dialog"
+                      aria-expanded="false"
+                    />
+                    <i data-lucide="calendar-days" class="w-4 h-4 absolute right-3 top-3.5 mt-muted pointer-events-none" aria-hidden="true"></i>
+                    <div id="quote-date-picker" class="hidden mt-date-popover mt-date-popover-end mt-popover p-3" role="dialog" data-i18n-aria-label="orderForm.datePickerAria" aria-label="Pilih tanggal target selesai">
+                      <div class="flex items-center justify-between mb-2">
+                        <button type="button" id="quote-date-prev" data-i18n-aria-label="common.prevMonth" aria-label="Bulan sebelumnya" class="mt-btn-icon mt-btn-secondary">
+                          <i data-lucide="chevron-left" class="w-4 h-4" aria-hidden="true"></i>
+                        </button>
+                        <b id="quote-date-month" class="text-sm mt-text">-</b>
+                        <button type="button" id="quote-date-next" data-i18n-aria-label="common.nextMonth" aria-label="Bulan berikutnya" class="mt-btn-icon mt-btn-secondary">
+                          <i data-lucide="chevron-right" class="w-4 h-4" aria-hidden="true"></i>
+                        </button>
+                      </div>
+                      <div class="grid grid-cols-7 gap-1 mb-1 text-center text-xs mt-muted" aria-hidden="true">
+                        <span data-i18n="weekday.mon">Sen</span><span data-i18n="weekday.tue">Sel</span><span data-i18n="weekday.wed">Rab</span><span data-i18n="weekday.thu">Kam</span><span data-i18n="weekday.fri">Jum</span><span data-i18n="weekday.sat">Sab</span><span data-i18n="weekday.sun">Min</span>
+                      </div>
+                      <div id="quote-date-grid" class="grid grid-cols-7 gap-1"></div>
+                      <div class="mt-3 pt-2.5 mt-seam-t">
+                        <div id="quote-date-workload" class="min-w-0" aria-live="polite"></div>
+                        <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
+                          <button type="button" id="quote-date-clear" data-i18n="common.clearDate" class="mt-btn mt-btn-danger-ghost text-xs">Kosongkan tanggal</button>
+                          <div class="flex items-center gap-2 ml-auto">
+                            <button type="button" id="quote-date-today" data-i18n="common.today" class="mt-btn mt-btn-secondary text-xs">Hari ini</button>
+                            <button type="button" id="quote-date-confirm" data-i18n="common.select" class="mt-btn mt-btn-primary text-xs">Pilih</button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
 
