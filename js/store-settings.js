@@ -16,13 +16,98 @@ export const DEFAULT_STORE_SETTINGS = {
   TIMEZONE: 'Asia/Jakarta',
   TICKET_PREFIX: 'MND',
   NOTIFICATION_EMAIL: '',
+  EMBED_ENABLED: false,
+  EMBED_ALLOW_ALL_HTTPS: false,
+  EMBED_ALLOWED_DOMAINS: [],
+  EMBED_DEFAULT_MODE: 'both',
+  EMBED_DEFAULT_THEME: 'auto',
+  EMBED_DEFAULT_LOCALE: '',
 };
 
 const TENANT_COLUMNS =
-  'id,slug,name,address,admin_phone,notification_email,tagline,opening_hours,logo_data_url,daily_capacity_minutes,locale,currency,timezone,ticket_prefix';
+  'id,slug,name,address,admin_phone,notification_email,tagline,opening_hours,logo_data_url,daily_capacity_minutes,locale,currency,timezone,ticket_prefix,embed_enabled,embed_allow_all_https,embed_allowed_domains,embed_default_mode,embed_default_theme,embed_default_locale';
+
+const VALID_HOSTNAME_RE = /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/;
+const VALID_WILDCARD_HOST_RE = /^\*\.(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/;
+
+export function normalizeEmbedOriginInput(raw) {
+  const trimmed = String(raw || '').trim();
+  if (!trimmed || trimmed.length > 200 || /[\s;"'<>\\]/.test(trimmed)) return null;
+  const lower = trimmed.toLowerCase();
+
+  if (lower.startsWith('https://*.')) {
+    const rest = lower.slice('https://'.length).replace(/\/.*$/, '');
+    const parts = rest.split(':');
+    if (parts.length > 2) return null;
+    const [hostPart, portPart] = parts;
+    if (!VALID_WILDCARD_HOST_RE.test(hostPart)) return null;
+    if (portPart !== undefined) {
+      if (!/^\d{1,5}$/.test(portPart)) return null;
+      const portNum = Number(portPart);
+      if (portNum < 1 || portNum > 65535) return null;
+      return `https://${hostPart}:${portNum}`;
+    }
+    return `https://${hostPart}`;
+  }
+
+  try {
+    const parsed = new URL(lower);
+    if (parsed.username || parsed.password) return null;
+    if (parsed.protocol === 'https:') {
+      if (!VALID_HOSTNAME_RE.test(parsed.hostname)) return null;
+      return parsed.origin.toLowerCase();
+    }
+    if (
+      parsed.protocol === 'http:' &&
+      (parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1')
+    ) {
+      return parsed.origin.toLowerCase();
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
+export function parseEmbedAllowedDomainsText(text) {
+  const lines = String(text || '')
+    .split(/[\r\n,]+/)
+    .map((line) => line.trim())
+    .filter(Boolean);
+
+  const seen = new Set();
+  const domains = [];
+  for (const raw of lines) {
+    const normalized = normalizeEmbedOriginInput(raw);
+    if (!normalized) {
+      return { ok: false, errorKey: 'settings.embedDomainInvalid', invalidValue: raw, domains: [] };
+    }
+    if (!seen.has(normalized)) {
+      seen.add(normalized);
+      domains.push(normalized);
+    }
+  }
+
+  if (domains.length > 20) {
+    return { ok: false, errorKey: 'settings.embedDomainLimit', invalidValue: '', domains: [] };
+  }
+  return { ok: true, errorKey: '', invalidValue: '', domains };
+}
 
 export function mapTenantToSettings(data) {
   if (!data) return { ...DEFAULT_STORE_SETTINGS };
+  const rawDomains = Array.isArray(data.embed_allowed_domains)
+    ? data.embed_allowed_domains.map(normalizeEmbedOriginInput).filter(Boolean)
+    : [];
+  const embedMode = ['both', 'intake', 'track'].includes(data.embed_default_mode)
+    ? data.embed_default_mode
+    : 'both';
+  const embedTheme = ['auto', 'light', 'dark'].includes(data.embed_default_theme)
+    ? data.embed_default_theme
+    : 'auto';
+  const embedLocale = data.embed_default_locale === 'id' || data.embed_default_locale === 'en'
+    ? data.embed_default_locale
+    : '';
   return {
     NAME: data.name || DEFAULT_STORE_SETTINGS.NAME,
     SLUG: data.slug || '',
@@ -43,6 +128,12 @@ export function mapTenantToSettings(data) {
       String(data.ticket_prefix || DEFAULT_STORE_SETTINGS.TICKET_PREFIX)
         .trim()
         .toUpperCase() || DEFAULT_STORE_SETTINGS.TICKET_PREFIX,
+    EMBED_ENABLED: Boolean(data.embed_enabled),
+    EMBED_ALLOW_ALL_HTTPS: Boolean(data.embed_allow_all_https),
+    EMBED_ALLOWED_DOMAINS: rawDomains,
+    EMBED_DEFAULT_MODE: embedMode,
+    EMBED_DEFAULT_THEME: embedTheme,
+    EMBED_DEFAULT_LOCALE: embedLocale,
   };
 }
 
@@ -60,6 +151,18 @@ export async function fetchStoreSettings(tenantId) {
 export async function persistStoreSettings(tenantId, s) {
   if (!tenantId) throw new Error(t('common.noActiveTenant'));
   const normalizedNotifEmail = String(s.NOTIFICATION_EMAIL || '').trim().toLowerCase() || null;
+  const cleanDomains = Array.isArray(s.EMBED_ALLOWED_DOMAINS)
+    ? Array.from(new Set(s.EMBED_ALLOWED_DOMAINS.map(normalizeEmbedOriginInput).filter(Boolean))).slice(0, 20)
+    : [];
+  const embedMode = ['both', 'intake', 'track'].includes(s.EMBED_DEFAULT_MODE)
+    ? s.EMBED_DEFAULT_MODE
+    : 'both';
+  const embedTheme = ['auto', 'light', 'dark'].includes(s.EMBED_DEFAULT_THEME)
+    ? s.EMBED_DEFAULT_THEME
+    : 'auto';
+  const embedLocale = s.EMBED_DEFAULT_LOCALE === 'id' || s.EMBED_DEFAULT_LOCALE === 'en'
+    ? s.EMBED_DEFAULT_LOCALE
+    : null;
   const payload = {
     name: s.NAME,
     address: s.ADDRESS,
@@ -76,6 +179,12 @@ export async function persistStoreSettings(tenantId, s) {
       String(s.TICKET_PREFIX || DEFAULT_STORE_SETTINGS.TICKET_PREFIX)
         .trim()
         .toUpperCase() || DEFAULT_STORE_SETTINGS.TICKET_PREFIX,
+    embed_enabled: Boolean(s.EMBED_ENABLED),
+    embed_allow_all_https: Boolean(s.EMBED_ALLOW_ALL_HTTPS),
+    embed_allowed_domains: cleanDomains,
+    embed_default_mode: embedMode,
+    embed_default_theme: embedTheme,
+    embed_default_locale: embedLocale,
     updated_at: new Date().toISOString(),
   };
   const { error } = await supabase.from('tenants').update(payload).eq('id', tenantId);

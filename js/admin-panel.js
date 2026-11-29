@@ -22,6 +22,7 @@ import {
   mapTenantToSettings,
   fetchStoreSettings,
   persistStoreSettings,
+  parseEmbedAllowedDomainsText,
   applyStoreIdentity,
   fetchServices,
   createService,
@@ -653,6 +654,140 @@ function applyStoreSettings() {
   if (window.lucide) window.lucide.createIcons();
 }
 
+function setStoreSettingsTab(tabName) {
+  const activeTab = tabName === 'embed' ? 'embed' : 'store';
+  const modal = document.getElementById('store-settings-modal');
+  if (!modal) return;
+  modal.querySelectorAll('[data-settings-tab]').forEach((btn) => {
+    const isSelected = btn.getAttribute('data-settings-tab') === activeTab;
+    btn.classList.toggle('is-active', isSelected);
+    btn.setAttribute('aria-selected', String(isSelected));
+  });
+  modal.querySelectorAll('[data-settings-panel="store"], [data-settings-panel="embed"]').forEach((panel) => {
+    const isPanel = panel.getAttribute('data-settings-panel') === activeTab;
+    panel.classList.toggle('hidden', !isPanel);
+  });
+  if (activeTab === 'embed') {
+    updateEmbedSettingsLiveUi({ refreshPreview: true });
+  }
+}
+
+function getEmbedSnippetOptionsFromForm() {
+  const slug = activeTenant?.slug || workshopSettings.SLUG || '';
+  const mode = document.getElementById('store-embed-mode-input')?.value || 'both';
+  const theme = document.getElementById('store-embed-theme-input')?.value || 'auto';
+  const locale = document.getElementById('store-embed-locale-input')?.value || '';
+  const brand = String(document.getElementById('embed-snippet-brand-input')?.value || '').trim().slice(0, 100);
+  const warranty = Boolean(document.getElementById('embed-snippet-warranty-input')?.checked);
+  return { slug, mode, theme, locale, brand, warranty };
+}
+
+function buildEmbedPortalUrl(opts, forLocalStaticPreview = false) {
+  const { slug, mode, theme, locale, brand, warranty } = opts;
+  const origin = window.location.origin;
+  const params = new URLSearchParams();
+  if (forLocalStaticPreview && slug) params.set('slug', slug);
+  if (mode && mode !== 'both') params.set('mode', mode);
+  if (theme && theme !== 'auto') params.set('theme', theme);
+  if (locale === 'id' || locale === 'en') params.set('lang', locale);
+  if (brand) params.set('brand', brand);
+  if (warranty) params.set('claim', 'warranty');
+
+  const query = params.toString();
+  const basePath = forLocalStaticPreview
+    ? `${origin}/embed.html`
+    : `${origin}/embed/${encodeURIComponent(slug || 'your-slug')}`;
+  return query ? `${basePath}?${query}` : basePath;
+}
+
+function buildEmbedIframeHtml(opts) {
+  const src = buildEmbedPortalUrl(opts, false);
+  const height = opts.mode === 'track' ? 560 : 780;
+  const safeName = (workshopSettings.NAME || 'MendTrack').replace(/"/g, '&quot;');
+  const frameId = `mendtrack-embed-${(opts.slug || 'workshop').replace(/[^a-z0-9-]/gi, '')}`;
+  return `<iframe\n  id="${frameId}"\n  src="${src}"\n  title="${safeName} After-Sales Portal"\n  width="100%"\n  height="${height}"\n  loading="lazy"\n  style="width:100%;border:0;border-radius:12px;overflow:hidden;"\n></iframe>`;
+}
+
+function buildEmbedResizeScript(opts) {
+  const origin = window.location.origin;
+  const frameId = `mendtrack-embed-${(opts.slug || 'workshop').replace(/[^a-z0-9-]/gi, '')}`;
+  return `<script>\n(function () {\n  var frame = document.getElementById('${frameId}');\n  window.addEventListener('message', function (event) {\n    if (event.origin !== '${origin}') return;\n    var data = event.data;\n    if (!data || data.type !== 'mendtrack:embed:resize' || !frame) return;\n    var h = Math.max(480, Math.min(3000, Number(data.height) || 780));\n    frame.style.height = h + 'px';\n  });\n})();\n<\/script>`;
+}
+
+function refreshEmbedLivePreview() {
+  const iframe = document.getElementById('embed-live-preview-iframe');
+  if (!iframe) return;
+  const opts = getEmbedSnippetOptionsFromForm();
+  if (!opts.slug) {
+    iframe.src = 'about:blank';
+    return;
+  }
+  const isLocalStatic =
+    window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+  const url = buildEmbedPortalUrl(opts, isLocalStatic);
+  const sep = url.includes('?') ? '&' : '?';
+  iframe.src = `${url}${sep}_preview=${Date.now()}`;
+}
+
+function updateEmbedSettingsLiveUi(options = {}) {
+  const enabled = Boolean(document.getElementById('store-embed-enabled-input')?.checked);
+  const allowAll = Boolean(document.getElementById('store-embed-allow-all-input')?.checked);
+  const domainsText = document.getElementById('store-embed-domains-input')?.value || '';
+  const parsed = parseEmbedAllowedDomainsText(domainsText);
+  const isExpired = Boolean(
+    currentBillingSummary && currentBillingSummary.is_active_subscription === false
+  );
+
+  const errBox = document.getElementById('embed-domains-error');
+  if (errBox) {
+    if (!parsed.ok) {
+      errBox.textContent = t(parsed.errorKey, { value: parsed.invalidValue });
+      errBox.classList.remove('hidden');
+    } else {
+      errBox.textContent = '';
+      errBox.classList.add('hidden');
+    }
+  }
+
+  const isFailClosed = enabled && !allowAll && parsed.ok && parsed.domains.length === 0;
+  const warnBox = document.getElementById('embed-fail-closed-warning');
+  if (warnBox) {
+    warnBox.classList.toggle('hidden', !isFailClosed);
+  }
+
+  const badge = document.getElementById('embed-settings-status-badge');
+  if (badge) {
+    if (!enabled) {
+      badge.className = 'mt-badge mt-badge-received shrink-0';
+      badge.textContent = t('settings.embedStatusDisabled');
+    } else if (isExpired) {
+      badge.className = 'mt-badge mt-badge-partial shrink-0';
+      badge.textContent = t('settings.embedStatusExpired');
+    } else if (isFailClosed) {
+      badge.className = 'mt-badge mt-badge-partial shrink-0';
+      badge.textContent = t('settings.embedStatusFailClosed');
+    } else {
+      badge.className = 'mt-badge mt-badge-paid shrink-0';
+      badge.textContent = t('settings.embedStatusActive');
+    }
+  }
+
+  const opts = getEmbedSnippetOptionsFromForm();
+  const iframeOut = document.getElementById('embed-iframe-snippet-output');
+  if (iframeOut) iframeOut.value = buildEmbedIframeHtml(opts);
+
+  const resizeToggle = document.getElementById('embed-include-resize-toggle');
+  const resizeWrap = document.getElementById('embed-resize-snippet-wrap');
+  const resizeOut = document.getElementById('embed-resize-snippet-output');
+  const showResize = Boolean(resizeToggle && resizeToggle.checked);
+  if (resizeWrap) resizeWrap.classList.toggle('hidden', !showResize);
+  if (resizeOut && showResize) resizeOut.value = buildEmbedResizeScript(opts);
+
+  if (options.refreshPreview) {
+    refreshEmbedLivePreview();
+  }
+}
+
 function openStoreSettings() {
   if (!canOpenStoreSettings()) {
     alert(t('rbac.ownerOnly'));
@@ -687,8 +822,41 @@ function openStoreSettings() {
   document.getElementById('daily-capacity-hours').value = Math.floor(capacity / 60);
   document.getElementById('daily-capacity-minutes').value = capacity % 60;
   renderStoreLogoPreview(workshopSettings.LOGO);
+
+  const slug = activeTenant?.slug || workshopSettings.SLUG || '';
+  const embedEnableLabel = document.getElementById('store-embed-enabled-label');
+  if (embedEnableLabel) {
+    embedEnableLabel.textContent = t('settings.embedEnableLabel', { slug: slug || 'slug' });
+  }
+  const embedEnabledInput = document.getElementById('store-embed-enabled-input');
+  if (embedEnabledInput) embedEnabledInput.checked = Boolean(workshopSettings.EMBED_ENABLED);
+  const embedAllowAllInput = document.getElementById('store-embed-allow-all-input');
+  if (embedAllowAllInput) embedAllowAllInput.checked = Boolean(workshopSettings.EMBED_ALLOW_ALL_HTTPS);
+  const embedDomainsInput = document.getElementById('store-embed-domains-input');
+  if (embedDomainsInput) {
+    embedDomainsInput.value = Array.isArray(workshopSettings.EMBED_ALLOWED_DOMAINS)
+      ? workshopSettings.EMBED_ALLOWED_DOMAINS.join('\n')
+      : '';
+  }
+  const embedModeInput = document.getElementById('store-embed-mode-input');
+  if (embedModeInput) embedModeInput.value = workshopSettings.EMBED_DEFAULT_MODE || 'both';
+  const embedThemeInput = document.getElementById('store-embed-theme-input');
+  if (embedThemeInput) embedThemeInput.value = workshopSettings.EMBED_DEFAULT_THEME || 'auto';
+  const embedLocaleInput = document.getElementById('store-embed-locale-input');
+  if (embedLocaleInput) embedLocaleInput.value = workshopSettings.EMBED_DEFAULT_LOCALE || '';
+  const brandPresetInput = document.getElementById('embed-snippet-brand-input');
+  if (brandPresetInput) brandPresetInput.value = '';
+  const warrantyPresetInput = document.getElementById('embed-snippet-warranty-input');
+  if (warrantyPresetInput) warrantyPresetInput.checked = false;
+  const resizeToggle = document.getElementById('embed-include-resize-toggle');
+  if (resizeToggle) resizeToggle.checked = false;
+
+  setStoreSettingsTab('store');
+  updateEmbedSettingsLiveUi({ refreshPreview: false });
+
   modal.classList.remove('hidden');
   modal.classList.add('flex');
+  if (window.lucide) window.lucide.createIcons();
   document.getElementById('store-name-input')?.focus();
 }
 
@@ -763,6 +931,8 @@ function closeStoreSettings() {
   const modal = document.getElementById('store-settings-modal');
   modal?.classList.add('hidden');
   modal?.classList.remove('flex');
+  const previewFrame = document.getElementById('embed-live-preview-iframe');
+  if (previewFrame) previewFrame.src = 'about:blank';
   restoreTriggerFocus();
 }
 
@@ -1956,7 +2126,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   bindGlobalEvents();
 
   if (!isSupabaseConfigured) {
-    showAuthScreen('login');
+    showAuthScreen(getRequestedAuthModeFromUrl());
     showAuthError(t('admin.configMissingError'));
     return;
   }
@@ -2067,6 +2237,16 @@ function setAuthMode(mode = 'login') {
             : t('admin.docHeadingLogin');
   }
   if (window.lucide) window.lucide.createIcons();
+}
+
+function getRequestedAuthModeFromUrl() {
+  try {
+    const mode = String(new URLSearchParams(window.location.search).get('mode') || '')
+      .trim()
+      .toLowerCase();
+    if (mode === 'register' || mode === 'signup') return 'signup';
+  } catch (_) {}
+  return 'login';
 }
 
 function showAuthScreen(mode = 'login') {
@@ -2241,7 +2421,7 @@ async function resolveAuthSession(session) {
   const seq = ++authResolutionSeq;
   if (!session?.user) {
     resetTenantState({ clearMemberships: true });
-    showAuthScreen('login');
+    showAuthScreen(getRequestedAuthModeFromUrl());
     return;
   }
 
@@ -3452,10 +3632,112 @@ function bindGlobalEvents() {
     renderStoreLogoPreview('');
   });
 
+  document.querySelectorAll('#store-settings-tabs [data-settings-tab]').forEach((tabBtn) => {
+    tabBtn.addEventListener('click', () => {
+      setStoreSettingsTab(tabBtn.getAttribute('data-settings-tab'));
+    });
+  });
+
+  document.getElementById('store-settings-tabs')?.addEventListener('keydown', (event) => {
+    const tabs = Array.from(document.querySelectorAll('#store-settings-tabs [role="tab"]'));
+    const idx = tabs.indexOf(document.activeElement);
+    if (idx < 0 || !tabs.length) return;
+    let nextIdx = -1;
+    if (event.key === 'ArrowRight') nextIdx = (idx + 1) % tabs.length;
+    else if (event.key === 'ArrowLeft') nextIdx = (idx - 1 + tabs.length) % tabs.length;
+    else if (event.key === 'Home') nextIdx = 0;
+    else if (event.key === 'End') nextIdx = tabs.length - 1;
+    if (nextIdx >= 0) {
+      event.preventDefault();
+      const target = tabs[nextIdx];
+      target.focus();
+      setStoreSettingsTab(target.getAttribute('data-settings-tab'));
+    }
+  });
+
+  const copyEmbedSnippetWithFeedback = async (textareaId, buttonEl, defaultKey) => {
+    const textarea = document.getElementById(textareaId);
+    const val = textarea?.value || '';
+    if (!val || !buttonEl) return;
+    let copied = false;
+    try {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        await navigator.clipboard.writeText(val);
+        copied = true;
+      }
+    } catch {
+      copied = false;
+    }
+    if (!copied && textarea) {
+      try {
+        textarea.focus();
+        textarea.select();
+        copied = Boolean(document.execCommand && document.execCommand('copy'));
+      } catch {
+        copied = false;
+      }
+    }
+    if (copied) {
+      buttonEl.textContent = t('common.copied');
+      clearTimeout(buttonEl._copyResetTimer);
+      buttonEl._copyResetTimer = setTimeout(() => {
+        buttonEl.textContent = t(defaultKey);
+      }, 2000);
+    } else if (textarea) {
+      textarea.focus();
+      textarea.select();
+    }
+  };
+
+  [
+    'store-embed-enabled-input',
+    'store-embed-allow-all-input',
+    'store-embed-domains-input',
+    'store-embed-mode-input',
+    'store-embed-theme-input',
+    'store-embed-locale-input',
+    'embed-snippet-brand-input',
+    'embed-snippet-warranty-input',
+    'embed-include-resize-toggle',
+  ].forEach((id) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const evt = el.tagName === 'TEXTAREA' || el.type === 'text' ? 'input' : 'change';
+    el.addEventListener(evt, () => updateEmbedSettingsLiveUi({ refreshPreview: false }));
+  });
+
+  document.getElementById('refresh-embed-preview-btn')?.addEventListener('click', refreshEmbedLivePreview);
+
+  document.getElementById('copy-embed-iframe-btn')?.addEventListener('click', (event) => {
+    copyEmbedSnippetWithFeedback(
+      'embed-iframe-snippet-output',
+      event.currentTarget,
+      'settings.embedCopyIframeBtn'
+    );
+  });
+
+  document.getElementById('copy-embed-resize-btn')?.addEventListener('click', (event) => {
+    copyEmbedSnippetWithFeedback(
+      'embed-resize-snippet-output',
+      event.currentTarget,
+      'settings.embedCopyResizeBtn'
+    );
+  });
+
   document.getElementById('store-settings-form')?.addEventListener('submit', async (event) => {
     event.preventDefault();
     const modal = document.getElementById('store-settings-modal');
     const ticketPrefix = (document.getElementById('store-ticket-prefix-input')?.value || '').trim().toUpperCase();
+    const parsedDomains = parseEmbedAllowedDomainsText(
+      document.getElementById('store-embed-domains-input')?.value || ''
+    );
+    if (!parsedDomains.ok) {
+      setStoreSettingsTab('embed');
+      updateEmbedSettingsLiveUi({ refreshPreview: false });
+      document.getElementById('store-embed-domains-input')?.focus();
+      alert(t(parsedDomains.errorKey, { value: parsedDomains.invalidValue }));
+      return;
+    }
     const settings = {
       NAME: document.getElementById('store-name-input').value.trim(),
       ADDRESS: document.getElementById('store-address-input').value.trim(),
@@ -3473,6 +3755,12 @@ function bindGlobalEvents() {
       LOGO: Object.prototype.hasOwnProperty.call(modal.dataset, 'pendingLogo')
         ? modal.dataset.pendingLogo
         : workshopSettings.LOGO,
+      EMBED_ENABLED: Boolean(document.getElementById('store-embed-enabled-input')?.checked),
+      EMBED_ALLOW_ALL_HTTPS: Boolean(document.getElementById('store-embed-allow-all-input')?.checked),
+      EMBED_ALLOWED_DOMAINS: parsedDomains.domains,
+      EMBED_DEFAULT_MODE: document.getElementById('store-embed-mode-input')?.value || 'both',
+      EMBED_DEFAULT_THEME: document.getElementById('store-embed-theme-input')?.value || 'auto',
+      EMBED_DEFAULT_LOCALE: document.getElementById('store-embed-locale-input')?.value || '',
     };
     if (!settings.NAME) {
       alert(t('settings.nameRequired'));
@@ -3524,6 +3812,12 @@ function bindGlobalEvents() {
           currency: workshopSettings.CURRENCY,
           timezone: workshopSettings.TIMEZONE,
           ticket_prefix: workshopSettings.TICKET_PREFIX,
+          embed_enabled: workshopSettings.EMBED_ENABLED,
+          embed_allow_all_https: workshopSettings.EMBED_ALLOW_ALL_HTTPS,
+          embed_allowed_domains: workshopSettings.EMBED_ALLOWED_DOMAINS,
+          embed_default_mode: workshopSettings.EMBED_DEFAULT_MODE,
+          embed_default_theme: workshopSettings.EMBED_DEFAULT_THEME,
+          embed_default_locale: workshopSettings.EMBED_DEFAULT_LOCALE || null,
         };
       }
       setLocale(workshopSettings.LOCALE);
@@ -7756,7 +8050,7 @@ async function fetchQuoteRequests(options = {}) {
     const { data, error } = await supabase
       .from('quote_requests')
       .select(
-        'id, tenant_id, quote_code, approval_token, status, customer_name, customer_phone, order_type, garment_name, requested_service, customer_notes, intake_photo_path, damage_pins, quoted_items, quoted_total, estimated_days, estimated_done_date, workshop_notes, customer_decision_note, quoted_at, decided_at, converted_order_id, created_at, updated_at'
+        'id, tenant_id, quote_code, approval_token, status, customer_name, customer_phone, customer_email, order_type, garment_name, requested_service, customer_notes, intake_photo_path, damage_pins, quoted_items, quoted_total, estimated_days, estimated_done_date, workshop_notes, customer_decision_note, quoted_at, decided_at, converted_order_id, created_at, updated_at, intake_source, claim_type, partner_brand_name, partner_order_ref'
       )
       .eq('tenant_id', tenantId)
       .order('created_at', { ascending: false });
@@ -7784,7 +8078,15 @@ function renderQuoteRequestsList() {
   const filtered = allQuoteRequests.filter((q) => {
     if (quoteStatusFilter !== 'all' && q.status !== quoteStatusFilter) return false;
     if (quoteSearchQuery) {
-      const hay = [q.quote_code, q.customer_name, q.customer_phone, q.garment_name, q.requested_service]
+      const hay = [
+        q.quote_code,
+        q.customer_name,
+        q.customer_phone,
+        q.garment_name,
+        q.requested_service,
+        q.partner_brand_name,
+        q.partner_order_ref,
+      ]
         .join(' ')
         .toLowerCase();
       if (!hay.includes(quoteSearchQuery)) return false;
@@ -7801,9 +8103,12 @@ function renderQuoteRequestsList() {
     .map((q) => {
       const statusMeta = getQuoteStatusMeta(q.status);
       const isMailIn = q.order_type === 'mail_in';
+      const isEmbedSource = q.intake_source === 'embed';
+      const isWarrantyClaim = q.claim_type === 'warranty_claim';
       const typeMeta = getOrderTypeMeta(q.order_type);
       const pinCount = Array.isArray(q.damage_pins) ? q.damage_pins.length : 0;
       const totalNum = Number(q.quoted_total || 0);
+      const isFreeWarrantyQuoted = isWarrantyClaim && totalNum === 0 && ['quoted', 'approved'].includes(q.status);
       const convertedOrder = q.converted_order_id
         ? allOrders.find((o) => o.id === q.converted_order_id)
         : null;
@@ -7811,6 +8116,10 @@ function renderQuoteRequestsList() {
         q.status === 'new' || q.status === 'revision_requested'
           ? t('quotes.reviewBtn')
           : t('quotes.viewBtn');
+      const partnerParts = [
+        q.partner_brand_name ? `${t('quotes.partnerBrandLabel')}: ${q.partner_brand_name}` : '',
+        q.partner_order_ref ? `${t('quotes.partnerOrderRefLabel')}: ${q.partner_order_ref}` : '',
+      ].filter(Boolean);
 
       return `<article class="mt-card p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div class="min-w-0 space-y-1">
@@ -7821,6 +8130,8 @@ function renderQuoteRequestsList() {
               <span>${escapeHTML(statusMeta.label)}</span>
             </span>
             ${isMailIn ? `<span class="${typeMeta.badgeClass}">${escapeHTML(typeMeta.label)}</span>` : ''}
+            ${isEmbedSource ? `<span class="mt-badge mt-badge-embed">${escapeHTML(t('quotes.sourceEmbedBadge'))}</span>` : ''}
+            ${isWarrantyClaim ? `<span class="mt-badge mt-badge-warranty">${escapeHTML(t('quotes.claimWarrantyBadge'))}</span>` : ''}
             ${
               convertedOrder
                 ? `<span class="font-mono-code text-xs font-semibold mt-success-text">${escapeHTML(convertedOrder.ticket_code)}</span>`
@@ -7828,6 +8139,11 @@ function renderQuoteRequestsList() {
             }
           </div>
           <p class="text-sm font-semibold mt-text">${escapeHTML(q.customer_name)} <span class="font-mono-code text-xs mt-muted font-medium">+${escapeHTML(q.customer_phone)}</span></p>
+          ${
+            partnerParts.length
+              ? `<p class="text-xs mt-text font-medium">${escapeHTML(partnerParts.join(' · '))}</p>`
+              : ''
+          }
           <p class="text-xs mt-muted">
             <strong class="mt-text">${escapeHTML(q.garment_name)}</strong>
             ${q.requested_service ? ` · ${escapeHTML(q.requested_service)}` : ''}
@@ -7841,8 +8157,14 @@ function renderQuoteRequestsList() {
           }
         </div>
         <div class="mt-quote-card-side shrink-0">
-          <p class="font-mono-code text-sm font-bold ${totalNum > 0 ? 'mt-text' : 'mt-muted'}">
-            ${escapeHTML(totalNum > 0 ? formatCurrency(totalNum) : t('quotes.noTotalYet'))}
+          <p class="font-mono-code text-sm font-bold ${totalNum > 0 || isFreeWarrantyQuoted ? 'mt-text' : 'mt-muted'}">
+            ${escapeHTML(
+              totalNum > 0
+                ? formatCurrency(totalNum)
+                : isFreeWarrantyQuoted
+                  ? t('quotes.warrantyFreeLabel')
+                  : t('quotes.noTotalYet')
+            )}
           </p>
           <button type="button" data-open-quote="${q.id}" class="mt-btn ${q.status === 'new' || q.status === 'revision_requested' ? 'mt-btn-primary' : 'mt-btn-secondary'} text-xs">
             <span>${escapeHTML(actionLabel)}</span>
@@ -8104,6 +8426,9 @@ async function openQuoteDetailModal(quote) {
     }
   }
 
+  const isEmbedSource = quote.intake_source === 'embed';
+  const isWarrantyClaim = quote.claim_type === 'warranty_claim';
+
   const metaEl = document.getElementById('quote-detail-meta');
   if (metaEl) {
     metaEl.innerHTML = `
@@ -8113,10 +8438,22 @@ async function openQuoteDetailModal(quote) {
           <span>${escapeHTML(statusMeta.label)}</span>
         </span>
         <span class="${typeMeta.badgeClass}">${escapeHTML(typeMeta.label)}</span>
+        ${isEmbedSource ? `<span class="mt-badge mt-badge-embed">${escapeHTML(t('quotes.sourceEmbedBadge'))}</span>` : ''}
+        ${isWarrantyClaim ? `<span class="mt-badge mt-badge-warranty">${escapeHTML(t('quotes.claimWarrantyBadge'))}</span>` : ''}
       </div>
       <p class="font-bold mt-text">${escapeHTML(quote.customer_name)}</p>
       <p class="font-mono-code text-xs mt-muted">+${escapeHTML(quote.customer_phone)}</p>
       <p class="text-xs mt-muted">${escapeHTML(t('quotes.customerEmailLabel'))}: <span class="${quote.customer_email ? 'font-mono-code mt-text' : 'mt-muted'}">${escapeHTML(quote.customer_email || t('quotes.customerEmailEmpty'))}</span></p>
+      ${
+        quote.partner_brand_name
+          ? `<p class="text-xs mt-muted">${escapeHTML(t('quotes.partnerBrandLabel'))}: <strong class="mt-text">${escapeHTML(quote.partner_brand_name)}</strong></p>`
+          : ''
+      }
+      ${
+        quote.partner_order_ref
+          ? `<p class="text-xs mt-muted">${escapeHTML(t('quotes.partnerOrderRefLabel'))}: <span class="font-mono-code font-semibold mt-text">${escapeHTML(quote.partner_order_ref)}</span></p>`
+          : ''
+      }
       <p class="text-sm mt-text pt-1"><strong>${escapeHTML(quote.garment_name)}</strong></p>
       ${
         quote.requested_service
@@ -8129,6 +8466,11 @@ async function openQuoteDetailModal(quote) {
           : ''
       }
     `;
+  }
+
+  const warrantyZeroHint = document.getElementById('quote-warranty-zero-hint');
+  if (warrantyZeroHint) {
+    warrantyZeroHint.classList.toggle('hidden', !isWarrantyClaim);
   }
 
   // Converted order banner
@@ -8182,6 +8524,7 @@ async function openQuoteDetailModal(quote) {
           garment_name: quote.garment_name,
           service_type: quote.requested_service || '',
           price: (() => {
+            if (isWarrantyClaim) return 0;
             const matched = findActiveServiceByName(quote.requested_service || '');
             return matched && Number(matched.base_price || 0) > 0 ? Number(matched.base_price) : 0;
           })(),

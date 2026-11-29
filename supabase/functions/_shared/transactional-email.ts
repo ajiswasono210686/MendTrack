@@ -583,6 +583,10 @@ export function buildQuoteReceivedWorkshopEmail(input: {
   orderType: string;
   pinCount: number;
   adminUrl: string;
+  intakeSource?: string;
+  claimType?: string;
+  partnerBrandName?: string | null;
+  partnerOrderRef?: string | null;
 }): { subject: string; html: string; text: string } {
   const {
     locale,
@@ -595,10 +599,20 @@ export function buildQuoteReceivedWorkshopEmail(input: {
     orderType,
     pinCount,
     adminUrl,
+    intakeSource,
+    claimType,
+    partnerBrandName,
+    partnerOrderRef,
   } = input;
 
-  const subject =
-    locale === "en"
+  const isWarrantyClaim = claimType === "warranty_claim";
+  const isEmbed = intakeSource === "embed";
+
+  const subject = isWarrantyClaim
+    ? locale === "en"
+      ? `New Brand Warranty Claim ${quoteCode}: ${garmentName}`
+      : `Klaim Garansi Brand Baru ${quoteCode}: ${garmentName}`
+    : locale === "en"
       ? `New Quote Request ${quoteCode}: ${garmentName}`
       : `Permintaan Quote Baru ${quoteCode}: ${garmentName}`;
 
@@ -609,6 +623,31 @@ export function buildQuoteReceivedWorkshopEmail(input: {
   ];
   if (customerEmail) {
     details.push({ label: "Email", value: customerEmail, mono: true });
+  }
+  if (isEmbed || isWarrantyClaim) {
+    details.push({
+      label: locale === "en" ? "Request Type" : "Tipe Permintaan",
+      value: isWarrantyClaim
+        ? locale === "en"
+          ? "Brand Warranty Claim"
+          : "Klaim Garansi Brand"
+        : locale === "en"
+          ? "Embedded Portal Repair"
+          : "Reparasi via Portal Embed",
+    });
+  }
+  if (partnerBrandName) {
+    details.push({
+      label: locale === "en" ? "Partner Brand" : "Brand Mitra",
+      value: partnerBrandName,
+    });
+  }
+  if (partnerOrderRef) {
+    details.push({
+      label: locale === "en" ? "Purchase Order / Invoice" : "No. Order / Invoice",
+      value: partnerOrderRef,
+      mono: true,
+    });
   }
   details.push(
     { label: locale === "en" ? "Garment" : "Pakaian", value: garmentName },
@@ -623,19 +662,28 @@ export function buildQuoteReceivedWorkshopEmail(input: {
   const html = renderCraftLedgerHtml({
     locale,
     workshopName,
-    badgeText: locale === "en" ? "New Incoming Quote" : "Permintaan Quote Baru",
-    title:
-      locale === "en"
+    badgeText: isWarrantyClaim
+      ? locale === "en"
+        ? "Brand Warranty Claim"
+        : "Klaim Garansi Brand"
+      : locale === "en"
+        ? "New Incoming Quote"
+        : "Permintaan Quote Baru",
+    title: isWarrantyClaim
+      ? locale === "en"
+        ? `New brand warranty claim from ${customerName}`
+        : `Klaim garansi brand baru dari ${customerName}`
+      : locale === "en"
         ? `New estimate request from ${customerName}`
         : `Permintaan estimasi baru dari ${customerName}`,
     introParagraphs:
       locale === "en"
         ? [
-            `A customer submitted a visual repair intake request (${quoteCode}) for ${workshopName}.`,
+            `A customer submitted a ${isWarrantyClaim ? "brand warranty claim" : "visual repair intake request"} (${quoteCode}) for ${workshopName}.`,
             "Open Quote Requests in your MendTrack Admin dashboard to inspect the annotated photo, set pricing, and publish the approval link.",
           ]
         : [
-            `Pelanggan baru saja mengirim permintaan estimasi visual (${quoteCode}) ke ${workshopName}.`,
+            `Pelanggan baru saja mengirim ${isWarrantyClaim ? "klaim garansi brand" : "permintaan estimasi visual"} (${quoteCode}) ke ${workshopName}.`,
             "Buka menu Permintaan Quote di dashboard Admin MendTrack untuk meninjau foto pin kerusakan, menyusun rincian biaya, dan menerbitkan tautan persetujuan.",
           ],
     details,
@@ -643,10 +691,17 @@ export function buildQuoteReceivedWorkshopEmail(input: {
     ctaUrl: adminUrl,
   });
 
+  const brandLines = [
+    partnerBrandName ? `${locale === "en" ? "Partner Brand" : "Brand Mitra"}: ${partnerBrandName}` : "",
+    partnerOrderRef ? `${locale === "en" ? "Invoice/Order Ref" : "No. Order/Invoice"}: ${partnerOrderRef}` : "",
+  ]
+    .filter(Boolean)
+    .join("\n");
+
   const text =
     locale === "en"
-      ? `${subject}\n\nCustomer: ${customerName} (${customerPhone})\nGarment: ${garmentName}\nDamage pins: ${pinCount}\nOpen Admin: ${adminUrl}`
-      : `${subject}\n\nPelanggan: ${customerName} (${customerPhone})\nPakaian: ${garmentName}\nTitik kerusakan: ${pinCount}\nBuka Admin: ${adminUrl}`;
+      ? `${subject}\n\nCustomer: ${customerName} (${customerPhone})\n${brandLines ? `${brandLines}\n` : ""}Garment: ${garmentName}\nDamage pins: ${pinCount}\nOpen Admin: ${adminUrl}`
+      : `${subject}\n\nPelanggan: ${customerName} (${customerPhone})\n${brandLines ? `${brandLines}\n` : ""}Pakaian: ${garmentName}\nTitik kerusakan: ${pinCount}\nBuka Admin: ${adminUrl}`;
 
   return { subject, html, text };
 }

@@ -279,7 +279,7 @@ Deno.serve(async (req: Request) => {
 
     const { data: tenant, error: tenantError } = await supabaseAdmin
       .from("tenants")
-      .select("id, slug, name, is_active, locale, currency, timezone, admin_phone, notification_email")
+      .select("id, slug, name, is_active, locale, currency, timezone, admin_phone, notification_email, embed_enabled")
       .eq("slug", slug)
       .eq("is_active", true)
       .maybeSingle();
@@ -291,6 +291,25 @@ Deno.serve(async (req: Request) => {
     if (!tenant) {
       return jsonResponse({ ok: false, mode: "tenant_not_found", error: "Workshop tidak ditemukan atau tidak aktif." }, origin, 404);
     }
+
+    const intakeSourceRaw = String(formData.get("intake_source") || "portal").trim().toLowerCase();
+    const intakeSource = intakeSourceRaw === "embed" ? "embed" : "portal";
+    if (intakeSource === "embed" && !tenant.embed_enabled) {
+      return jsonResponse(
+        {
+          ok: false,
+          mode: "embed_disabled",
+          error: "Portal embed sedang tidak aktif untuk workshop ini.",
+        },
+        origin,
+        403
+      );
+    }
+
+    const claimTypeRaw = String(formData.get("claim_type") || "repair").trim().toLowerCase();
+    const claimType = claimTypeRaw === "warranty_claim" ? "warranty_claim" : "repair";
+    const partnerBrandName = String(formData.get("partner_brand_name") || "").trim().slice(0, 100) || null;
+    const partnerOrderRef = String(formData.get("partner_order_ref") || "").trim().slice(0, 80) || null;
 
     const { data: entData } = await supabaseAdmin.rpc("get_tenant_entitlement_status", {
       p_tenant_id: tenant.id,
@@ -438,6 +457,10 @@ Deno.serve(async (req: Request) => {
           customer_notes: customerNotes,
           intake_photo_path: intakePhotoPath,
           damage_pins: pinsResult.pins,
+          intake_source: intakeSource,
+          claim_type: claimType,
+          partner_brand_name: partnerBrandName,
+          partner_order_ref: partnerOrderRef,
         })
         .select("quote_code")
         .single();
@@ -505,6 +528,10 @@ Deno.serve(async (req: Request) => {
           orderType,
           pinCount: pinsResult.pins.length,
           adminUrl,
+          intakeSource,
+          claimType,
+          partnerBrandName,
+          partnerOrderRef,
         });
         for (const wsEmail of workshopRecipients) {
           emailTasks.push(
@@ -583,7 +610,7 @@ Deno.serve(async (req: Request) => {
   const { data: quote, error: quoteError } = await supabaseAdmin
     .from("quote_requests")
     .select(
-      "id, tenant_id, quote_code, status, customer_name, customer_phone, order_type, garment_name, requested_service, customer_notes, intake_photo_path, damage_pins, quoted_items, quoted_total, estimated_days, estimated_done_date, workshop_notes, customer_decision_note, quoted_at, decided_at, converted_order_id, created_at"
+      "id, tenant_id, quote_code, status, customer_name, customer_phone, order_type, garment_name, requested_service, customer_notes, intake_photo_path, damage_pins, quoted_items, quoted_total, estimated_days, estimated_done_date, workshop_notes, customer_decision_note, quoted_at, decided_at, converted_order_id, created_at, intake_source, claim_type, partner_brand_name, partner_order_ref"
     )
     .eq("tenant_id", tenant.id)
     .eq("approval_token", token)
@@ -661,6 +688,10 @@ Deno.serve(async (req: Request) => {
           quoted_at: quote.quoted_at,
           decided_at: quote.decided_at,
           created_at: quote.created_at,
+          intake_source: quote.intake_source || "portal",
+          claim_type: quote.claim_type || "repair",
+          partner_brand_name: quote.partner_brand_name || "",
+          partner_order_ref: quote.partner_order_ref || "",
           converted_order: convertedOrder,
         },
       },

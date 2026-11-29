@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#F5F2EB" />
+  <title>Portal After-Sales &amp; Reparasi | MendTrack</title>
+
+  <script>
+    (function () {
+      try {
+        var params = new URLSearchParams(window.location.search);
+        var reqTheme = String(params.get('theme') || '').trim().toLowerCase();
+        var resolved = 'light';
+        if (reqTheme === 'dark') {
+          resolved = 'dark';
+        } else if (reqTheme === 'light') {
+          resolved = 'light';
+        } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+          resolved = 'dark';
+        }
+        document.documentElement.setAttribute('data-theme', resolved);
+        document.documentElement.setAttribute('data-embed', 'true');
+      } catch (err) {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    })();
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="/css/tailwind.css" />
+  <link rel="stylesheet" href="/css/theme.css" />
+
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js" defer></script>
+</head>
+<body class="mt-embed-body">
+  <a href="#embed-main" data-i18n="common.skipToMain" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 mt-btn mt-btn-primary">
+    Lewati ke konten utama
+  </a>
+
+  <div id="embed-shell" class="mt-embed-shell">
+    <header class="mt-embed-header">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div data-store-logo class="mt-store-logo mt-brand-tile w-10 h-10 shrink-0">
+          <img src="/icons/icon-192.png" alt="MendTrack" width="40" height="40" class="w-full h-full object-contain" />
+        </div>
+        <div class="min-w-0">
+          <h1 data-store-name class="text-base sm:text-lg font-extrabold tracking-tight mt-text truncate">MendTrack</h1>
+          <p id="embed-header-subtitle" data-i18n="embed.headerSubtitle" class="text-xs mt-muted truncate">Portal after-sales &amp; reparasi resmi</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button
+          type="button"
+          id="embed-lang-toggle"
+          class="mt-embed-lang-btn"
+          aria-label="Bahasa saat ini: Indonesia. Ganti ke English"
+          title="Bahasa: ID / EN"
+        >
+          <span id="embed-lang-id" class="is-active">ID</span>
+          <span class="mt-lang-sep" aria-hidden="true">/</span>
+          <span id="embed-lang-en">EN</span>
+        </button>
+      </div>
+    </header>
+
+    <div id="embed-tabs-wrap" class="hidden mt-embed-tabs-wrap">
+      <div id="embed-tabs-bar" class="mt-embed-tabs" role="tablist" data-i18n-aria-label="embed.tabsAria" aria-label="Navigasi portal embed workshop">
+        <button
+          type="button"
+          id="embed-tab-intake"
+          role="tab"
+          aria-selected="true"
+          aria-controls="embed-intake-panel"
+          data-embed-tab="intake"
+          class="mt-embed-tab is-active"
+        >
+          <i data-lucide="camera" class="w-4 h-4" aria-hidden="true"></i>
+          <span data-i18n="embed.tabIntake">Klaim &amp; Estimasi</span>
+        </button>
+        <button
+          type="button"
+          id="embed-tab-track"
+          role="tab"
+          aria-selected="false"
+          aria-controls="embed-track-panel"
+          data-embed-tab="track"
+          class="mt-embed-tab"
+        >
+          <i data-lucide="search" class="w-4 h-4" aria-hidden="true"></i>
+          <span data-i18n="embed.tabTrack">Lacak Status</span>
+        </button>
+      </div>
+    </div>
+
+    <main id="embed-main" class="mt-embed-main space-y-4">
+      <section id="embed-loading" role="status" aria-live="polite" class="mt-card p-6 text-center space-y-2">
+        <p data-i18n="embed.loadingTitle" class="text-sm font-semibold mt-text">Memuat portal workshop...</p>
+        <p data-i18n="embed.loadingDesc" class="text-xs mt-muted">Mengambil konfigurasi dan daftar layanan bengkel.</p>
+      </section>
+
+      <section id="embed-not-found" role="status" aria-live="polite" class="hidden mt-card p-6 text-center space-y-3">
+        <div class="w-11 h-11 rounded-lg mt-card-muted flex items-center justify-center mx-auto">
+          <i data-lucide="store" class="w-5 h-5 mt-muted" aria-hidden="true"></i>
+        </div>
+        <h2 data-i18n="embed.notFoundTitle" class="text-base font-bold mt-text">Portal workshop tidak ditemukan</h2>
+        <p data-i18n="embed.notFoundDesc" class="text-xs sm:text-sm mt-muted max-w-md mx-auto">
+          Tautan embed tidak valid atau workshop sedang tidak aktif. Periksa kembali kode iframe Anda.
+        </p>
+      </section>
+
+      <section id="embed-disabled" role="status" aria-live="polite" class="hidden mt-card p-6 text-center space-y-3">
+        <div class="w-11 h-11 rounded-lg mt-card-muted flex items-center justify-center mx-auto">
+          <i data-lucide="shield-off" class="w-5 h-5 mt-muted" aria-hidden="true"></i>
+        </div>
+        <h2 data-i18n="embed.disabledTitle" class="text-base font-bold mt-text">Portal embed sedang tidak aktif</h2>
+        <p data-i18n="embed.disabledDesc" class="text-xs sm:text-sm mt-muted max-w-md mx-auto">
+          Pemilik workshop belum mengaktifkan fitur Portal Embed B2B2C untuk halaman ini.
+        </p>
+        <p id="embed-disabled-admin-hint" data-i18n="embed.disabledAdminHint" class="hidden text-xs font-medium mt-accent max-w-md mx-auto">
+          Aktifkan pada Pengaturan Toko &gt; tab Portal Embed B2B2C di dashboard Admin.
+        </p>
+      </section>
+
+      <section id="embed-intake-panel" role="tabpanel" aria-labelledby="embed-tab-intake" class="hidden space-y-4">
+        <div id="embed-expired-card" class="hidden mt-card p-6 text-center space-y-3">
+          <h2 data-i18n="embed.expiredTitle" class="text-base font-bold mt-text">Formulir klaim sedang tidak tersedia</h2>
+          <p data-i18n="embed.expiredDesc" class="text-xs sm:text-sm mt-muted max-w-md mx-auto leading-relaxed">
+            Workshop sedang berada pada mode jeda langganan. Pelacakan order aktif tetap tersedia, atau hubungi workshop via WhatsApp.
+          </p>
+          <div>
+            <a id="embed-expired-wa-btn" href="#" target="_blank" rel="noopener noreferrer" class="hidden mt-btn mt-btn-success text-xs sm:text-sm inline-flex">
+              <i data-lucide="message-circle" class="w-4 h-4" aria-hidden="true"></i>
+              <span data-i18n="tracker.quoteUnavailableWaBtn">Tanya Estimasi via WhatsApp</span>
+            </a>
+          </div>
+        </div>
+
+        <div id="embed-intake-form-card" class="mt-card p-4 sm:p-5 space-y-4">
+          <div id="embed-intake-error" role="alert" class="hidden mt-notice-error p-3.5 text-xs font-medium"></div>
+
+          <form id="embed-intake-form" class="space-y-4" novalidate>
+            <div class="sr-only" aria-hidden="true">
+              <label for="embed-website-hp">Website</label>
+              <input type="text" id="embed-website-hp" name="website" tabindex="-1" autocomplete="off" />
+            </div>
+
+            <fieldset class="space-y-2">
+              <legend data-i18n="embed.claimTypeLabel" class="block text-xs font-semibold mt-text">Jenis pengajuan *</legend>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <label class="mt-choice-tile p-3 flex items-start gap-2.5 min-h-11">
+                  <input type="radio" name="embed_claim_type" value="repair" checked class="w-4 h-4 mt-0.5 shrink-0" />
+                  <span class="min-w-0">
+                    <span data-i18n="embed.claimTypeRepair" class="block text-xs sm:text-sm font-semibold mt-text">Reparasi Reguler</span>
+                    <span data-i18n="embed.claimTypeRepairDesc" class="block text-xs mt-muted mt-0.5">Estimasi reparasi, vermak, atau jahit berbayar</span>
+                  </span>
+                </label>
+                <label class="mt-choice-tile p-3 flex items-start gap-2.5 min-h-11">
+                  <input type="radio" name="embed_claim_type" value="warranty_claim" class="w-4 h-4 mt-0.5 shrink-0" />
+                  <span class="min-w-0">
+                    <span data-i18n="embed.claimTypeWarranty" class="block text-xs sm:text-sm font-semibold mt-text">Klaim Garansi Brand</span>
+                    <span data-i18n="embed.claimTypeWarrantyDesc" class="block text-xs mt-muted mt-0.5">Klaim after-sales / garansi jahitan dari toko brand</span>
+                  </span>
+                </label>
+              </div>
+            </fieldset>
+
+            <div id="embed-brand-fields" class="hidden mt-card-muted p-3.5 space-y-3">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label for="embed-partner-brand" data-i18n="embed.partnerBrandLabel" class="block text-xs font-semibold mt-text mb-1">Nama brand / toko asal (opsional)</label>
+                  <input type="text" id="embed-partner-brand" maxlength="100" data-i18n-placeholder="embed.partnerBrandPlaceholder" placeholder="Contoh: Sage Denim / Nama Brand" class="mt-input" />
+                </div>
+                <div>
+                  <label for="embed-partner-order-ref" data-i18n="embed.partnerOrderRefLabel" class="block text-xs font-semibold mt-text mb-1">Nomor order / invoice pembelian (opsional)</label>
+                  <input type="text" id="embed-partner-order-ref" maxlength="80" data-i18n-placeholder="embed.partnerOrderRefPlaceholder" placeholder="Contoh: #1042 atau INV-2026-088" class="mt-input font-mono-code" />
+                </div>
+              </div>
+              <p data-i18n="embed.partnerOrderRefHint" class="text-xs mt-muted">Membantu bengkel memverifikasi kelayakan garansi pembelian Anda.</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="embed-name" data-i18n="intake.nameLabel" class="block text-xs font-semibold mt-text mb-1">Nama lengkap *</label>
+                <input type="text" id="embed-name" required maxlength="120" autocomplete="name" data-i18n-placeholder="intake.namePlaceholder" placeholder="Nama Anda" class="mt-input" />
+              </div>
+              <div>
+                <label for="embed-phone" data-i18n="intake.phoneLabel" class="block text-xs font-semibold mt-text mb-1">Nomor WhatsApp aktif *</label>
+                <input type="tel" id="embed-phone" inputmode="tel" required maxlength="24" autocomplete="tel" data-i18n-placeholder="intake.phonePlaceholder" placeholder="Contoh: 0812xxxxxxxx" class="mt-input font-mono-code" />
+              </div>
+            </div>
+
+            <div>
+              <label for="embed-email" data-i18n="intake.emailLabel" class="block text-xs font-semibold mt-text mb-1">Alamat email (opsional)</label>
+              <input type="email" id="embed-email" maxlength="254" autocomplete="email" data-i18n-placeholder="intake.emailPlaceholder" placeholder="nama@email.com (untuk konfirmasi &amp; link estimasi)" class="mt-input" />
+            </div>
+
+            <fieldset class="space-y-2">
+              <legend data-i18n="intake.orderTypeLabel" class="block text-xs font-semibold mt-text">Cara penyerahan pakaian *</legend>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <label class="mt-choice-tile p-3 flex items-center gap-2.5 min-h-11 text-xs sm:text-sm font-semibold">
+                  <input type="radio" name="embed_order_type" value="mail_in" checked class="w-4 h-4 shrink-0" />
+                  <span data-i18n="intake.mailInOption">Kirim paket lewat kurir (Mail-in)</span>
+                </label>
+                <label class="mt-choice-tile p-3 flex items-center gap-2.5 min-h-11 text-xs sm:text-sm font-semibold">
+                  <input type="radio" name="embed_order_type" value="walk_in" class="w-4 h-4 shrink-0" />
+                  <span data-i18n="intake.walkInOption">Datang ke workshop (Walk-in)</span>
+                </label>
+              </div>
+            </fieldset>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="embed-garment" data-i18n="intake.garmentLabel" class="block text-xs font-semibold mt-text mb-1">Nama / deskripsi pakaian *</label>
+                <input type="text" id="embed-garment" required maxlength="160" data-i18n-placeholder="intake.garmentPlaceholder" placeholder="Contoh: Celana Raw Selvedge Denim 15oz" class="mt-input" />
+              </div>
+              <div>
+                <label for="embed-service" data-i18n="intake.serviceLabel" class="block text-xs font-semibold mt-text mb-1">Pilihan layanan / gaya jahitan (opsional)</label>
+                <select id="embed-service" class="mt-select">
+                  <option value="" data-i18n="intake.serviceUnsure">Belum yakin, minta saran workshop</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="space-y-2.5 pt-2 mt-seam-t">
+              <p id="embed-photo-label" data-i18n="intake.photoLabel" class="block text-xs font-semibold mt-text">Foto pakaian &amp; tandai titik kerusakan *</p>
+              <div class="flex flex-wrap items-center gap-2.5">
+                <label for="embed-photo-input" class="mt-btn mt-btn-secondary text-xs">
+                  <i data-lucide="upload" class="w-4 h-4" aria-hidden="true"></i>
+                  <span id="embed-photo-btn-label" data-i18n="intake.photoChooseBtn">Pilih Foto Pakaian</span>
+                </label>
+                <input id="embed-photo-input" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="embed-photo-label embed-photo-status" class="sr-only" />
+                <span id="embed-photo-status" data-i18n="intake.photoHint" class="text-xs mt-muted">Format JPG, PNG, atau WebP (otomatis dikompres, maks. 5 MB).</span>
+              </div>
+              <div id="embed-pin-canvas"></div>
+            </div>
+
+            <div>
+              <label for="embed-notes" data-i18n="intake.notesLabel" class="block text-xs font-semibold mt-text mb-1">Catatan tambahan (opsional)</label>
+              <textarea id="embed-notes" rows="2" maxlength="1000" data-i18n-placeholder="intake.notesPlaceholder" placeholder="Contoh: Minta benang warna mendekati asli, atau jelaskan kondisi kain" class="mt-textarea"></textarea>
+            </div>
+
+            <button type="submit" id="embed-submit-btn" class="mt-btn mt-btn-primary w-full">
+              <i data-lucide="send" class="w-4 h-4" aria-hidden="true"></i>
+              <span data-i18n="embed.submitClaimBtn">Kirim Pengajuan Klaim &amp; Estimasi</span>
+            </button>
+          </form>
+        </div>
+
+        <div id="embed-intake-success" class="hidden mt-card p-5 sm:p-6 text-center space-y-4"></div>
+      </section>
+
+      <section id="embed-track-panel" role="tabpanel" aria-labelledby="embed-tab-track" class="hidden space-y-4">
+        <div class="mt-card p-4 sm:p-5 space-y-3">
+          <div>
+            <h2 data-i18n="embed.trackTitle" class="text-base font-bold mt-text">Lacak status pengerjaan</h2>
+            <p data-i18n="embed.trackDesc" class="text-xs mt-muted mt-0.5">Masukkan nomor WhatsApp yang didaftarkan saat pengajuan untuk melihat progres pengerjaan.</p>
+          </div>
+          <form id="embed-track-form" class="flex flex-col sm:flex-row gap-2.5">
+            <label for="embed-track-input" class="sr-only" data-i18n="tracker.phoneLabel">Nomor WhatsApp terdaftar</label>
+            <input
+              type="tel"
+              inputmode="numeric"
+              id="embed-track-input"
+              autocomplete="tel"
+              required
+              data-i18n-placeholder="tracker.phonePlaceholder"
+              placeholder="Contoh: 0812xxxxxxxx"
+              class="mt-input font-mono-code flex-1"
+            />
+            <button type="submit" id="embed-track-submit" class="mt-btn mt-btn-primary sm:w-auto w-full px-5">
+              <i data-lucide="search" class="w-4 h-4" aria-hidden="true"></i>
+              <span data-i18n="tracker.trackBtn">Lacak Status</span>
+            </button>
+          </form>
+        </div>
+
+        <div id="embed-track-loading" role="status" aria-live="polite" class="hidden mt-card p-5 text-center space-y-1.5">
+          <p data-i18n="tracker.loadingTitle" class="text-sm font-semibold mt-text">Memuat status pengerjaan...</p>
+          <p data-i18n="tracker.loadingDesc" class="text-xs mt-muted">Sedang mengambil data order dari server workshop.</p>
+        </div>
+
+        <div id="embed-track-empty" role="status" aria-live="polite" class="hidden mt-card p-5 text-center space-y-2.5">
+          <h3 id="embed-track-empty-title" data-i18n="tracker.emptyTitleDefault" class="text-sm font-bold mt-text">Order tidak ditemukan</h3>
+          <p id="embed-track-empty-msg" data-i18n="tracker.emptyMessageDefault" class="text-xs mt-muted max-w-md mx-auto">
+            Pastikan nomor WhatsApp yang Anda masukkan sama dengan nomor yang didaftarkan saat order diterima.
+          </p>
+        </div>
+
+        <div id="embed-ticket-list" class="hidden space-y-2.5"></div>
+        <div id="embed-ticket-detail" class="hidden space-y-3"></div>
+      </section>
+    </main>
+
+    <footer class="mt-embed-footer">
+      <p id="embed-footer-store" class="text-xs mt-muted truncate"></p>
+      <div class="mt-embed-footer-links text-xs mt-muted">
+        <a
+          id="embed-full-portal-link"
+          href="/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="hidden inline-flex items-center min-h-11 px-2 hover:underline mt-text font-medium"
+          data-i18n="embed.openFullPortal"
+        >Buka Portal Penuh di Tab Baru</a>
+        <span class="inline-flex items-center gap-1">
+          <span data-i18n="embed.poweredByPrefix">Ditenagai oleh</span>
+          <a
+            href="https://mendtrack.vercel.app/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center min-h-11 px-1.5 font-bold mt-text hover:underline"
+          >MendTrack</a>
+        </span>
+      </div>
+    </footer>
+  </div>
+
+  <div
+    id="embed-photo-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="embed-photo-modal-caption"
+    class="hidden fixed inset-0 z-50 mt-modal-backdrop flex items-center justify-center p-4"
+  >
+    <div class="relative max-w-xl w-full mt-modal-panel overflow-hidden">
+      <div class="mt-modal-head flex items-center justify-between px-4 py-3">
+        <h2 id="embed-photo-modal-caption" data-i18n="tracker.photoModalDefault" class="text-sm font-semibold">Dokumentasi item</h2>
+        <button
+          type="button"
+          id="close-embed-photo-modal"
+          data-i18n-aria-label="tracker.photoModalCloseAria"
+          aria-label="Tutup pratinjau foto"
+          class="mt-btn-icon mt-btn-on-dark"
+        >
+          <i data-lucide="x" class="w-5 h-5" aria-hidden="true"></i>
+        </button>
+      </div>
+      <div class="bg-black flex items-center justify-center max-h-[75vh] overflow-auto">
+        <img id="embed-photo-modal-img" src="" width="800" height="600" alt="Dokumentasi pakaian" class="max-w-full max-h-[75vh] object-contain" />
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/js/embed-portal.js"></script>
+</body>
+</html>

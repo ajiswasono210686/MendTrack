@@ -12,6 +12,19 @@ export const WORKSHOP_INFO = {
   TICKET_PREFIX: 'MND',
 };
 
+export const SITE_CONFIG = {
+  CANONICAL_ORIGIN: 'https://mendtrack.vercel.app',
+  BRAND_NAME: 'MendTrack',
+  OPERATOR_NAME: 'MendTrack',
+  // TODO: Confirm active inbox or Hostinger email forwarding for SUPPORT_EMAIL before Google OAuth submission.
+  SUPPORT_EMAIL: 'support@brkhdenim.com',
+  SUPPORT_WHATSAPP: '',
+  LOCATION_LABEL_ID: 'Indonesia (WIB / UTC+7)',
+  LOCATION_LABEL_EN: 'Indonesia (WIB / UTC+7)',
+  POLICY_EFFECTIVE_DATE_ID: '29 November 2026',
+  POLICY_EFFECTIVE_DATE_EN: 'November 29, 2026',
+};
+
 export const ORDER_STEPS = [
   {
     key: 'received',

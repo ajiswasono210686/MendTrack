@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#F5F2EB" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" href="/icons/app-icon-32.png" sizes="32x32" type="image/png" />
+  <link rel="icon" href="/icons/icon-192.png" sizes="192x192" type="image/png" />
+  <link rel="apple-touch-icon" href="/icons/app-icon-180.png" />
+
+  <title>Kontak &amp; Dukungan | MendTrack</title>
+  <meta name="description" content="Hubungi tim MendTrack untuk dukungan akun workshop, aktivasi pembayaran lokal IDR, permintaan privasi data, atau kerja sama brand denim." />
+  <link rel="canonical" href="https://mendtrack.vercel.app/contact" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="MendTrack" />
+  <meta property="og:title" content="Kontak &amp; Dukungan | MendTrack" />
+  <meta property="og:description" content="Saluran dukungan resmi MendTrack untuk pemilik workshop, pembayaran lokal IDR, permintaan penghapusan data, dan kemitraan brand denim." />
+  <meta property="og:url" content="https://mendtrack.vercel.app/contact" />
+  <meta property="og:image" content="https://mendtrack.vercel.app/icons/01-primary-horizontal-cream-background.jpg" />
+
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Kontak &amp; Dukungan | MendTrack" />
+  <meta name="twitter:description" content="Hubungi tim MendTrack untuk bantuan workshop dan privasi data." />
+  <meta name="twitter:image" content="https://mendtrack.vercel.app/icons/01-primary-horizontal-cream-background.jpg" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="/css/tailwind.css" />
+  <link rel="stylesheet" href="/css/theme.css" />
+
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js" defer></script>
+</head>
+<body data-page-key="contact" class="min-h-screen flex flex-col">
+
+  <a href="#main-content" data-i18n="common.skipToMain" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 mt-btn mt-btn-primary">
+    Lewati ke konten utama
+  </a>
+
+  <header class="mt-header-dark sticky top-0 z-30">
+    <div class="mt-site-container mt-site-header-inner">
+      <a href="/" class="mt-brand-wordmark-link">
+        <img
+          src="/icons/03-reversed-horizontal-dark-background.png"
+          alt="MendTrack"
+          width="1130"
+          height="370"
+          fetchpriority="high"
+          class="mt-brand-wordmark-dark"
+        />
+      </a>
+
+      <nav data-i18n-aria-label="landing.navAria" aria-label="Navigasi utama" class="mt-site-nav-links">
+        <a href="/#fitur" data-i18n="site.navFeatures" class="mt-site-nav-link">Fitur</a>
+        <a href="/#harga" data-i18n="site.navPricing" class="mt-site-nav-link">Harga</a>
+        <a href="/terms" data-i18n="site.footerTerms" class="mt-site-nav-link">Syarat &amp; Ketentuan</a>
+        <a href="/privacy" data-i18n="site.footerPrivacy" class="mt-site-nav-link">Kebijakan Privasi</a>
+        <a href="/contact" aria-current="page" data-i18n="site.navContact" class="mt-site-nav-link">Kontak</a>
+      </nav>
+
+      <div class="mt-header-actions flex items-center gap-2 shrink-0">
+        <button type="button" class="mt-lang-toggle" data-mt-lang-toggle aria-label="Bahasa saat ini: Indonesia. Ganti ke English" title="Bahasa: Indonesia (klik untuk English)">
+          <span class="is-active">ID</span><span class="mt-lang-sep" aria-hidden="true">/</span><span>EN</span>
+        </button>
+        <button type="button" class="mt-theme-toggle" data-mt-theme-toggle aria-label="Aktifkan mode gelap" title="Mode gelap">
+          <i data-lucide="moon" aria-hidden="true"></i><span class="mt-theme-label">Gelap</span>
+        </button>
+        <a href="/admin" class="mt-btn mt-btn-hero-cta text-xs px-4">
+          <span data-i18n="site.navSignIn">Masuk</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <nav data-i18n-aria-label="site.navMobileAria" aria-label="Navigasi halaman publik" class="mt-mobile-subnav">
+    <div class="mt-site-container mt-mobile-subnav-inner">
+      <a href="/#fitur" data-i18n="site.navFeatures" class="mt-mobile-subnav-link">Fitur</a>
+      <a href="/#harga" data-i18n="site.navPricing" class="mt-mobile-subnav-link">Harga</a>
+      <a href="/terms" data-i18n="site.footerTerms" class="mt-mobile-subnav-link">Syarat &amp; Ketentuan</a>
+      <a href="/privacy" data-i18n="site.footerPrivacy" class="mt-mobile-subnav-link">Kebijakan Privasi</a>
+      <a href="/contact" aria-current="page" data-i18n="site.navContact" class="mt-mobile-subnav-link">Kontak</a>
+    </div>
+  </nav>
+
+  <section class="mt-hero mt-legal-hero">
+    <div class="mt-site-container space-y-2">
+      <p data-i18n="contact.kicker" class="font-mono-code text-xs font-semibold" style="color: var(--mt-hero-accent);">Dukungan Langsung</p>
+      <h1 data-i18n="contact.title" class="text-2xl sm:text-3xl font-extrabold tracking-tight" style="color: var(--mt-hero-ink);">
+        Kontak MendTrack
+      </h1>
+      <p data-i18n="contact.subtitle" class="text-sm sm:text-base max-w-2xl" style="color: var(--mt-hero-muted);">
+        Butuh bantuan pengaturan workshop, aktivasi pembayaran transfer lokal IDR, permintaan penghapusan data, atau diskusi portal after-sales untuk brand raw denim? Hubungi kami langsung.
+      </p>
+    </div>
+  </section>
+
+  <main id="main-content" class="flex-1 mt-site-section">
+    <div class="mt-site-container mt-contact-grid">
+      <div class="space-y-4">
+        <section aria-labelledby="primary-contact-heading" class="mt-card p-6 space-y-4">
+          <div class="space-y-1.5">
+            <h2 id="primary-contact-heading" data-i18n="contact.primaryCardTitle" class="text-lg font-extrabold mt-text">
+              Email Dukungan &amp; Privasi Resmi
+            </h2>
+            <p data-i18n="contact.primaryCardDesc" class="text-sm mt-muted leading-relaxed">
+              Saluran utama untuk bantuan teknis akun, laporan kesalahan penagihan, serta permintaan akses atau penghapusan data (Google OAuth &amp; privasi).
+            </p>
+          </div>
+
+          <div class="mt-card-muted p-4">
+            <p data-site-email class="font-mono-code text-base font-bold mt-text mt-email-display">support@brkhdenim.com</p>
+          </div>
+
+          <div class="flex flex-wrap gap-3">
+            <a href="mailto:support@brkhdenim.com" data-site-email-link class="mt-btn mt-btn-primary text-sm px-5">
+              <i data-lucide="mail" class="w-4 h-4" aria-hidden="true"></i>
+              <span data-i18n="contact.emailActionBtn">Kirim Email Sekarang</span>
+            </a>
+            <button type="button" id="copy-support-email-btn" class="mt-btn mt-btn-secondary text-sm px-5">
+              <i data-lucide="copy" class="w-4 h-4" aria-hidden="true"></i>
+              <span data-i18n="contact.copyEmailBtn">Salin Alamat Email</span>
+            </button>
+          </div>
+
+          <p id="copy-support-email-feedback" role="status" aria-live="polite" class="hidden text-xs font-semibold mt-accent"></p>
+        </section>
+
+        <section data-site-whatsapp-block aria-labelledby="whatsapp-contact-heading" class="hidden mt-card p-6 space-y-3">
+          <h2 id="whatsapp-contact-heading" data-i18n="contact.whatsappTitle" class="text-base font-extrabold mt-text">
+            WhatsApp Dukungan &amp; Aktivasi Lokal
+          </h2>
+          <p data-i18n="contact.whatsappDesc" class="text-sm mt-muted leading-relaxed">
+            Tersedia untuk pertanyaan cepat pemilik workshop dan konfirmasi transfer bank lokal / QRIS.
+          </p>
+          <p data-site-whatsapp-number class="font-mono-code text-sm font-semibold mt-text"></p>
+          <a href="#" data-site-whatsapp-link target="_blank" rel="noopener noreferrer" class="mt-btn mt-btn-secondary text-sm px-5">
+            <i data-lucide="message-circle" class="w-4 h-4" aria-hidden="true"></i>
+            <span data-i18n="contact.whatsappBtn">Buka WhatsApp</span>
+          </a>
+        </section>
+
+        <section aria-labelledby="hours-heading" class="mt-card-muted p-5 space-y-1.5">
+          <h2 id="hours-heading" data-i18n="contact.hoursHeading" class="text-sm font-bold mt-text">Lokasi &amp; Jam Operasional</h2>
+          <p data-site-location class="font-mono-code text-xs font-semibold mt-text">Indonesia (WIB / UTC+7)</p>
+          <p data-i18n="contact.hoursValue" class="text-xs sm:text-sm mt-muted leading-relaxed">
+            Senin sampai Sabtu, 09.00 - 17.00 WIB. Email dijawab maksimal dalam 1 sampai 2 hari kerja.
+          </p>
+        </section>
+      </div>
+
+      <section aria-labelledby="contact-topics-heading" class="mt-card p-6 space-y-4">
+        <h2 id="contact-topics-heading" data-i18n="contact.topicsTitle" class="text-lg font-extrabold mt-text pb-3 mt-seam-b">
+          Topik yang Dapat Kami Bantu
+        </h2>
+
+        <div class="space-y-4">
+          <div class="pb-3 mt-seam-b space-y-1">
+            <h3 data-i18n="contact.topic1Title" class="text-sm font-bold mt-text">Dukungan Workshop &amp; Akun</h3>
+            <p data-i18n="contact.topic1Desc" class="text-xs sm:text-sm mt-muted leading-relaxed">
+              Bantuan setup slug /t/slug, impor layanan, pengaturan alur kerja, atau kendala login Email dan Google SSO.
+            </p>
+          </div>
+          <div class="pb-3 mt-seam-b space-y-1">
+            <h3 data-i18n="contact.topic2Title" class="text-sm font-bold mt-text">Aktivasi Pembayaran Lokal (IDR)</h3>
+            <p data-i18n="contact.topic2Desc" class="text-xs sm:text-sm mt-muted leading-relaxed">
+              Untuk bengkel di Indonesia yang memilih pembayaran MendTrack Pro via transfer bank lokal atau QRIS (Rp145.000/bln atau Rp1.450.000/thn).
+            </p>
+          </div>
+          <div class="pb-3 mt-seam-b space-y-1">
+            <h3 data-i18n="contact.topic3Title" class="text-sm font-bold mt-text">Privasi &amp; Penghapusan Data</h3>
+            <p data-i18n="contact.topic3Desc" class="text-xs sm:text-sm mt-muted leading-relaxed">
+              Kirim permintaan penghapusan akun atau seluruh data workshop dari email terdaftar; diproses maksimal dalam 14 hari kerja.
+            </p>
+          </div>
+          <div class="space-y-1">
+            <h3 data-i18n="contact.topic4Title" class="text-sm font-bold mt-text">Kemitraan Brand Raw Denim (B2B2C)</h3>
+            <p data-i18n="contact.topic4Desc" class="text-xs sm:text-sm mt-muted leading-relaxed">
+              Akses awal untuk portal klaim reparasi atau garansi yang tertanam di toko online brand raw denim independen.
+            </p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="mt-site-footer">
+    <div class="mt-site-container">
+      <div class="mt-footer-grid">
+        <div class="space-y-3">
+          <a href="/" class="mt-brand-wordmark-link">
+            <img src="/icons/01-primary-horizontal-transparent.png" alt="MendTrack" width="2550" height="610" loading="lazy" class="mt-brand-wordmark-footer mt-logo-light" />
+            <img src="/icons/03-reversed-horizontal-dark-background.png" alt="MendTrack" width="1130" height="370" loading="lazy" class="mt-brand-wordmark-footer mt-logo-dark" />
+          </a>
+          <p data-i18n="site.footerOrigin" class="text-xs sm:text-sm mt-muted leading-relaxed mt-footer-note">
+            Dibangun untuk bengkel reparasi denim, vermak, dan jahit custom. Beroperasi dari Indonesia.
+          </p>
+        </div>
+
+        <div>
+          <h2 data-i18n="site.footerProductHeading" class="mt-footer-heading">Produk</h2>
+          <div class="mt-footer-links">
+            <a href="/#fitur" data-i18n="site.navFeatures" class="mt-footer-link">Fitur</a>
+            <a href="/#harga" data-i18n="site.navPricing" class="mt-footer-link">Harga</a>
+            <a href="/#faq" data-i18n="site.navFaq" class="mt-footer-link">FAQ</a>
+            <a href="/admin" data-i18n="landing.adminPortal" class="mt-footer-link">Portal Admin</a>
+          </div>
+        </div>
+
+        <div>
+          <h2 data-i18n="site.footerLegalHeading" class="mt-footer-heading">Legal &amp; Dukungan</h2>
+          <div class="mt-footer-links">
+            <a href="/terms" data-i18n="site.footerTerms" class="mt-footer-link">Syarat &amp; Ketentuan</a>
+            <a href="/privacy" data-i18n="site.footerPrivacy" class="mt-footer-link">Kebijakan Privasi</a>
+            <a href="/contact" data-i18n="site.footerContact" class="mt-footer-link">Kontak &amp; Dukungan</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/js/theme-toggle.js" defer></script>
+  <script type="module" src="/js/public-site.js"></script>
+</body>
+</html>
