@@ -1810,7 +1810,7 @@
             class="mt-settings-tab"
           >
             <i data-lucide="code-2" class="w-4 h-4" aria-hidden="true"></i>
-            <span data-i18n="settings.tabEmbed">Portal Embed B2B2C</span>
+            <span data-i18n="settings.tabEmbed">Pasang di Website</span>
           </button>
         </div>
 
@@ -1923,8 +1923,8 @@
         <div data-settings-panel="embed" class="settings-panel hidden space-y-4">
           <div class="flex flex-wrap items-start justify-between gap-2">
             <div class="min-w-0">
-              <h3 data-i18n="settings.embedHeading" class="text-sm font-bold mt-text">Portal After-Sales Embed (B2B2C)</h3>
-              <p data-i18n="settings.embedDesc" class="text-xs mt-muted mt-0.5 leading-relaxed">Tempelkan formulir klaim reparasi, garansi brand, dan pelacakan ringan langsung di website toko brand denim (Shopify, WordPress, atau HTML statis).</p>
+              <h3 data-i18n="settings.embedHeading" class="text-sm font-bold mt-text">Pasang Formulir di Website Lain</h3>
+              <p data-i18n="settings.embedDesc" class="text-xs mt-muted mt-0.5 leading-relaxed">Tampilkan formulir pengajuan reparasi, klaim garansi, dan cek status langsung di website toko Anda atau brand partner (seperti menempelkan video YouTube di website).</p>
             </div>
             <span id="embed-settings-status-badge" class="mt-badge shrink-0">Nonaktif</span>
           </div>
@@ -1933,48 +1933,48 @@
             <label for="store-embed-enabled-input" class="flex items-start gap-2.5 min-h-11 cursor-pointer">
               <input id="store-embed-enabled-input" type="checkbox" class="w-4 h-4 mt-1 shrink-0" />
               <span class="min-w-0">
-                <span id="store-embed-enabled-label" class="block text-xs sm:text-sm font-semibold mt-text">Aktifkan Portal Embed</span>
-                <span data-i18n="settings.embedEnableHint" class="block text-xs mt-muted mt-0.5">Termasuk dalam MendTrack Pro &amp; Trial 14 hari. Jika dinonaktifkan, iframe eksternal langsung diblokir.</span>
+                <span id="store-embed-enabled-label" data-i18n="settings.embedEnableLabel" class="block text-xs sm:text-sm font-semibold mt-text">Izinkan formulir ini dipasang di website lain</span>
+                <span data-i18n="settings.embedEnableHint" class="block text-xs mt-muted mt-0.5">Sudah termasuk di MendTrack Pro &amp; Trial 14 hari. Biarkan mati jika Anda belum punya website sendiri atau partner.</span>
               </span>
             </label>
           </div>
 
           <div id="embed-fail-closed-warning" role="status" class="hidden mt-notice-warn p-3 text-xs leading-relaxed">
-            <span data-i18n="settings.embedFailClosedWarn">Keamanan fail-closed aktif: website eksternal diblokir oleh browser sampai Anda menambahkan minimal 1 domain partner di bawah ini, atau mengaktifkan opsi uji coba semua domain HTTPS.</span>
+            <span data-i18n="settings.embedFailClosedWarn">Formulir masih terkunci demi keamanan. Masukkan minimal 1 alamat website di bawah ini agar formulir bisa tampil di website tersebut, atau centang opsi uji coba.</span>
           </div>
 
           <div class="space-y-2">
-            <label for="store-embed-domains-input" data-i18n="settings.embedDomainsLabel" class="block text-xs font-semibold mt-text">Daftar domain partner yang diizinkan (CSP frame-ancestors)</label>
+            <label for="store-embed-domains-input" data-i18n="settings.embedDomainsLabel" class="block text-xs font-semibold mt-text">Alamat website yang diizinkan memasang formulir ini</label>
             <textarea
               id="store-embed-domains-input"
               rows="3"
               data-i18n-placeholder="settings.embedDomainsPlaceholder"
-              placeholder="https://tokobrand.com&#10;https://*.myshopify.com"
+              placeholder="https://tokoanda.com&#10;https://brandpartner.com"
               class="mt-textarea font-mono-code text-xs"
             ></textarea>
-            <p data-i18n="settings.embedDomainsHint" class="text-xs mt-muted leading-relaxed">Satu origin per baris (maks. 20). Hanya mendukung https://domain.tld, wildcard https://*.domain.tld, atau http://localhost:port untuk uji lokal. Jangan sertakan path.</p>
-            <div id="embed-domains-error" role="alert" class="hidden mt-notice-error p-2.5 text-xs font-medium"></div>
+            <p data-i18n="settings.embedDomainsHint" class="text-xs mt-muted leading-relaxed">Tulis 1 alamat website per baris (maks. 20), mulai dengan https:// tanpa halaman tambahan di belakang. Contoh: https://tokoanda.com</p>
+            <div id="embed-domains-error" role="alert" class="hidden mt-notice-error p-3 text-xs font-medium"></div>
           </div>
 
           <div class="mt-card-muted p-3">
             <label for="store-embed-allow-all-input" class="flex items-start gap-2.5 min-h-11 cursor-pointer">
               <input id="store-embed-allow-all-input" type="checkbox" class="w-4 h-4 mt-1 shrink-0" />
               <span class="min-w-0">
-                <span data-i18n="settings.embedAllowAllLabel" class="block text-xs font-semibold mt-text">Izinkan semua domain HTTPS (mode uji coba cepat)</span>
-                <span data-i18n="settings.embedAllowAllHint" class="block text-xs mt-muted mt-0.5">Gunakan sementara saat mengetes di staging Shopify/WordPress. Untuk produksi, sebaiknya matikan opsi ini dan isi daftar domain partner secara spesifik.</span>
+                <span data-i18n="settings.embedAllowAllLabel" class="block text-xs font-semibold mt-text">Izinkan semua website sementara (khusus uji coba)</span>
+                <span data-i18n="settings.embedAllowAllHint" class="block text-xs mt-muted mt-0.5">Centang hanya saat mencoba pasang pertama kali. Jika sudah jalan, sebaiknya matikan lalu tulis alamat website resminya di atas.</span>
               </span>
             </label>
           </div>
 
           <div class="pt-3 mt-seam-t space-y-3">
-            <h4 data-i18n="settings.embedDefaultsHeading" class="text-xs font-bold mt-text">Tampilan default widget</h4>
+            <h4 data-i18n="settings.embedDefaultsHeading" class="text-xs font-bold mt-text">Pengaturan tampilan kotak formulir</h4>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               <div>
-                <label for="store-embed-mode-input" data-i18n="settings.embedModeLabel" class="block text-xs font-semibold mt-text mb-1">Mode widget</label>
+                <label for="store-embed-mode-input" data-i18n="settings.embedModeLabel" class="block text-xs font-semibold mt-text mb-1">Isi yang ditampilkan</label>
                 <select id="store-embed-mode-input" class="mt-select text-xs">
-                  <option value="both" data-i18n="settings.embedModeBoth">Keduanya (Tab Klaim/Estimasi + Lacak)</option>
-                  <option value="intake" data-i18n="settings.embedModeIntake">Khusus Form Klaim &amp; Estimasi</option>
-                  <option value="track" data-i18n="settings.embedModeTrack">Khusus Lacak Status</option>
+                  <option value="both" data-i18n="settings.embedModeBoth">Formulir Klaim + Lacak Status</option>
+                  <option value="intake" data-i18n="settings.embedModeIntake">Hanya Formulir Klaim &amp; Estimasi</option>
+                  <option value="track" data-i18n="settings.embedModeTrack">Hanya Lacak Status Order</option>
                 </select>
               </div>
               <div>
@@ -1986,7 +1986,7 @@
                 </select>
               </div>
               <div>
-                <label for="store-embed-locale-input" data-i18n="settings.embedLocaleLabel" class="block text-xs font-semibold mt-text mb-1">Bahasa default widget</label>
+                <label for="store-embed-locale-input" data-i18n="settings.embedLocaleLabel" class="block text-xs font-semibold mt-text mb-1">Bahasa awal</label>
                 <select id="store-embed-locale-input" class="mt-select text-xs">
                   <option value="" data-i18n="settings.embedLocaleInherit">Ikuti bahasa workshop</option>
                   <option value="id">Bahasa Indonesia (ID)</option>
@@ -1998,24 +1998,24 @@
 
           <div class="pt-3 mt-seam-t space-y-3">
             <div>
-              <h4 data-i18n="settings.embedSnippetHeading" class="text-xs font-bold mt-text">Generator kode iframe (copy-paste)</h4>
-              <p data-i18n="settings.embedSnippetDesc" class="text-xs mt-muted mt-0.5">Opsional: isi nama brand partner untuk menghasilkan snippet siap tempel dengan kolom brand terisi otomatis.</p>
+              <h4 data-i18n="settings.embedSnippetHeading" class="text-xs font-bold mt-text">Kode siap tempel untuk website</h4>
+              <p data-i18n="settings.embedSnippetDesc" class="text-xs mt-muted mt-0.5">Salin kode di bawah ini lalu kirim ke admin website (Shopify, WordPress, atau developer web) untuk ditempel di halaman Reparasi atau Garansi.</p>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 items-end">
               <div>
-                <label for="embed-snippet-brand-input" data-i18n="settings.embedPresetBrandLabel" class="block text-xs font-semibold mt-text mb-1">Pre-fill nama brand (opsional, khusus snippet)</label>
-                <input id="embed-snippet-brand-input" type="text" maxlength="100" data-i18n-placeholder="settings.embedPresetBrandPlaceholder" placeholder="Contoh: Nama Brand Denim" class="mt-input text-xs" />
+                <label for="embed-snippet-brand-input" data-i18n="settings.embedPresetBrandLabel" class="block text-xs font-semibold mt-text mb-1">Isi otomatis nama brand partner (opsional)</label>
+                <input id="embed-snippet-brand-input" type="text" maxlength="100" data-i18n-placeholder="settings.embedPresetBrandPlaceholder" placeholder="Contoh: Nama Brand Partner" class="mt-input text-xs" />
               </div>
               <label for="embed-snippet-warranty-input" class="mt-choice-tile p-3 flex items-center gap-2 min-h-11 text-xs font-semibold">
                 <input id="embed-snippet-warranty-input" type="checkbox" class="w-4 h-4 shrink-0" />
-                <span data-i18n="settings.embedPresetWarrantyLabel">Pre-pilih tipe "Klaim Garansi Brand" pada snippet</span>
+                <span data-i18n="settings.embedPresetWarrantyLabel">Langsung pilih opsi "Klaim Garansi Brand"</span>
               </label>
             </div>
 
             <div class="space-y-1.5">
               <div class="flex items-center justify-between gap-2">
-                <label for="embed-iframe-snippet-output" data-i18n="settings.embedIframeCodeLabel" class="text-xs font-semibold mt-text">Kode HTML &lt;iframe&gt; (Shopify Custom Liquid / WordPress HTML)</label>
-                <button type="button" id="copy-embed-iframe-btn" data-i18n="settings.embedCopyIframeBtn" class="mt-btn mt-btn-secondary text-xs shrink-0">Salin Kode Iframe</button>
+                <label for="embed-iframe-snippet-output" data-i18n="settings.embedIframeCodeLabel" class="text-xs font-semibold mt-text">Langkah 1: Salin kode utama ini ke halaman website</label>
+                <button type="button" id="copy-embed-iframe-btn" data-i18n="settings.embedCopyIframeBtn" class="mt-btn mt-btn-secondary text-xs shrink-0">Salin Kode</button>
               </div>
               <textarea id="embed-iframe-snippet-output" rows="4" readonly class="mt-code-box"></textarea>
             </div>
@@ -2023,12 +2023,12 @@
             <div class="space-y-2">
               <label for="embed-include-resize-toggle" class="inline-flex items-center gap-2 min-h-11 text-xs font-semibold mt-text cursor-pointer">
                 <input id="embed-include-resize-toggle" type="checkbox" class="w-4 h-4 shrink-0" />
-                <span data-i18n="settings.embedResizeToggleLabel">Sertakan skrip auto-resize tinggi otomatis (opsional)</span>
+                <span data-i18n="settings.embedResizeToggleLabel">Tampilkan kode tambahan agar tinggi kotak otomatis menyesuaikan (opsional)</span>
               </label>
               <div id="embed-resize-snippet-wrap" class="hidden space-y-1.5">
                 <div class="flex items-center justify-between gap-2">
-                  <label for="embed-resize-snippet-output" data-i18n="settings.embedResizeCodeLabel" class="text-xs font-semibold mt-text">Skrip pendamping postMessage (mencegah scrollbar ganda)</label>
-                  <button type="button" id="copy-embed-resize-btn" data-i18n="settings.embedCopyResizeBtn" class="mt-btn mt-btn-secondary text-xs shrink-0">Salin Skrip Auto-Resize</button>
+                  <label for="embed-resize-snippet-output" data-i18n="settings.embedResizeCodeLabel" class="text-xs font-semibold mt-text">Langkah 2 (opsional): Tempel tepat di bawah kode utama agar tidak ada scroll ganda</label>
+                  <button type="button" id="copy-embed-resize-btn" data-i18n="settings.embedCopyResizeBtn" class="mt-btn mt-btn-secondary text-xs shrink-0">Salin Kode Tambahan</button>
                 </div>
                 <textarea id="embed-resize-snippet-output" rows="6" readonly class="mt-code-box"></textarea>
               </div>
@@ -2037,13 +2037,13 @@
 
           <div class="pt-3 mt-seam-t space-y-2.5">
             <div class="flex items-center justify-between gap-2">
-              <h4 data-i18n="settings.embedPreviewHeading" class="text-xs font-bold mt-text">Pratinjau langsung widget (same-origin)</h4>
-              <button type="button" id="refresh-embed-preview-btn" data-i18n="settings.embedPreviewRefreshBtn" class="mt-btn mt-btn-secondary text-xs shrink-0">Muat Ulang Pratinjau</button>
+              <h4 data-i18n="settings.embedPreviewHeading" class="text-xs font-bold mt-text">Contoh tampilan di website</h4>
+              <button type="button" id="refresh-embed-preview-btn" data-i18n="settings.embedPreviewRefreshBtn" class="mt-btn mt-btn-secondary text-xs shrink-0">Muat Ulang</button>
             </div>
-            <p data-i18n="settings.embedPreviewNote" class="text-xs mt-muted">Simpan Pengaturan Toko terlebih dahulu jika Anda baru mengubah status aktif atau preferensi default.</p>
+            <p data-i18n="settings.embedPreviewNote" class="text-xs mt-muted">Klik "Simpan Pengaturan" di bawah terlebih dahulu agar perubahan saklar aktif atau tampilan terlihat di pratinjau ini.</p>
             <iframe
               id="embed-live-preview-iframe"
-              title="Pratinjau Portal Embed MendTrack"
+              title="Contoh tampilan formulir website MendTrack"
               width="600"
               height="460"
               loading="lazy"
