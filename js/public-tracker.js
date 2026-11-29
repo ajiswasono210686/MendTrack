@@ -1096,7 +1096,10 @@ function applyVisualQuoteEntitlementUI() {
   const unavailableWaBtn = document.getElementById('quote-unavailable-wa-btn');
   const intakeFormCard = document.getElementById('quote-intake-form')?.closest('.mt-card');
 
-  quoteTabBtn?.classList.toggle('hidden', !enabled);
+  if (quoteTabBtn) {
+    quoteTabBtn.classList.toggle('hidden', !enabled);
+    quoteTabBtn.hidden = !enabled;
+  }
   unavailableCard?.classList.toggle('hidden', enabled);
   if (intakeFormCard) intakeFormCard.classList.toggle('hidden', !enabled);
   if (!enabled) {
@@ -1286,10 +1289,14 @@ function bindPortalTabsAndIntakeEvents() {
     });
     btn.addEventListener('keydown', (event) => {
       if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+      const visibleTabs = tabButtons.filter((b) => !b.hidden && !b.classList.contains('hidden'));
+      if (visibleTabs.length < 2) return;
+      const currentIdx = visibleTabs.indexOf(btn);
+      if (currentIdx === -1) return;
       event.preventDefault();
-      const nextIdx = (idx + (event.key === 'ArrowRight' ? 1 : -1) + tabButtons.length) % tabButtons.length;
-      tabButtons[nextIdx]?.focus();
-      tabButtons[nextIdx]?.click();
+      const nextIdx = (currentIdx + (event.key === 'ArrowRight' ? 1 : -1) + visibleTabs.length) % visibleTabs.length;
+      visibleTabs[nextIdx]?.focus();
+      visibleTabs[nextIdx]?.click();
     });
   });
 
