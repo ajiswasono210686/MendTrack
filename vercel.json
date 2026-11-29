@@ -18,6 +18,14 @@
     {
       "source": "/embed/:slug",
       "destination": "/api/embed?slug=:slug"
+    },
+    {
+      "source": "/guide/:section",
+      "destination": "/guide"
+    },
+    {
+      "source": "/panduan",
+      "destination": "/guide"
     }
   ],
   "headers": [
