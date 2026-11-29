@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mendtrack-shell-v32-qr-png-wa';
+const CACHE_NAME = 'mendtrack-shell-v36-archive-delete-quote-cal';
 const APP_SHELL = [
   '/admin.html',
   '/index.html',
@@ -19,9 +19,10 @@ const APP_SHELL = [
   '/js/admin-panel.js',
   '/js/public-tracker.js',
   '/manifest.webmanifest',
+  '/icons/app-icon-32.png',
+  '/icons/app-icon-180.png',
   '/icons/icon-192.png',
-  '/icons/icon-512.png',
-  '/icons/icon.svg'
+  '/icons/icon-512.png'
 ];
 
 self.addEventListener('install', (event) => {
@@ -45,6 +46,9 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (request.method !== 'GET' || url.origin !== self.location.origin) return;
   if (
+    url.pathname === '/hq' ||
+    url.pathname === '/hq.html' ||
+    url.pathname === '/js/super-admin.js' ||
     url.pathname.startsWith('/rest/') ||
     url.pathname.startsWith('/auth/') ||
     url.pathname.includes('/functions/') ||

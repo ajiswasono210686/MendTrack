@@ -422,6 +422,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     isWorkshopValid = true;
     publicStoreSettings = mapTenantToSettings(profileRes.store);
+    publicStoreSettings.VISUAL_QUOTE_ENABLED = profileRes.store.visual_quote_enabled !== false;
     publicStoreServices = Array.isArray(profileRes.services) ? profileRes.services : [];
     setCurrency(publicStoreSettings.CURRENCY);
     setTimezone(publicStoreSettings.TIMEZONE);
@@ -432,6 +433,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     applyTranslations(document);
     applyStoreIdentity(document, publicStoreSettings);
     renderIntakeServicesCatalog();
+    applyVisualQuoteEntitlementUI();
     if (footerTaglineWrap) {
       footerTaglineWrap.classList.toggle('hidden', !publicStoreSettings.TAGLINE);
     }
@@ -1085,6 +1087,30 @@ function closeLightbox() {
   if (photoModalImg) photoModalImg.src = '';
   lastPhotoTrigger?.focus();
   lastPhotoTrigger = null;
+}
+
+function applyVisualQuoteEntitlementUI() {
+  const enabled = publicStoreSettings.VISUAL_QUOTE_ENABLED !== false;
+  const quoteTabBtn = document.getElementById('portal-tab-quote');
+  const unavailableCard = document.getElementById('quote-unavailable-card');
+  const unavailableWaBtn = document.getElementById('quote-unavailable-wa-btn');
+  const intakeFormCard = document.getElementById('quote-intake-form')?.closest('.mt-card');
+
+  quoteTabBtn?.classList.toggle('hidden', !enabled);
+  unavailableCard?.classList.toggle('hidden', enabled);
+  if (intakeFormCard) intakeFormCard.classList.toggle('hidden', !enabled);
+  if (!enabled) {
+    document.getElementById('intake-services-card')?.classList.add('hidden');
+  }
+  if (unavailableWaBtn) {
+    const phone = normalizePhone(publicStoreSettings.ADMIN_PHONE || '');
+    if (phone) {
+      unavailableWaBtn.href = buildWhatsAppLink(phone, '');
+      unavailableWaBtn.classList.remove('hidden');
+    } else {
+      unavailableWaBtn.classList.add('hidden');
+    }
+  }
 }
 
 // Stage 4: Portal Tabs, Visual Repair Intake Form, & Customer Quote Approval

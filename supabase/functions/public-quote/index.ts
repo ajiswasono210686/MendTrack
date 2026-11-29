@@ -292,6 +292,22 @@ Deno.serve(async (req: Request) => {
       return jsonResponse({ ok: false, mode: "tenant_not_found", error: "Workshop tidak ditemukan atau tidak aktif." }, origin, 404);
     }
 
+    const { data: entData } = await supabaseAdmin.rpc("get_tenant_entitlement_status", {
+      p_tenant_id: tenant.id,
+    });
+    const ent = entData && typeof entData === "object" ? (entData as Record<string, unknown>) : null;
+    if (ent && (!ent.is_active_subscription || ent.allow_visual_quotes === false)) {
+      return jsonResponse(
+        {
+          ok: false,
+          mode: "subscription_expired",
+          error: "Formulir estimasi visual sedang tidak tersedia untuk workshop ini. Silakan hubungi workshop via WhatsApp.",
+        },
+        origin,
+        403
+      );
+    }
+
     const customerName = String(formData.get("customer_name") || "").trim().slice(0, 120);
     const customerPhone = normalizePhone(formData.get("customer_phone"));
     const customerEmail = normalizeEmail(formData.get("customer_email"));
@@ -325,6 +341,21 @@ Deno.serve(async (req: Request) => {
     }
     if (photoField.size <= 0 || photoField.size > MAX_UPLOAD_BYTES) {
       return jsonResponse({ ok: false, mode: "photo_too_large", error: "Ukuran foto maksimal 5 MB." }, origin, 400);
+    }
+    if (ent) {
+      const usedBytes = Number(ent.storage_bytes || 0);
+      const maxBytes = Number(ent.max_storage_bytes || 5368709120);
+      if (usedBytes + photoField.size > maxBytes) {
+        return jsonResponse(
+          {
+            ok: false,
+            mode: "storage_quota_exceeded",
+            error: "Kapasitas penyimpanan foto workshop telah penuh. Silakan hubungi workshop via WhatsApp.",
+          },
+          origin,
+          403
+        );
+      }
     }
 
     const photoBytes = new Uint8Array(await photoField.arrayBuffer());

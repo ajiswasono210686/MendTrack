@@ -100,6 +100,7 @@ export function applyStoreIdentity(doc, settings) {
   });
   doc.querySelectorAll('[data-store-logo]').forEach((el) => {
     if (settings.LOGO) {
+      el.classList.remove('mt-brand-tile');
       el.innerHTML = '';
       const img = doc.createElement('img');
       img.src = settings.LOGO;
@@ -109,7 +110,8 @@ export function applyStoreIdentity(doc, settings) {
       img.className = 'w-full h-full object-contain';
       el.appendChild(img);
     } else {
-      el.innerHTML = '<i data-lucide="scissors" class="w-5 h-5" aria-hidden="true"></i>';
+      el.classList.add('mt-brand-tile');
+      el.innerHTML = '<img src="/icons/icon-192.png" alt="MendTrack" width="40" height="40" class="w-full h-full object-contain" />';
     }
   });
   doc.title = t('tracker.titleStore', { name: settings.NAME });

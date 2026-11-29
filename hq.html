@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#F5F2EB" />
+  <link rel="icon" href="/icons/app-icon-32.png" sizes="32x32" type="image/png" />
+  <link rel="icon" href="/icons/icon-192.png" sizes="192x192" type="image/png" />
+  <link rel="apple-touch-icon" href="/icons/app-icon-180.png" />
+  <title>MendTrack HQ | Platform Insights</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="/css/tailwind.css" />
+  <link rel="stylesheet" href="/css/theme.css" />
+
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js" defer></script>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <a href="#hq-main" data-i18n="common.skipToMain" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 mt-btn mt-btn-primary">
+    Lewati ke konten utama
+  </a>
+
+  <section id="hq-loading-screen" role="status" aria-live="polite" class="mt-auth min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-md mt-modal-panel p-6 sm:p-8 text-center space-y-3">
+      <div class="mt-store-logo mt-brand-tile w-11 h-11 mx-auto">
+        <img src="/icons/icon-192.png" alt="MendTrack" width="44" height="44" class="w-full h-full object-contain" />
+      </div>
+      <h1 data-i18n="hq.pageTitle" class="text-base font-extrabold mt-text">MendTrack HQ</h1>
+      <p data-i18n="hq.loading" class="text-xs mt-muted">Memuat data platform...</p>
+    </div>
+  </section>
+
+  <section id="hq-auth-screen" aria-labelledby="hq-login-heading" class="hidden mt-auth min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-md mt-modal-panel p-6 sm:p-8">
+      <div class="flex items-center gap-3 mb-5 pb-4 mt-seam-b">
+        <div class="mt-store-logo mt-brand-tile w-11 h-11">
+          <img src="/icons/icon-192.png" alt="MendTrack" width="44" height="44" class="w-full h-full object-contain" />
+        </div>
+        <div class="min-w-0">
+          <h1 id="hq-login-heading" data-i18n="hq.loginTitle" class="text-xl font-extrabold tracking-tight mt-text">Masuk ke MendTrack HQ</h1>
+          <p data-i18n="hq.loginDesc" class="text-xs mt-muted">Akses terbatas khusus founder terdaftar di platform_admins.</p>
+        </div>
+      </div>
+
+      <div id="hq-auth-error" role="alert" class="hidden mb-4 p-3 mt-notice-error text-xs font-medium"></div>
+
+      <form id="hq-login-form" class="space-y-4">
+        <div>
+          <label for="hq-login-email" data-i18n="admin.loginEmailLabel" class="block text-xs font-semibold mt-text mb-1.5">Email admin</label>
+          <input type="email" id="hq-login-email" required autocomplete="email" data-i18n-placeholder="admin.loginEmailPlaceholder" placeholder="nama@workshop.com" class="mt-input" />
+        </div>
+        <div>
+          <label for="hq-login-password" data-i18n="admin.loginPasswordLabel" class="block text-xs font-semibold mt-text mb-1.5">Kata sandi</label>
+          <input type="password" id="hq-login-password" required autocomplete="current-password" data-i18n-placeholder="admin.loginPasswordPlaceholder" placeholder="Masukkan kata sandi" class="mt-input" />
+        </div>
+        <button type="submit" id="hq-login-submit-btn" class="mt-btn mt-btn-primary w-full">
+          <i data-lucide="log-in" class="w-4 h-4" aria-hidden="true"></i>
+          <span data-i18n="hq.loginTitle">Masuk ke MendTrack HQ</span>
+        </button>
+      </form>
+
+      <div class="mt-4">
+        <div class="flex items-center gap-3 mt-4 mb-4" aria-hidden="true">
+          <span class="flex-1 mt-seam-t"></span>
+          <span data-i18n="admin.orDivider" class="text-xs mt-muted">atau</span>
+          <span class="flex-1 mt-seam-t"></span>
+        </div>
+        <button type="button" id="hq-google-sso-btn" class="mt-btn mt-btn-secondary w-full">
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.3h6.44a5.51 5.51 0 0 1-2.39 3.62v3h3.87c2.26-2.08 3.57-5.15 3.57-8.65z"/>
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.93-2.91l-3.87-3c-1.07.72-2.44 1.15-4.06 1.15-3.12 0-5.77-2.11-6.72-4.95H1.28v3.1A12 12 0 0 0 12 24z"/>
+            <path fill="#FBBC05" d="M5.28 14.29A7.2 7.2 0 0 1 4.9 12c0-.79.14-1.56.38-2.29v-3.1H1.28A12 12 0 0 0 0 12c0 1.94.46 3.77 1.28 5.39l4-3.1z"/>
+            <path fill="#EA4335" d="M12 4.76c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.94 1.19 15.23 0 12 0A12 12 0 0 0 1.28 6.61l4 3.1C6.23 6.87 8.88 4.76 12 4.76z"/>
+          </svg>
+          <span data-i18n="admin.googleContinue">Lanjutkan dengan Google</span>
+        </button>
+      </div>
+
+      <div class="mt-6 pt-4 mt-seam-t flex flex-wrap items-center justify-between gap-2 text-xs mt-muted">
+        <a href="/admin" data-i18n="hq.backToAdmin" class="inline-flex items-center min-h-11 px-2 hover:underline mt-text font-medium">Kembali ke Admin Workshop</a>
+        <div class="flex items-center gap-2">
+          <button type="button" class="mt-lang-toggle" data-mt-lang-toggle aria-label="Bahasa saat ini: Indonesia. Ganti ke English" title="Bahasa: Indonesia (klik untuk English)">
+            <span class="is-active">ID</span><span class="mt-lang-sep" aria-hidden="true">/</span><span>EN</span>
+          </button>
+          <button type="button" class="mt-theme-toggle" data-mt-theme-toggle aria-label="Aktifkan mode gelap" title="Mode gelap">
+            <i data-lucide="moon" aria-hidden="true"></i><span class="mt-theme-label">Gelap</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="hq-unauthorized-screen" aria-labelledby="hq-unauth-heading" class="hidden mt-auth min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-md mt-modal-panel p-6 sm:p-8 space-y-4">
+      <div class="flex items-center gap-3 pb-3 mt-seam-b">
+        <div class="mt-store-logo w-11 h-11 shrink-0">
+          <i data-lucide="shield-alert" class="w-6 h-6" aria-hidden="true"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 id="hq-unauth-heading" data-i18n="hq.unauthorizedTitle" class="text-lg font-extrabold mt-text">Akses Ditolak</h1>
+          <p id="hq-unauth-email" class="text-xs font-mono-code mt-muted truncate">-</p>
+        </div>
+      </div>
+      <p id="hq-unauth-desc" class="text-sm mt-muted leading-relaxed"></p>
+      <div class="flex flex-col sm:flex-row gap-2 pt-2">
+        <a href="/admin" data-i18n="hq.backToAdmin" class="mt-btn mt-btn-primary flex-1 text-xs">Kembali ke Admin Workshop</a>
+        <button type="button" id="hq-unauth-logout-btn" data-i18n="common.logout" class="mt-btn mt-btn-secondary text-xs">Keluar</button>
+      </div>
+    </div>
+  </section>
+
+  <div id="hq-workspace" class="hidden min-h-screen flex flex-col">
+    <header class="mt-topbar sticky top-0 z-30">
+      <div class="mt-hq-shell py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="mt-store-logo mt-brand-tile w-10 h-10 shrink-0">
+            <img src="/icons/icon-192.png" alt="MendTrack" width="40" height="40" class="w-full h-full object-contain" />
+          </div>
+          <div class="min-w-0">
+            <h1 data-i18n="hq.pageTitle" class="text-base sm:text-lg font-extrabold tracking-tight mt-text truncate">MendTrack HQ</h1>
+            <p class="text-xs mt-muted truncate">
+              <span data-i18n="hq.pageSubtitle">Konsol Internal Founder &amp; Platform Insights</span>
+              <span aria-hidden="true"> · </span>
+              <span id="hq-admin-email" class="font-mono-code">-</span>
+            </p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="hq-refresh-btn" class="mt-btn mt-btn-secondary text-xs">
+            <i data-lucide="refresh-cw" class="w-4 h-4" aria-hidden="true"></i>
+            <span data-i18n="hq.refreshBtn">Muat Ulang</span>
+          </button>
+          <button type="button" class="mt-lang-toggle" data-mt-lang-toggle aria-label="Bahasa saat ini: Indonesia. Ganti ke English" title="Bahasa: Indonesia (klik untuk English)">
+            <span class="is-active">ID</span><span class="mt-lang-sep" aria-hidden="true">/</span><span>EN</span>
+          </button>
+          <button type="button" class="mt-theme-toggle" data-mt-theme-toggle aria-label="Aktifkan mode gelap" title="Mode gelap">
+            <i data-lucide="moon" aria-hidden="true"></i><span class="mt-theme-label">Gelap</span>
+          </button>
+          <button type="button" id="hq-logout-btn" class="mt-btn mt-btn-secondary text-xs">
+            <i data-lucide="log-out" class="w-4 h-4" aria-hidden="true"></i>
+            <span data-i18n="common.logout">Keluar</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="hq-main" class="mt-hq-shell flex-1 w-full">
+      <div id="hq-feedback-banner" role="status" aria-live="polite" class="hidden mb-4 p-3 text-xs font-medium"></div>
+
+      <div class="mt-hq-tabs" role="tablist" data-i18n-aria-label="hq.navAria" aria-label="Navigasi MendTrack HQ">
+        <button type="button" id="hq-tab-overview" role="tab" tabindex="0" aria-selected="true" aria-controls="hq-panel-overview" data-hq-tab="overview" data-i18n="hq.tabOverview" class="mt-hq-tab is-active">
+          Ringkasan Platform
+        </button>
+        <button type="button" id="hq-tab-directory" role="tab" tabindex="-1" aria-selected="false" aria-controls="hq-panel-directory" data-hq-tab="directory" data-i18n="hq.tabDirectory" class="mt-hq-tab">
+          Direktori Workshop
+        </button>
+        <button type="button" id="hq-tab-plans" role="tab" tabindex="-1" aria-selected="false" aria-controls="hq-panel-plans" data-hq-tab="plans" data-i18n="hq.tabPlans" class="mt-hq-tab">
+          Harga &amp; Fair-Use
+        </button>
+        <button type="button" id="hq-tab-audit" role="tab" tabindex="-1" aria-selected="false" aria-controls="hq-panel-audit" data-hq-tab="audit" data-i18n="hq.tabAudit" class="mt-hq-tab">
+          Log Audit
+        </button>
+      </div>
+
+      <section id="hq-panel-overview" role="tabpanel" aria-labelledby="hq-tab-overview" class="space-y-5">
+        <div id="hq-kpi-grid" class="mt-hq-kpi-grid"></div>
+
+        <div class="mt-hq-two-col">
+          <section class="mt-card p-5 space-y-3" aria-labelledby="hq-churn-heading">
+            <h2 id="hq-churn-heading" data-i18n="hq.churnHeading" class="text-sm font-bold mt-text">Deteksi Risiko Churn (Pasif &gt; 14 Hari)</h2>
+            <div id="hq-churn-list" class="space-y-2"></div>
+          </section>
+
+          <section class="mt-card p-5 space-y-3" aria-labelledby="hq-webhooks-heading">
+            <h2 id="hq-webhooks-heading" data-i18n="hq.webhooksHeading" class="text-sm font-bold mt-text">Event Webhook Billing Terbaru</h2>
+            <div id="hq-webhooks-list" class="mt-hq-table-wrap"></div>
+          </section>
+        </div>
+      </section>
+
+      <section id="hq-panel-directory" role="tabpanel" aria-labelledby="hq-tab-directory" class="hidden space-y-4">
+        <div class="mt-card p-4 flex flex-col sm:flex-row gap-3">
+          <div class="flex-1 min-w-0">
+            <label for="hq-dir-search" class="sr-only" data-i18n="common.search">Cari</label>
+            <input type="search" id="hq-dir-search" data-i18n-placeholder="hq.searchPlaceholder" placeholder="Cari nama workshop, slug, atau owner..." class="mt-input" />
+          </div>
+          <div class="mt-filter-col">
+            <label for="hq-dir-filter" class="sr-only" data-i18n="hq.filterAll">Semua status</label>
+            <select id="hq-dir-filter" class="mt-select">
+              <option value="all" data-i18n="hq.filterAll">Semua status</option>
+              <option value="active" data-i18n="hq.filterActive">Pro Aktif</option>
+              <option value="trialing" data-i18n="hq.filterTrialing">Trial</option>
+              <option value="past_due" data-i18n="hq.filterPastDue">Grace Period</option>
+              <option value="expired" data-i18n="hq.filterExpired">Read-Only (Expired)</option>
+              <option value="suspended" data-i18n="hq.filterSuspended">Disuspend</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="mt-card overflow-hidden">
+          <div id="hq-directory-table-wrap" class="mt-hq-table-wrap"></div>
+        </div>
+      </section>
+
+      <section id="hq-panel-plans" role="tabpanel" aria-labelledby="hq-tab-plans" class="hidden space-y-4">
+        <section class="mt-card p-5 max-w-2xl space-y-4" aria-labelledby="hq-plan-editor-heading">
+          <h2 id="hq-plan-editor-heading" data-i18n="hq.planEditorHeading" class="text-base font-extrabold mt-text">Pengaturan Harga &amp; Batas Fair-Use (public.plans)</h2>
+          <div id="hq-plan-feedback" role="status" aria-live="polite" class="hidden p-3 text-xs font-medium"></div>
+
+          <form id="hq-plan-form" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="hq-plan-usd-monthly" data-i18n="hq.planUsdMonthly" class="block text-xs font-semibold mt-text mb-1">Harga Bulanan USD (Gumroad)</label>
+                <input id="hq-plan-usd-monthly" type="number" step="0.01" min="0" required class="mt-input font-mono-code" />
+              </div>
+              <div>
+                <label for="hq-plan-usd-yearly" data-i18n="hq.planUsdYearly" class="block text-xs font-semibold mt-text mb-1">Harga Tahunan USD (Gumroad)</label>
+                <input id="hq-plan-usd-yearly" type="number" step="0.01" min="0" required class="mt-input font-mono-code" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="hq-plan-idr-monthly" data-i18n="hq.planIdrMonthly" class="block text-xs font-semibold mt-text mb-1">Referensi Bulanan IDR (Manual)</label>
+                <input id="hq-plan-idr-monthly" type="number" step="1000" min="0" required class="mt-input font-mono-code" />
+              </div>
+              <div>
+                <label for="hq-plan-idr-yearly" data-i18n="hq.planIdrYearly" class="block text-xs font-semibold mt-text mb-1">Referensi Tahunan IDR (Manual)</label>
+                <input id="hq-plan-idr-yearly" type="number" step="1000" min="0" required class="mt-input font-mono-code" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label for="hq-plan-max-orders" data-i18n="hq.planMaxOrders" class="block text-xs font-semibold mt-text mb-1">Batas Order/Bulan (kosongkan = unlimited)</label>
+                <input id="hq-plan-max-orders" type="number" step="1" min="1" placeholder="Unlimited" class="mt-input font-mono-code" />
+              </div>
+              <div>
+                <label for="hq-plan-max-team" data-i18n="hq.planMaxTeam" class="block text-xs font-semibold mt-text mb-1">Batas Kursi Tim (termasuk Owner)</label>
+                <input id="hq-plan-max-team" type="number" step="1" min="1" required class="mt-input font-mono-code" />
+              </div>
+              <div>
+                <label for="hq-plan-max-storage-gb" data-i18n="hq.planMaxStorageGb" class="block text-xs font-semibold mt-text mb-1">Batas Storage Foto (GB)</label>
+                <input id="hq-plan-max-storage-gb" type="number" step="0.5" min="0.5" required class="mt-input font-mono-code" />
+              </div>
+            </div>
+
+            <div>
+              <label for="hq-plan-reason" data-i18n="hq.modalReasonLabel" class="block text-xs font-semibold mt-text mb-1">Alasan Audit (wajib)</label>
+              <input id="hq-plan-reason" type="text" required maxlength="240" data-i18n-placeholder="hq.modalReasonPlaceholder" placeholder="Contoh: Penyesuaian harga atau kuota fair-use" class="mt-input" />
+            </div>
+
+            <button type="submit" id="hq-plan-save-btn" class="mt-btn mt-btn-primary">
+              <i data-lucide="save" class="w-4 h-4" aria-hidden="true"></i>
+              <span data-i18n="hq.planSaveBtn">Simpan Pengaturan Paket</span>
+            </button>
+          </form>
+        </section>
+      </section>
+
+      <section id="hq-panel-audit" role="tabpanel" aria-labelledby="hq-tab-audit" class="hidden space-y-4">
+        <section class="mt-card overflow-hidden" aria-labelledby="hq-audit-heading">
+          <div class="p-4 mt-seam-b flex items-center justify-between gap-2">
+            <h2 id="hq-audit-heading" data-i18n="hq.auditHeading" class="text-sm font-bold mt-text">Riwayat Audit Moderasi Platform</h2>
+          </div>
+          <div id="hq-audit-table-wrap" class="mt-hq-table-wrap"></div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <!-- Override Subscription / Trial Modal -->
+  <div id="hq-override-modal" role="dialog" aria-modal="true" aria-labelledby="hq-override-modal-title" class="hidden fixed inset-0 z-50 mt-modal-backdrop overflow-y-auto p-4">
+    <div class="max-w-md mx-auto my-8 mt-modal-panel overflow-hidden">
+      <div class="mt-modal-head px-5 py-4 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <h2 id="hq-override-modal-title" data-i18n="hq.modalOverrideTitle" class="font-bold text-base">Override Paket / Perpanjang Trial</h2>
+          <p id="hq-override-target-label" class="font-mono-code text-xs mt-0.5 truncate" style="color: var(--mt-hero-accent);">-</p>
+        </div>
+        <button type="button" id="hq-override-close-btn" data-i18n-aria-label="common.close" aria-label="Tutup" class="mt-btn-icon mt-btn-on-dark shrink-0">
+          <i data-lucide="x" class="w-5 h-5" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <form id="hq-override-form" class="p-5 space-y-4">
+        <input type="hidden" id="hq-override-tenant-id" />
+        <div id="hq-override-error" role="alert" class="hidden p-3 mt-notice-error text-xs font-medium"></div>
+
+        <div>
+          <label for="hq-override-mode" data-i18n="hq.modalOverrideMode" class="block text-xs font-semibold mt-text mb-1">Jenis Override</label>
+          <select id="hq-override-mode" class="mt-select">
+            <option value="activate_pro" data-i18n="hq.overrideActivatePro">Aktifkan MendTrack Pro Manual</option>
+            <option value="extend_trial" data-i18n="hq.overrideExtendTrial">Perpanjang Masa Trial</option>
+            <option value="expire_now" data-i18n="hq.overrideExpireNow">Set Expired (Mode Read-Only)</option>
+          </select>
+        </div>
+
+        <div id="hq-override-duration-wrap" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="hq-override-days" data-i18n="hq.modalDaysLabel" class="block text-xs font-semibold mt-text mb-1">Durasi (hari)</label>
+            <input id="hq-override-days" type="number" min="1" max="730" value="30" required class="mt-input font-mono-code" />
+          </div>
+          <div id="hq-override-cycle-wrap">
+            <label for="hq-override-cycle" data-i18n="hq.modalCycleLabel" class="block text-xs font-semibold mt-text mb-1">Siklus Tagihan</label>
+            <select id="hq-override-cycle" class="mt-select">
+              <option value="monthly" data-i18n="billing.cycle.monthly">Bulanan</option>
+              <option value="yearly" data-i18n="billing.cycle.yearly">Tahunan</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="hq-override-invoice-section" class="space-y-3 pt-2 mt-seam-t">
+          <label class="flex items-center gap-2.5 text-xs font-semibold mt-text cursor-pointer min-h-11">
+            <input id="hq-override-record-invoice" type="checkbox" class="w-4 h-4" />
+            <span data-i18n="hq.modalRecordInvoice">Catat invoice pembayaran manual (untuk laporan MRR)</span>
+          </label>
+          <div id="hq-override-invoice-fields" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="hq-override-currency" data-i18n="hq.modalCurrencyLabel" class="block text-xs font-semibold mt-text mb-1">Mata Uang Invoice</label>
+              <select id="hq-override-currency" class="mt-select">
+                <option value="IDR">IDR</option>
+                <option value="USD">USD</option>
+              </select>
+            </div>
+            <div>
+              <label for="hq-override-amount" data-i18n="hq.modalAmountLabel" class="block text-xs font-semibold mt-text mb-1">Nominal Invoice</label>
+              <input id="hq-override-amount" type="number" min="0" step="any" value="145000" class="mt-input font-mono-code" />
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <label for="hq-override-reason" data-i18n="hq.modalReasonLabel" class="block text-xs font-semibold mt-text mb-1">Alasan Audit (wajib)</label>
+          <input id="hq-override-reason" type="text" required maxlength="240" data-i18n-placeholder="hq.modalReasonPlaceholder" placeholder="Contoh: Transfer BCA lokal 1 bulan atau perpanjangan trial evaluasi" class="mt-input" />
+        </div>
+
+        <div class="flex gap-2 pt-1">
+          <button type="button" id="hq-override-cancel-btn" data-i18n="common.cancel" class="mt-btn mt-btn-secondary flex-1">Batal</button>
+          <button type="submit" id="hq-override-submit-btn" class="mt-btn mt-btn-primary flex-1">
+            <span data-i18n="hq.modalSubmitOverride">Simpan Override</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/js/theme-toggle.js" defer></script>
+  <script type="module" src="/js/super-admin.js"></script>
+</body>
+</html>
