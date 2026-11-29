@@ -13,7 +13,10 @@ const PAGE_META_KEYS = {
   terms: { title: 'terms.pageTitle', desc: 'terms.metaDescription' },
   privacy: { title: 'privacy.pageTitle', desc: 'privacy.metaDescription' },
   contact: { title: 'contact.pageTitle', desc: 'contact.metaDescription' },
+  guide: { title: 'guide.pageTitle', desc: 'guide.metaDescription' },
 };
+
+const GUIDE_CHECKLIST_STORAGE_KEY = 'mendtrack-guide-checklist-v1';
 
 let activeBillingCycle = 'monthly';
 
@@ -31,6 +34,7 @@ function normalizeLocalPublicLinks() {
     '/terms': '/terms.html',
     '/privacy': '/privacy.html',
     '/contact': '/contact.html',
+    '/guide': '/guide.html',
   };
   document.querySelectorAll('a[href]').forEach((anchor) => {
     const rawHref = anchor.getAttribute('href') || '';
@@ -129,6 +133,8 @@ function syncPublicPage() {
   applyTranslations(document);
   hydrateSiteConfigFields();
   syncPricingDisplay();
+  syncGuideChecklistUI();
+  syncGuideFilterUI();
 
   const pageKey = document.body?.dataset?.pageKey || 'landing';
   const metaKeys = PAGE_META_KEYS[pageKey] || PAGE_META_KEYS.landing;
@@ -144,6 +150,174 @@ function syncPublicPage() {
   }
 
   if (window.lucide) window.lucide.createIcons();
+}
+
+function readGuideChecklistState() {
+  try {
+    const raw = window.localStorage.getItem(GUIDE_CHECKLIST_STORAGE_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch (_) {
+    return {};
+  }
+}
+
+function writeGuideChecklistState(state) {
+  try {
+    window.localStorage.setItem(GUIDE_CHECKLIST_STORAGE_KEY, JSON.stringify(state));
+  } catch (_) {
+    // Ignore storage errors in private browsing mode.
+  }
+}
+
+function syncGuideChecklistUI() {
+  const checkboxes = Array.from(document.querySelectorAll('[data-guide-check]'));
+  if (!checkboxes.length) return;
+
+  let doneCount = 0;
+  checkboxes.forEach((box) => {
+    const isChecked = Boolean(box.checked);
+    if (isChecked) doneCount += 1;
+    const row = box.closest('[data-check-row]');
+    if (row) row.classList.toggle('is-checked', isChecked);
+  });
+
+  const total = checkboxes.length;
+  const pct = total > 0 ? Math.round((doneCount / total) * 100) : 0;
+
+  const counterEl = document.getElementById('guide-checklist-counter');
+  if (counterEl) {
+    counterEl.textContent = t('guide.checklistCounter', { done: doneCount, total });
+  }
+
+  const progressWrap = document.getElementById('guide-checklist-progressbar');
+  if (progressWrap) {
+    progressWrap.setAttribute('aria-valuemax', String(total));
+    progressWrap.setAttribute('aria-valuenow', String(doneCount));
+  }
+
+  const barEl = document.getElementById('guide-checklist-progress-bar');
+  if (barEl) {
+    barEl.style.width = `${pct}%`;
+  }
+
+  const resetBtn = document.getElementById('guide-checklist-reset-btn');
+  if (resetBtn) {
+    resetBtn.disabled = doneCount === 0;
+  }
+
+  const statusEl = document.getElementById('guide-checklist-status');
+  if (statusEl) {
+    if (doneCount === total && total > 0) {
+      statusEl.textContent = t('guide.checklistCompleteMsg');
+      statusEl.classList.remove('hidden');
+    } else {
+      statusEl.textContent = '';
+      statusEl.classList.add('hidden');
+    }
+  }
+}
+
+function bindGuideChecklist() {
+  const checkboxes = Array.from(document.querySelectorAll('[data-guide-check]'));
+  if (!checkboxes.length) return;
+
+  const saved = readGuideChecklistState();
+  checkboxes.forEach((box) => {
+    const key = box.getAttribute('data-guide-check');
+    if (key && saved[key] === true) {
+      box.checked = true;
+    }
+    box.addEventListener('change', () => {
+      const nextState = readGuideChecklistState();
+      if (key) nextState[key] = Boolean(box.checked);
+      writeGuideChecklistState(nextState);
+      syncGuideChecklistUI();
+    });
+  });
+
+  const resetBtn = document.getElementById('guide-checklist-reset-btn');
+  if (resetBtn) {
+    resetBtn.addEventListener('click', () => {
+      checkboxes.forEach((box) => {
+        box.checked = false;
+      });
+      writeGuideChecklistState({});
+      syncGuideChecklistUI();
+    });
+  }
+
+  syncGuideChecklistUI();
+}
+
+function syncGuideFilterUI() {
+  const input = document.getElementById('guide-module-filter');
+  const modules = Array.from(document.querySelectorAll('[data-guide-module]'));
+  if (!input || !modules.length) return;
+
+  const query = String(input.value || '').trim().toLowerCase();
+  const tokens = query ? query.split(/\s+/).filter(Boolean) : [];
+  let visibleCount = 0;
+
+  const groupVisible = {};
+  modules.forEach((mod) => {
+    const haystack = `${mod.textContent || ''} ${mod.getAttribute('data-guide-keywords') || ''}`.toLowerCase();
+    const matched = !tokens.length || tokens.every((tok) => haystack.includes(tok));
+    mod.classList.toggle('hidden', !matched);
+    if (matched) {
+      visibleCount += 1;
+      const grp = mod.getAttribute('data-guide-group');
+      if (grp) groupVisible[grp] = true;
+    }
+  });
+
+  document.querySelectorAll('[data-guide-group-header]').forEach((hdr) => {
+    const grp = hdr.getAttribute('data-guide-group-header');
+    hdr.classList.toggle('hidden', !groupVisible[grp]);
+  });
+
+  const clearBtn = document.getElementById('guide-filter-clear-btn');
+  if (clearBtn) {
+    clearBtn.classList.toggle('hidden', !query);
+  }
+
+  const emptyEl = document.getElementById('guide-filter-empty');
+  if (emptyEl) {
+    emptyEl.classList.toggle('hidden', visibleCount > 0);
+  }
+
+  const countEl = document.getElementById('guide-filter-count');
+  if (countEl) {
+    countEl.textContent = query
+      ? t('guide.filterResultCount', { visible: visibleCount, total: modules.length })
+      : t('guide.filterAllCount', { total: modules.length });
+  }
+}
+
+function bindGuideFilter() {
+  const input = document.getElementById('guide-module-filter');
+  if (!input) return;
+
+  const clearFilter = (shouldFocus = true) => {
+    input.value = '';
+    syncGuideFilterUI();
+    if (shouldFocus) input.focus();
+  };
+
+  input.addEventListener('input', () => syncGuideFilterUI());
+
+  const clearBtn = document.getElementById('guide-filter-clear-btn');
+  if (clearBtn) {
+    clearBtn.addEventListener('click', () => clearFilter(true));
+  }
+
+  const emptyResetBtn = document.getElementById('guide-filter-empty-reset');
+  if (emptyResetBtn) {
+    emptyResetBtn.addEventListener('click', () => clearFilter(true));
+  }
+
+  syncGuideFilterUI();
 }
 
 function bindSlugLookupForm() {
@@ -301,4 +475,6 @@ document.addEventListener('DOMContentLoaded', () => {
   bindWorkflowPreviewTabs();
   bindPricingToggle();
   bindContactCopyEmail();
+  bindGuideChecklist();
+  bindGuideFilter();
 });

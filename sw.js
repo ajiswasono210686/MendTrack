@@ -1,7 +1,8 @@
-const CACHE_NAME = 'mendtrack-shell-v38-stage8b-embed-portal';
+const CACHE_NAME = 'mendtrack-shell-v39-guide';
 const APP_SHELL = [
   '/admin.html',
   '/index.html',
+  '/guide.html',
   '/terms.html',
   '/privacy.html',
   '/contact.html',
@@ -88,6 +89,7 @@ self.addEventListener('fetch', (event) => {
             if (request.mode === 'navigate') {
               if (url.pathname.startsWith('/t/')) return caches.match('/track.html');
               if (url.pathname.startsWith('/admin')) return caches.match('/admin.html');
+              if (url.pathname === '/guide' || url.pathname.startsWith('/guide/') || url.pathname === '/panduan') return caches.match('/guide.html');
               if (url.pathname === '/terms') return caches.match('/terms.html');
               if (url.pathname === '/privacy') return caches.match('/privacy.html');
               if (url.pathname === '/contact') return caches.match('/contact.html');
