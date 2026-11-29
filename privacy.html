@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#F5F2EB" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" href="/icons/app-icon-32.png" sizes="32x32" type="image/png" />
+  <link rel="icon" href="/icons/icon-192.png" sizes="192x192" type="image/png" />
+  <link rel="apple-touch-icon" href="/icons/app-icon-180.png" />
+
+  <title>Kebijakan Privasi | MendTrack</title>
+  <meta name="description" content="Kebijakan Privasi MendTrack, termasuk pengungkapan data Google Sign-In (OAuth 2.0), sub-processor, keamanan multi-tenant, dan hak hapus data." />
+  <link rel="canonical" href="https://mendtrack.vercel.app/privacy" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="MendTrack" />
+  <meta property="og:title" content="Kebijakan Privasi | MendTrack" />
+  <meta property="og:description" content="Penjelasan transparan mengenai data yang dikumpulkan MendTrack, penggunaan Google Sign-In, sub-processor, dan hak penghapusan data." />
+  <meta property="og:url" content="https://mendtrack.vercel.app/privacy" />
+  <meta property="og:image" content="https://mendtrack.vercel.app/icons/01-primary-horizontal-cream-background.jpg" />
+
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Kebijakan Privasi | MendTrack" />
+  <meta name="twitter:description" content="Kebijakan Privasi dan pengungkapan Google Sign-In (OAuth 2.0) MendTrack." />
+  <meta name="twitter:image" content="https://mendtrack.vercel.app/icons/01-primary-horizontal-cream-background.jpg" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="/css/tailwind.css" />
+  <link rel="stylesheet" href="/css/theme.css" />
+
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js" defer></script>
+</head>
+<body data-page-key="privacy" class="min-h-screen flex flex-col">
+
+  <a href="#main-content" data-i18n="common.skipToMain" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 mt-btn mt-btn-primary">
+    Lewati ke konten utama
+  </a>
+
+  <header class="mt-header-dark sticky top-0 z-30">
+    <div class="mt-site-container mt-site-header-inner">
+      <a href="/" class="mt-brand-wordmark-link">
+        <img
+          src="/icons/03-reversed-horizontal-dark-background.png"
+          alt="MendTrack"
+          width="1130"
+          height="370"
+          fetchpriority="high"
+          class="mt-brand-wordmark-dark"
+        />
+      </a>
+
+      <nav data-i18n-aria-label="landing.navAria" aria-label="Navigasi utama" class="mt-site-nav-links">
+        <a href="/#fitur" data-i18n="site.navFeatures" class="mt-site-nav-link">Fitur</a>
+        <a href="/#harga" data-i18n="site.navPricing" class="mt-site-nav-link">Harga</a>
+        <a href="/terms" data-i18n="site.footerTerms" class="mt-site-nav-link">Syarat &amp; Ketentuan</a>
+        <a href="/privacy" aria-current="page" data-i18n="site.footerPrivacy" class="mt-site-nav-link">Kebijakan Privasi</a>
+        <a href="/contact" data-i18n="site.navContact" class="mt-site-nav-link">Kontak</a>
+      </nav>
+
+      <div class="mt-header-actions flex items-center gap-2 shrink-0">
+        <button type="button" class="mt-lang-toggle" data-mt-lang-toggle aria-label="Bahasa saat ini: Indonesia. Ganti ke English" title="Bahasa: Indonesia (klik untuk English)">
+          <span class="is-active">ID</span><span class="mt-lang-sep" aria-hidden="true">/</span><span>EN</span>
+        </button>
+        <button type="button" class="mt-theme-toggle" data-mt-theme-toggle aria-label="Aktifkan mode gelap" title="Mode gelap">
+          <i data-lucide="moon" aria-hidden="true"></i><span class="mt-theme-label">Gelap</span>
+        </button>
+        <a href="/admin" class="mt-btn mt-btn-hero-cta text-xs px-4">
+          <span data-i18n="site.navSignIn">Masuk</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <nav data-i18n-aria-label="site.navMobileAria" aria-label="Navigasi halaman publik" class="mt-mobile-subnav">
+    <div class="mt-site-container mt-mobile-subnav-inner">
+      <a href="/#fitur" data-i18n="site.navFeatures" class="mt-mobile-subnav-link">Fitur</a>
+      <a href="/#harga" data-i18n="site.navPricing" class="mt-mobile-subnav-link">Harga</a>
+      <a href="/terms" data-i18n="site.footerTerms" class="mt-mobile-subnav-link">Syarat &amp; Ketentuan</a>
+      <a href="/privacy" aria-current="page" data-i18n="site.footerPrivacy" class="mt-mobile-subnav-link">Kebijakan Privasi</a>
+      <a href="/contact" data-i18n="site.navContact" class="mt-mobile-subnav-link">Kontak</a>
+    </div>
+  </nav>
+
+  <section class="mt-hero mt-legal-hero">
+    <div class="mt-site-container space-y-2">
+      <p data-i18n="privacy.kicker" class="font-mono-code text-xs font-semibold" style="color: var(--mt-hero-accent);">Privasi &amp; Keamanan Data</p>
+      <h1 data-i18n="privacy.title" class="text-2xl sm:text-3xl font-extrabold tracking-tight" style="color: var(--mt-hero-ink);">
+        Kebijakan Privasi
+      </h1>
+      <p data-i18n="privacy.subtitle" class="text-sm sm:text-base max-w-2xl" style="color: var(--mt-hero-muted);">
+        Penjelasan transparan mengenai data yang dikumpulkan MendTrack, penggunaan Google Sign-In, pihak pemroses infrastruktur, serta cara menghapus data Anda.
+      </p>
+      <p class="text-xs font-mono-code pt-1" style="color: var(--mt-hero-muted);">
+        <span data-i18n="privacy.effectiveLabel">Berlaku sejak:</span>
+        <span data-site-effective-date>29 November 2026</span>
+      </p>
+    </div>
+  </section>
+
+  <main id="main-content" class="flex-1 mt-site-section">
+    <div class="mt-site-container mt-legal-shell">
+      <aside class="mt-legal-toc" aria-labelledby="privacy-toc-heading">
+        <h2 id="privacy-toc-heading" data-i18n="privacy.tocHeading" class="text-xs font-bold mt-text mb-2 px-2">Daftar Isi</h2>
+        <nav aria-labelledby="privacy-toc-heading" class="flex flex-col">
+          <a href="#privacy-collect" data-i18n="privacy.toc1" class="mt-legal-toc-link">1. Data yang Kami Kumpulkan</a>
+          <a href="#privacy-google" data-i18n="privacy.toc2" class="mt-legal-toc-link">2. Penggunaan Data Google Sign-In</a>
+          <a href="#privacy-use" data-i18n="privacy.toc3" class="mt-legal-toc-link">3. Tujuan Penggunaan Data</a>
+          <a href="#privacy-processors" data-i18n="privacy.toc4" class="mt-legal-toc-link">4. Infrastruktur &amp; Sub-Processor</a>
+          <a href="#privacy-security" data-i18n="privacy.toc5" class="mt-legal-toc-link">5. Keamanan &amp; Isolasi Multi-Tenant</a>
+          <a href="#privacy-deletion" data-i18n="privacy.toc6" class="mt-legal-toc-link">6. Retensi &amp; Penghapusan Data</a>
+          <a href="#privacy-contact" data-i18n="privacy.toc7" class="mt-legal-toc-link">7. Kontak Privasi</a>
+        </nav>
+      </aside>
+
+      <article class="mt-prose">
+        <section id="privacy-collect">
+          <h2 data-i18n="privacy.s1Title">1. Data yang Kami Kumpulkan</h2>
+          <p data-i18n-operator="privacy.s1P1">
+            Saat Anda menggunakan MendTrack yang dikelola oleh MendTrack, kami mengumpulkan data seperlunya untuk menjalankan layanan operasional bengkel:
+          </p>
+          <ul>
+            <li data-i18n="privacy.s1Li1">Data Akun Workshop: alamat email, nama tampilan, kata sandi terenkripsi (untuk login email), dan informasi profil workshop (nama toko, slug /t/slug, alamat, nomor kontak, preferensi bahasa dan mata uang).</li>
+            <li data-i18n="privacy.s1Li2">Data Operasional Pelanggan Workshop: nama pelanggan, nomor telepon/WhatsApp, email opsional, riwayat order, ukuran pakaian (Denim Fit Passport), catatan pembayaran, voucher, serta foto pakaian sebelum/sesudah atau permintaan estimasi visual yang diunggah ke ruang kerja Anda.</li>
+            <li data-i18n="privacy.s1Li3">Data Langganan &amp; Agregat Teknis: status langganan, riwayat invoice, log pengiriman email transaksional (status terkirim/gagal), serta hitungan kunjungan harian agregat pada /t/slug tanpa menyimpan data identitas pribadi pengunjung.</li>
+          </ul>
+        </section>
+
+        <section id="privacy-google">
+          <h2 data-i18n="privacy.s2Title">2. Pengungkapan Data Pengguna Google (Google OAuth 2.0)</h2>
+          <p data-i18n="privacy.s2P1">
+            MendTrack menyediakan opsi masuk dan pendaftaran menggunakan Google Sign-In (Google OAuth 2.0). Saat Anda memilih login dengan Google, kami hanya meminta cakupan identitas dasar (openid, email, dan profile) untuk:
+          </p>
+          <ul>
+            <li data-i18n="privacy.s2Li1">Mengautentikasi akun Anda secara aman melalui Supabase Auth tanpa perlu membuat kata sandi baru.</li>
+            <li data-i18n="privacy.s2Li2">Mengisi otomatis alamat email dan nama tampilan akun Owner, Admin, atau Staff di dalam ruang kerja workshop Anda.</li>
+          </ul>
+          <p data-i18n="privacy.s2P2">
+            MendTrack tidak meminta akses dan tidak membaca isi Gmail, Google Drive, Google Kontak, maupun Google Kalender Anda. Kami tidak pernah menjual data pengguna Google, tidak menggunakannya untuk iklan tertarget, dan tidak menggunakannya untuk melatih model AI atau machine learning. Penggunaan dan transfer informasi yang diterima dari Google API oleh MendTrack sepenuhnya mematuhi Google API Services User Data Policy, termasuk persyaratan Limited Use.
+          </p>
+        </section>
+
+        <section id="privacy-use">
+          <h2 data-i18n="privacy.s3Title">3. Cara Kami Menggunakan Data</h2>
+          <ul>
+            <li data-i18n="privacy.s3Li1">Menyediakan ruang kerja manajemen order, jadwal produksi, buku kas, dan portal pelacakan publik /t/slug.</li>
+            <li data-i18n="privacy.s3Li2">Mengirimkan email autentikasi (verifikasi akun, reset kata sandi) dan email transaksional operasional (undangan tim, konfirmasi estimasi, pemberitahuan order siap diambil/dikirim).</li>
+            <li data-i18n="privacy.s3Li3">Memproses status langganan MendTrack Pro, penegakan batas wajar penyimpanan/kursi tim, pencegahan penyalahgunaan, serta dukungan teknis saat Anda menghubungi kami.</li>
+          </ul>
+        </section>
+
+        <section id="privacy-processors">
+          <h2 data-i18n="privacy.s4Title">4. Penyedia Infrastruktur (Sub-Processor)</h2>
+          <p data-i18n="privacy.s4P1">
+            Kami tidak menjual data pribadi Anda kepada pihak ketiga. Data hanya diproses melalui penyedia infrastruktur resmi berikut untuk mengoperasikan layanan:
+          </p>
+          <ul>
+            <li data-i18n="privacy.s4Li1">Supabase: basis data PostgreSQL, autentikasi akun (termasuk Google OAuth), kontrol akses Row Level Security (RLS), Edge Functions, dan penyimpanan berkas privat (garment-photos).</li>
+            <li data-i18n="privacy.s4Li2">Vercel: hosting aplikasi web statis dan distribusi konten HTTPS global.</li>
+            <li data-i18n="privacy.s4Li3">Resend: pengiriman email autentikasi (SMTP) dan email notifikasi transaksional workshop.</li>
+            <li data-i18n="privacy.s4Li4">Gumroad: pemrosesan pembayaran kartu/PayPal dan penerbitan kunci lisensi untuk langganan berbayar MendTrack Pro.</li>
+          </ul>
+        </section>
+
+        <section id="privacy-security">
+          <h2 data-i18n="privacy.s5Title">5. Keamanan &amp; Isolasi Multi-Tenant</h2>
+          <p data-i18n="privacy.s5P1">
+            Setiap workshop diisolasi menggunakan kebijakan Row Level Security (RLS) berbasis tenant_id dan peran (Owner, Admin, Staff) pada database. Foto pakaian disimpan di bucket privat garment-photos dan hanya diakses melalui Signed URL berbatas waktu, bukan tautan publik permanen.
+          </p>
+          <p data-i18n="privacy.s5P2">
+            Peran Staff produksi tidak memiliki akses baca ke nominal pembayaran, laporan keuangan, maupun nomor telepon pelanggan.
+          </p>
+        </section>
+
+        <section id="privacy-deletion">
+          <h2 data-i18n="privacy.s6Title">6. Retensi Data &amp; Cara Meminta Penghapusan Permanen</h2>
+          <p data-i18n="privacy.s6P1">
+            Data workshop Anda disimpan selama akun tetap aktif atau berada dalam mode Zero-Lockout Read-Only agar riwayat order pelanggan tetap terjaga.
+          </p>
+          <p data-i18n="privacy.s6P2">
+            Anda berhak meminta akses, koreksi, atau penghapusan permanen atas akun pribadi maupun seluruh data workshop Anda (termasuk foto di penyimpanan privat). Kirim permintaan dari alamat email akun terdaftar ke email privasi kami; setelah verifikasi kepemilikan, penghapusan permanen diproses maksimal dalam 14 hari kerja.
+          </p>
+        </section>
+
+        <section id="privacy-contact">
+          <h2 data-i18n="privacy.s7Title">7. Perubahan Kebijakan &amp; Kontak Privasi</h2>
+          <p data-i18n="privacy.s7P1">
+            Kami dapat memperbarui Kebijakan Privasi ini bila terdapat penambahan fitur atau penyesuaian regulasi, dengan memperbarui tanggal berlaku di bagian atas halaman. Untuk pertanyaan privasi atau permintaan penghapusan data, hubungi kami melalui email berikut:
+          </p>
+          <p>
+            <strong data-i18n="privacy.contactPrompt">Email privasi &amp; dukungan:</strong>
+            <a href="mailto:support@brkhdenim.com" data-site-email-link data-site-email-text class="font-mono-code">support@brkhdenim.com</a>
+          </p>
+          <p class="pt-2">
+            <a href="/terms" data-i18n="privacy.seeTermsLink">Baca juga Syarat &amp; Ketentuan</a>
+          </p>
+        </section>
+      </article>
+    </div>
+  </main>
+
+  <footer class="mt-site-footer">
+    <div class="mt-site-container">
+      <div class="mt-footer-grid">
+        <div class="space-y-3">
+          <a href="/" class="mt-brand-wordmark-link">
+            <img src="/icons/01-primary-horizontal-transparent.png" alt="MendTrack" width="2550" height="610" loading="lazy" class="mt-brand-wordmark-footer mt-logo-light" />
+            <img src="/icons/03-reversed-horizontal-dark-background.png" alt="MendTrack" width="1130" height="370" loading="lazy" class="mt-brand-wordmark-footer mt-logo-dark" />
+          </a>
+          <p data-i18n="site.footerOrigin" class="text-xs sm:text-sm mt-muted leading-relaxed mt-footer-note">
+            Dibangun untuk bengkel reparasi denim, vermak, dan jahit custom. Beroperasi dari Indonesia.
+          </p>
+        </div>
+
+        <div>
+          <h2 data-i18n="site.footerProductHeading" class="mt-footer-heading">Produk</h2>
+          <div class="mt-footer-links">
+            <a href="/#fitur" data-i18n="site.navFeatures" class="mt-footer-link">Fitur</a>
+            <a href="/#harga" data-i18n="site.navPricing" class="mt-footer-link">Harga</a>
+            <a href="/#faq" data-i18n="site.navFaq" class="mt-footer-link">FAQ</a>
+            <a href="/admin" data-i18n="landing.adminPortal" class="mt-footer-link">Portal Admin</a>
+          </div>
+        </div>
+
+        <div>
+          <h2 data-i18n="site.footerLegalHeading" class="mt-footer-heading">Legal &amp; Dukungan</h2>
+          <div class="mt-footer-links">
+            <a href="/terms" data-i18n="site.footerTerms" class="mt-footer-link">Syarat &amp; Ketentuan</a>
+            <a href="/privacy" data-i18n="site.footerPrivacy" class="mt-footer-link">Kebijakan Privasi</a>
+            <a href="/contact" data-i18n="site.footerContact" class="mt-footer-link">Kontak &amp; Dukungan</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/js/theme-toggle.js" defer></script>
+  <script type="module" src="/js/public-site.js"></script>
+</body>
+</html>

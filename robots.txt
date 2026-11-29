@@ -1,0 +1,13 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /admin.html
+Disallow: /hq
+Disallow: /hq.html
+Disallow: /track
+Disallow: /track.html
+Disallow: /embed
+Disallow: /embed.html
+Disallow: /api/
+
+Sitemap: https://mendtrack.vercel.app/sitemap.xml

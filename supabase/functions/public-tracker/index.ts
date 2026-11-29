@@ -57,6 +57,82 @@ function normalizeSlug(raw: unknown): string {
   return SLUG_REGEX.test(slug) ? slug : "";
 }
 
+const VALID_HOSTNAME_RE = /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/;
+const VALID_WILDCARD_HOST_RE = /^\*\.(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/;
+
+function sanitizeAllowedEmbedOrigin(raw: unknown): string | null {
+  const input = String(raw || "").trim().toLowerCase();
+  if (!input || input.length > 200 || /[\s;"'<>\\]/.test(input)) return null;
+
+  if (input.startsWith("https://*.")) {
+    const rest = input.slice("https://".length);
+    const [hostPart, portPart, ...extra] = rest.split(":");
+    if (extra.length > 0 || !VALID_WILDCARD_HOST_RE.test(hostPart)) return null;
+    if (portPart !== undefined) {
+      if (!/^\d{1,5}$/.test(portPart)) return null;
+      const portNum = Number(portPart);
+      if (portNum < 1 || portNum > 65535) return null;
+      return `https://${hostPart}:${portNum}`;
+    }
+    return `https://${hostPart}`;
+  }
+
+  try {
+    const parsed = new URL(input);
+    if (parsed.username || parsed.password) return null;
+    if (parsed.pathname && parsed.pathname !== "/") return null;
+    if (parsed.search || parsed.hash) return null;
+
+    if (parsed.protocol === "https:") {
+      if (!VALID_HOSTNAME_RE.test(parsed.hostname)) return null;
+      return parsed.origin.toLowerCase();
+    }
+
+    if (
+      parsed.protocol === "http:" &&
+      (parsed.hostname === "localhost" || parsed.hostname === "127.0.0.1")
+    ) {
+      return parsed.origin.toLowerCase();
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
+function sanitizeAllowedEmbedDomains(raw: unknown): string[] {
+  if (!Array.isArray(raw)) return [];
+  const seen = new Set<string>();
+  const clean: string[] = [];
+  for (const item of raw) {
+    const normalized = sanitizeAllowedEmbedOrigin(item);
+    if (normalized && !seen.has(normalized)) {
+      seen.add(normalized);
+      clean.push(normalized);
+      if (clean.length >= 20) break;
+    }
+  }
+  return clean;
+}
+
+function normalizeEmbedMode(raw: unknown): "both" | "intake" | "track" {
+  const val = String(raw || "").trim().toLowerCase();
+  if (val === "intake" || val === "track") return val;
+  return "both";
+}
+
+function normalizeEmbedTheme(raw: unknown): "auto" | "light" | "dark" {
+  const val = String(raw || "").trim().toLowerCase();
+  if (val === "light" || val === "dark") return val;
+  return "auto";
+}
+
+function normalizeOptionalLocale(raw: unknown): "id" | "en" | null {
+  const val = String(raw || "").trim().toLowerCase();
+  if (val === "id" || val === "en") return val;
+  return null;
+}
+
 function normalizePhone(raw: unknown): string {
   let digits = String(raw || "").replace(/[^0-9]/g, "");
   if (digits.startsWith("0")) {
@@ -114,7 +190,9 @@ Deno.serve(async (req: Request) => {
 
   const { data: tenant, error: tenantError } = await supabaseAdmin
     .from("tenants")
-    .select("id, slug, name, tagline, address, admin_phone, opening_hours, logo_data_url, locale, currency, timezone, is_active")
+    .select(
+      "id, slug, name, tagline, address, admin_phone, opening_hours, logo_data_url, locale, currency, timezone, is_active, embed_enabled, embed_allow_all_https, embed_allowed_domains, embed_default_mode, embed_default_theme, embed_default_locale"
+    )
     .eq("slug", slug)
     .eq("is_active", true)
     .maybeSingle();
@@ -127,6 +205,37 @@ Deno.serve(async (req: Request) => {
   if (!tenant) {
     return jsonResponse(
       { found: false, mode: "tenant_not_found", message: "Workshop tidak ditemukan atau tidak aktif." },
+      origin
+    );
+  }
+
+  if (action === "embed_config") {
+    const entRes = await supabaseAdmin.rpc("get_tenant_entitlement_status", { p_tenant_id: tenant.id });
+    const ent = entRes?.data && typeof entRes.data === "object" ? (entRes.data as Record<string, unknown>) : null;
+    const visualQuoteEnabled = ent
+      ? Boolean(ent.is_active_subscription) && ent.allow_visual_quotes !== false
+      : true;
+
+    return jsonResponse(
+      {
+        found: true,
+        embed: {
+          enabled: Boolean(tenant.embed_enabled),
+          allow_all_https: Boolean(tenant.embed_allow_all_https),
+          allowed_domains: sanitizeAllowedEmbedDomains(tenant.embed_allowed_domains),
+          default_mode: normalizeEmbedMode(tenant.embed_default_mode),
+          default_theme: normalizeEmbedTheme(tenant.embed_default_theme),
+          default_locale: normalizeOptionalLocale(tenant.embed_default_locale) || (tenant.locale === "en" ? "en" : "id"),
+        },
+        store: {
+          slug: tenant.slug,
+          name: tenant.name,
+          locale: tenant.locale || "id",
+          currency: tenant.currency || "IDR",
+          timezone: tenant.timezone || "Asia/Jakarta",
+          visual_quote_enabled: visualQuoteEnabled,
+        },
+      },
       origin
     );
   }
@@ -184,6 +293,10 @@ Deno.serve(async (req: Request) => {
           currency: tenant.currency || "IDR",
           timezone: tenant.timezone || "Asia/Jakarta",
           visual_quote_enabled: visualQuoteEnabled,
+          embed_enabled: Boolean(tenant.embed_enabled),
+          embed_default_mode: normalizeEmbedMode(tenant.embed_default_mode),
+          embed_default_theme: normalizeEmbedTheme(tenant.embed_default_theme),
+          embed_default_locale: normalizeOptionalLocale(tenant.embed_default_locale),
         },
         services,
       },

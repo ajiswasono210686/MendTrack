@@ -1,13 +1,17 @@
-const CACHE_NAME = 'mendtrack-shell-v36-archive-delete-quote-cal';
+const CACHE_NAME = 'mendtrack-shell-v38-stage8b-embed-portal';
 const APP_SHELL = [
   '/admin.html',
   '/index.html',
+  '/terms.html',
+  '/privacy.html',
+  '/contact.html',
   '/track.html',
   '/css/tailwind.css',
   '/css/theme.css',
   '/js/theme-toggle.js',
   '/js/sidebar.js',
   '/js/i18n.js',
+  '/js/public-site.js',
   '/js/qr-svg.js',
   '/js/voucher-card.js',
   '/js/pin-canvas.js',
@@ -19,6 +23,9 @@ const APP_SHELL = [
   '/js/admin-panel.js',
   '/js/public-tracker.js',
   '/manifest.webmanifest',
+  '/icons/01-primary-horizontal-transparent.png',
+  '/icons/03-reversed-horizontal-dark-background.png',
+  '/icons/04-symbol-only-transparent.png',
   '/icons/app-icon-32.png',
   '/icons/app-icon-180.png',
   '/icons/icon-192.png',
@@ -49,6 +56,12 @@ self.addEventListener('fetch', (event) => {
     url.pathname === '/hq' ||
     url.pathname === '/hq.html' ||
     url.pathname === '/js/super-admin.js' ||
+    url.pathname === '/embed' ||
+    url.pathname.startsWith('/embed/') ||
+    url.pathname === '/embed.html' ||
+    url.pathname.startsWith('/api/') ||
+    url.pathname === '/robots.txt' ||
+    url.pathname === '/sitemap.xml' ||
     url.pathname.startsWith('/rest/') ||
     url.pathname.startsWith('/auth/') ||
     url.pathname.includes('/functions/') ||
@@ -75,6 +88,9 @@ self.addEventListener('fetch', (event) => {
             if (request.mode === 'navigate') {
               if (url.pathname.startsWith('/t/')) return caches.match('/track.html');
               if (url.pathname.startsWith('/admin')) return caches.match('/admin.html');
+              if (url.pathname === '/terms') return caches.match('/terms.html');
+              if (url.pathname === '/privacy') return caches.match('/privacy.html');
+              if (url.pathname === '/contact') return caches.match('/contact.html');
               return caches.match('/index.html');
             }
             return Response.error();
