@@ -1458,12 +1458,12 @@
     </div>
   </div>
 
-  <div id="qr-tag-modal" role="dialog" aria-modal="true" aria-labelledby="qr-tag-modal-title" class="hidden fixed inset-0 z-[65] mt-modal-backdrop overflow-y-auto p-4">
+  <div id="qr-tag-modal" role="dialog" aria-modal="true" aria-labelledby="qr-tag-modal-title" class="hidden fixed inset-0 mt-modal-layer-voucher mt-modal-backdrop overflow-y-auto p-4">
     <div class="max-w-md mx-auto my-8 mt-modal-panel overflow-hidden">
       <div class="mt-modal-head px-5 py-3.5 flex items-center justify-between gap-2 no-print">
         <div>
           <h2 id="qr-tag-modal-title" data-i18n="qrTag.modalTitle" class="text-sm font-bold">Cetak QR Tag Celana</h2>
-          <p data-i18n="qrTag.modalSub" class="text-xs mt-0.5" style="color: var(--mt-hero-muted);">Tempelkan pada pakaian agar admin cukup scan QR untuk membuka detail order</p>
+          <p data-i18n="qrTag.modalSub" class="text-xs mt-0.5" style="color: var(--mt-hero-muted);">Cetak untuk ditempel pada pakaian atau kirim kartu QR PNG via WhatsApp ke pelanggan</p>
         </div>
         <button type="button" id="close-qr-tag-modal-btn" data-i18n-aria-label="qrTag.closeAria" aria-label="Tutup cetak QR tag" class="mt-btn-icon mt-btn-on-dark shrink-0">
           <i data-lucide="x" class="w-5 h-5" aria-hidden="true"></i>
@@ -1483,14 +1483,26 @@
         <div class="mt-qr-tag-stage">
           <div id="qr-tag-sheet" class="mt-qr-tag-sheet" data-print-format="58mm"></div>
         </div>
+
+        <div id="qr-tag-feedback" role="status" aria-live="polite" class="hidden p-3 text-xs font-medium no-print"></div>
       </div>
 
-      <div class="px-5 py-4 mt-seam-t flex gap-2.5 no-print" style="background-color: var(--mt-surface-muted);">
-        <button type="button" id="cancel-qr-tag-modal-btn" data-i18n="common.close" class="mt-btn mt-btn-secondary flex-1">Tutup</button>
-        <button type="button" id="print-qr-tag-btn" class="mt-btn mt-btn-primary flex-1">
-          <i data-lucide="printer" class="w-4 h-4" aria-hidden="true"></i>
-          <span data-i18n="qrTag.printBtn">Cetak Tag</span>
-        </button>
+      <div class="px-5 py-4 mt-seam-t no-print" style="background-color: var(--mt-surface-muted);">
+        <div class="mt-voucher-actions-grid">
+          <button type="button" id="print-qr-tag-btn" class="mt-btn mt-btn-primary text-xs">
+            <i data-lucide="printer" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span data-i18n="qrTag.printBtn">Cetak Tag</span>
+          </button>
+          <button type="button" id="qr-tag-download-png-btn" class="mt-btn mt-btn-secondary text-xs">
+            <i data-lucide="download" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span data-i18n="qrTag.downloadPngBtn">Unduh PNG</span>
+          </button>
+          <button type="button" id="qr-tag-share-wa-btn" class="mt-btn mt-btn-success text-xs">
+            <i data-lucide="message-circle" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span data-i18n="qrTag.shareWaBtn">Kirim via WhatsApp</span>
+          </button>
+          <button type="button" id="cancel-qr-tag-modal-btn" data-i18n="common.close" class="mt-btn mt-btn-secondary text-xs">Tutup</button>
+        </div>
       </div>
     </div>
   </div>
