@@ -59,9 +59,17 @@ import {
   getRoleMeta,
   getInvitationStatusMeta,
 } from './i18n.js';
-import { renderQrSvg } from './qr-svg.js';
+import {
+  renderQrSvg,
+  downloadQrTagCardPng,
+  renderQrTagCardPngBlob,
+} from './qr-svg.js';
 import { createPinCanvas } from './pin-canvas.js';
-import { downloadVoucherCardPng } from './voucher-card.js';
+import {
+  downloadVoucherCardPng,
+  renderVoucherCardPngBase64,
+  renderVoucherCardPngBlob,
+} from './voucher-card.js';
 
 const PENDING_ADMIN_TICKET_KEY = 'mendtrack_pending_admin_ticket';
 const PENDING_ADMIN_INVITE_KEY = 'mendtrack_pending_admin_invite';
@@ -2596,6 +2604,7 @@ function closeReceiptModal() {
 function closeQrTagModal() {
   document.body.classList.remove('mt-printing-qr-tag');
   document.getElementById('qr-tag-modal')?.classList.add('hidden');
+  setQrTagFeedback('');
   currentQrTagOrder = null;
   restoreTriggerFocus();
 }
@@ -3540,6 +3549,8 @@ function bindGlobalEvents() {
     document.body.classList.add('mt-printing-qr-tag');
     window.print();
   });
+  document.getElementById('qr-tag-download-png-btn')?.addEventListener('click', handleQrTagDownloadPng);
+  document.getElementById('qr-tag-share-wa-btn')?.addEventListener('click', handleQrTagShareWa);
   window.addEventListener('afterprint', () => {
     document.body.classList.remove('mt-printing-qr-tag');
   });
@@ -5225,7 +5236,7 @@ function renderQrTagSheet(order) {
     <div class="mt-qr-tag-body">
       <div class="mt-qr-tag-meta">
         <p class="mt-qr-tag-customer">${escapeHTML(order.customer_name)}</p>
-        <p class="font-mono-code mt-qr-tag-phone">+${escapeHTML(order.customer_phone)}</p>
+        ${order.customer_phone ? `<p class="font-mono-code mt-qr-tag-phone">+${escapeHTML(order.customer_phone)}</p>` : ''}
         <p class="mt-qr-tag-due">
           <span class="mt-qr-tag-due-label">${escapeHTML(t('qrTag.targetLabel'))}:</span>
           <strong class="font-mono-code">${escapeHTML(formatDateID(order.estimated_done_date))}</strong>
@@ -5246,13 +5257,155 @@ function renderQrTagSheet(order) {
   `;
 }
 
+function setQrTagFeedback(message = '', tone = 'ok') {
+  const el = document.getElementById('qr-tag-feedback');
+  if (!el) return;
+  if (!message) {
+    el.textContent = '';
+    el.className = 'hidden p-3 text-xs font-medium no-print';
+    return;
+  }
+  const cls =
+    tone === 'error' ? 'mt-notice-error' : tone === 'warn' ? 'mt-notice-warn' : 'mt-notice-ok';
+  el.textContent = message;
+  el.className = `${cls} p-3 text-xs font-medium no-print`;
+}
+
+function buildQrTagCardPayload(order) {
+  const orderType = order.order_type === 'mail_in' ? 'mail_in' : 'walk_in';
+  const typeMeta = getOrderTypeMeta(orderType);
+  const items = order.order_items || [];
+  const visibleItems = items.slice(0, 3);
+  const extraCount = Math.max(0, items.length - visibleItems.length);
+  const itemLines = visibleItems.map((it) => `• ${it.garment_name} (${it.service_type})`);
+  if (extraCount > 0) {
+    itemLines.push(t('qrTag.moreItems', { count: extraCount }));
+  }
+  const trackingUrl = getPublicTrackingUrl();
+  const deepLinkUrl = `${window.location.origin}/admin?ticket=${encodeURIComponent(order.ticket_code)}`;
+  return {
+    workshopName: workshopSettings.NAME || 'MendTrack',
+    workshopLogo: workshopSettings.LOGO || '',
+    badgeText: t('qrTag.cardBadge'),
+    orderTypeLabel: typeMeta.label,
+    ticketCode: order.ticket_code || '',
+    warrantyBadge: order.is_warranty ? t('warranty.badge') : '',
+    customerLabel: t('qrTag.cardCustomerLabel'),
+    customerName: order.customer_name || '-',
+    targetLabel: t('qrTag.targetLabel'),
+    targetDate: formatDateID(order.estimated_done_date),
+    itemLines,
+    hintText: t('qrTag.cardHint'),
+    portalUrl: trackingUrl.replace(/^https?:\/\//, ''),
+    trackingUrl,
+    qrUrl: deepLinkUrl,
+  };
+}
+
+async function handleQrTagDownloadPng() {
+  if (!currentQrTagOrder) return;
+  const btn = document.getElementById('qr-tag-download-png-btn');
+  if (btn) btn.disabled = true;
+  try {
+    const fileName = await downloadQrTagCardPng(buildQrTagCardPayload(currentQrTagOrder));
+    setQrTagFeedback(t('qrTag.pngDownloaded', { file: fileName }), 'ok');
+  } catch (err) {
+    setQrTagFeedback(err.message || t('common.genericError'), 'error');
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+async function handleQrTagShareWa() {
+  if (!currentQrTagOrder || isStaffRole()) return;
+  const phone = normalizePhone(currentQrTagOrder.customer_phone || '');
+  if (!phone) {
+    setQrTagFeedback(t('qrTag.phoneMissingWarn'), 'warn');
+    return;
+  }
+  const waBtn = document.getElementById('qr-tag-share-wa-btn');
+  if (waBtn) waBtn.disabled = true;
+
+  const p = buildQrTagCardPayload(currentQrTagOrder);
+  const msg = t('qrTag.waShareMessage', {
+    customer: p.customerName,
+    store: p.workshopName,
+    ticket: p.ticketCode,
+    targetDate: p.targetDate,
+    trackingUrl: p.trackingUrl,
+  });
+
+  try {
+    const { blob, file, fileName } = await renderQrTagCardPngBlob(p);
+    const isMobilePointer =
+      (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) ||
+      /Android|iPhone|iPad/i.test(navigator.userAgent || '');
+
+    if (
+      isMobilePointer &&
+      file &&
+      typeof navigator.share === 'function' &&
+      typeof navigator.canShare === 'function' &&
+      navigator.canShare({ files: [file] })
+    ) {
+      try {
+        await navigator.share({
+          title: `${p.workshopName} ${p.ticketCode}`,
+          text: msg,
+          files: [file],
+        });
+        setQrTagFeedback(t('qrTag.waSharedNative'), 'ok');
+        return;
+      } catch (shareErr) {
+        if (shareErr?.name === 'AbortError') return;
+      }
+    }
+
+    let copiedPng = false;
+    if (
+      navigator.clipboard &&
+      typeof navigator.clipboard.write === 'function' &&
+      typeof window.ClipboardItem === 'function'
+    ) {
+      try {
+        await navigator.clipboard.write([new window.ClipboardItem({ 'image/png': blob })]);
+        copiedPng = true;
+      } catch (_) {
+        copiedPng = false;
+      }
+    }
+
+    if (!copiedPng) {
+      await downloadQrTagCardPng(p);
+      setQrTagFeedback(t('qrTag.waDownloadedPngHint', { file: fileName }), 'ok');
+    } else {
+      setQrTagFeedback(t('qrTag.waCopiedPngHint'), 'ok');
+    }
+
+    const waUrl = buildWhatsAppLink(phone, msg);
+    const opened = window.open(waUrl, '_blank', 'noopener,noreferrer');
+    if (!opened) {
+      window.location.href = waUrl;
+    }
+  } catch (_) {
+    window.location.href = buildWhatsAppLink(phone, msg);
+  } finally {
+    if (waBtn) waBtn.disabled = false;
+  }
+}
+
 function openQrTagModal(order) {
   const modal = document.getElementById('qr-tag-modal');
   if (!modal || !order) return;
   rememberTrigger();
   currentQrTagOrder = order;
+  setQrTagFeedback('');
   setQrTagFormat(getQrTagFormat());
   renderQrTagSheet(order);
+  const waBtn = document.getElementById('qr-tag-share-wa-btn');
+  if (waBtn) {
+    waBtn.classList.toggle('hidden', isStaffRole());
+  }
   modal.classList.remove('hidden');
   document.getElementById('print-qr-tag-btn')?.focus();
   if (window.lucide) window.lucide.createIcons();
@@ -9556,7 +9709,7 @@ function handleVoucherPrint() {
   window.print();
 }
 
-function handleVoucherShareWa() {
+async function handleVoucherShareWa() {
   if (!currentVoucherModalRecord) return;
   const data = getVoucherFormDraftData();
   const phone = normalizePhone(data.customer_phone || currentVoucherModalRecord.customer_phone || '');
@@ -9564,6 +9717,9 @@ function handleVoucherShareWa() {
     setVoucherFeedback(t('voucher.phoneMissingWarn'), 'warn');
     return;
   }
+  const waBtn = document.getElementById('voucher-share-wa-btn');
+  if (waBtn) waBtn.disabled = true;
+
   const p = buildVoucherCardPayload();
   const msg = t('voucher.waShareMessage', {
     customer: p.customerName,
@@ -9573,7 +9729,64 @@ function handleVoucherShareWa() {
     expiry: p.expiryLabel,
     trackingUrl: p.trackingUrl,
   });
-  window.location.href = buildWhatsAppLink(phone, msg);
+
+  try {
+    const { blob, file, fileName } = await renderVoucherCardPngBlob(p);
+    const isMobilePointer =
+      (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) ||
+      /Android|iPhone|iPad/i.test(navigator.userAgent || '');
+
+    if (
+      isMobilePointer &&
+      file &&
+      typeof navigator.share === 'function' &&
+      typeof navigator.canShare === 'function' &&
+      navigator.canShare({ files: [file] })
+    ) {
+      try {
+        await navigator.share({
+          title: p.workshopName,
+          text: msg,
+          files: [file],
+        });
+        setVoucherFeedback(t('voucher.waSharedNative'), 'ok');
+        return;
+      } catch (shareErr) {
+        if (shareErr?.name === 'AbortError') return;
+      }
+    }
+
+    let copiedPng = false;
+    if (
+      navigator.clipboard &&
+      typeof navigator.clipboard.write === 'function' &&
+      typeof window.ClipboardItem === 'function'
+    ) {
+      try {
+        await navigator.clipboard.write([new window.ClipboardItem({ 'image/png': blob })]);
+        copiedPng = true;
+      } catch (_) {
+        copiedPng = false;
+      }
+    }
+
+    if (!copiedPng) {
+      await downloadVoucherCardPng(p);
+      setVoucherFeedback(t('voucher.waDownloadedPngHint', { file: fileName }), 'ok');
+    } else {
+      setVoucherFeedback(t('voucher.waCopiedPngHint'), 'ok');
+    }
+
+    const waUrl = buildWhatsAppLink(phone, msg);
+    const opened = window.open(waUrl, '_blank', 'noopener,noreferrer');
+    if (!opened) {
+      window.location.href = waUrl;
+    }
+  } catch (_) {
+    window.location.href = buildWhatsAppLink(phone, msg);
+  } finally {
+    if (waBtn) waBtn.disabled = false;
+  }
 }
 
 async function handleVoucherSendEmail() {
@@ -9608,14 +9821,25 @@ async function handleVoucherSendEmail() {
       currentVoucherModalRecord.customer_email = email;
     }
 
+    let voucherPngBase64 = '';
+    try {
+      const rendered = await renderVoucherCardPngBase64(buildVoucherCardPayload());
+      voucherPngBase64 = rendered.base64 || '';
+    } catch (_) {
+      voucherPngBase64 = '';
+    }
+
     const res = await dispatchTransactionalEmail({
       tenant_id: tenantId,
       event_type: 'voucher_issued',
       voucher_id: currentVoucherModalRecord.id,
+      voucher_png_base64: voucherPngBase64 || undefined,
     });
 
     if (res?.status === 'sent') {
-      setVoucherFeedback(t('voucher.emailSent', { email: res.recipient_email || email }), 'ok');
+      const sentKey = res.has_attachment ? 'voucher.emailSent' : 'voucher.emailSentTextOnly';
+      setVoucherFeedback(t(sentKey, { email: res.recipient_email || email }), 'ok');
+      if (currentAppPage === 'reports') renderReports();
     } else if (res?.status === 'skipped') {
       setVoucherFeedback(t('voucher.emailSkipped'), 'warn');
     } else {

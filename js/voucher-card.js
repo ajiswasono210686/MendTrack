@@ -219,44 +219,59 @@ export async function renderVoucherCardCanvas(payload) {
   return canvas;
 }
 
-export async function downloadVoucherCardPng(payload) {
-  const canvas = await renderVoucherCardCanvas(payload);
-  const safeCode = String(payload.voucherCode || 'VOUCHER')
+export function getVoucherPngFileName(voucherCode) {
+  const safeCode = String(voucherCode || 'VOUCHER')
     .trim()
     .toUpperCase()
     .replace(/[^A-Z0-9_-]/g, '');
-  const fileName = `voucher-${safeCode || 'CARD'}.png`;
+  return `voucher-${safeCode || 'CARD'}.png`;
+}
 
-  return new Promise((resolve, reject) => {
+export async function renderVoucherCardPngBlob(payload) {
+  const canvas = await renderVoucherCardCanvas(payload);
+  const fileName = getVoucherPngFileName(payload.voucherCode);
+
+  const blob = await new Promise((resolve, reject) => {
+    if (typeof canvas.toBlob === 'function') {
+      canvas.toBlob((out) => {
+        if (!out) reject(new Error('Failed to generate PNG blob'));
+        else resolve(out);
+      }, 'image/png');
+      return;
+    }
     try {
-      if (typeof canvas.toBlob === 'function') {
-        canvas.toBlob((blob) => {
-          if (!blob) {
-            reject(new Error('Failed to generate PNG blob'));
-            return;
-          }
-          const url = URL.createObjectURL(blob);
-          const link = document.createElement('a');
-          link.href = url;
-          link.download = fileName;
-          document.body.appendChild(link);
-          link.click();
-          document.body.removeChild(link);
-          setTimeout(() => URL.revokeObjectURL(url), 1500);
-          resolve(fileName);
-        }, 'image/png');
-      } else {
-        const dataUrl = canvas.toDataURL('image/png');
-        const link = document.createElement('a');
-        link.href = dataUrl;
-        link.download = fileName;
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        resolve(fileName);
-      }
+      const dataUrl = canvas.toDataURL('image/png');
+      const binStr = atob(dataUrl.split(',')[1] || '');
+      const bytes = new Uint8Array(binStr.length);
+      for (let i = 0; i < binStr.length; i += 1) bytes[i] = binStr.charCodeAt(i);
+      resolve(new Blob([bytes], { type: 'image/png' }));
     } catch (err) {
       reject(err);
     }
   });
+
+  const file =
+    typeof File === 'function' ? new File([blob], fileName, { type: 'image/png' }) : null;
+  return { blob, file, fileName };
+}
+
+export async function renderVoucherCardPngBase64(payload) {
+  const canvas = await renderVoucherCardCanvas(payload);
+  const fileName = getVoucherPngFileName(payload.voucherCode);
+  const dataUrl = canvas.toDataURL('image/png');
+  const base64 = String(dataUrl.split(',')[1] || '').trim();
+  return { base64, fileName };
+}
+
+export async function downloadVoucherCardPng(payload) {
+  const { blob, fileName } = await renderVoucherCardPngBlob(payload);
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = fileName;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+  return fileName;
 }

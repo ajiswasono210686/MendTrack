@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mendtrack-shell-v30-voucher-list-guard';
+const CACHE_NAME = 'mendtrack-shell-v32-qr-png-wa';
 const APP_SHELL = [
   '/admin.html',
   '/index.html',
