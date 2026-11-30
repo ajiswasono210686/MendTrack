@@ -1186,6 +1186,32 @@
               <span data-i18n="billing.checkoutManualWaBtn">Konfirmasi Pembayaran Manual via WhatsApp</span>
             </a>
           </div>
+
+          <div id="billing-local-idr-box" class="hidden mt-card-muted p-4 space-y-3">
+            <div class="space-y-1">
+              <p data-i18n="billing.localIdrHeading" class="text-xs font-bold mt-text">Pembayaran lokal Indonesia (Transfer Bank / QRIS)</p>
+              <p id="billing-local-idr-desc" class="text-xs mt-muted leading-relaxed"></p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <a id="billing-local-wa-link" href="#" target="_blank" rel="noopener noreferrer" class="hidden mt-btn mt-btn-success text-xs">
+                <i data-lucide="message-circle" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+                <span data-i18n="billing.localIdrWaBtn">Konfirmasi via WhatsApp</span>
+              </a>
+              <a id="billing-local-email-link" href="mailto:support@brkhdenim.com" class="mt-btn mt-btn-secondary text-xs">
+                <i data-lucide="mail" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+                <span data-i18n="billing.localIdrEmailBtn">Konfirmasi via Email</span>
+              </a>
+              <a href="/contact" target="_blank" rel="noopener noreferrer" class="mt-btn mt-btn-secondary text-xs">
+                <i data-lucide="external-link" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+                <span data-i18n="billing.localIdrContactBtn">Halaman Kontak</span>
+              </a>
+            </div>
+          </div>
+
+          <p id="billing-global-help-note" class="hidden text-xs mt-muted pt-3 mt-seam-t">
+            <span data-i18n="billing.globalHelpPrefix">Butuh invoice khusus atau bantuan langsung? </span>
+            <a href="/contact" target="_blank" rel="noopener noreferrer" data-i18n="billing.globalHelpLink" class="mt-text font-semibold underline">Hubungi tim dukungan</a>
+          </p>
         </section>
 
         <section class="mt-card p-5 space-y-3" aria-labelledby="billing-license-heading">
