@@ -1,4 +1,4 @@
-import { SUPABASE_CONFIG } from './config.js';
+import { SUPABASE_CONFIG, SITE_CONFIG } from './config.js';
 import { supabase, isSupabaseConfigured } from './supabase-client.js';
 import {
   formatCurrency,
@@ -10872,6 +10872,59 @@ function renderBillingPage() {
   }
   if (priceYearlyEl) {
     priceYearlyEl.textContent = `$${Number(plan.price_usd_yearly ?? 90)}`;
+  }
+
+  // Conditional Indonesian local payment (Transfer Bank / QRIS) vs clean global support line
+  const localIdrBox = document.getElementById('billing-local-idr-box');
+  const localIdrDesc = document.getElementById('billing-local-idr-desc');
+  const localWaLink = document.getElementById('billing-local-wa-link');
+  const localEmailLink = document.getElementById('billing-local-email-link');
+  const globalHelpNote = document.getElementById('billing-global-help-note');
+  const activeCurr = String(activeTenant?.currency || getCurrency() || 'IDR').toUpperCase();
+  const showLocalIdr = activeCurr === 'IDR' || getLocale() === 'id';
+
+  if (localIdrBox) {
+    localIdrBox.classList.toggle('hidden', !showLocalIdr);
+  }
+  if (globalHelpNote) {
+    globalHelpNote.classList.toggle('hidden', showLocalIdr);
+  }
+  if (showLocalIdr) {
+    const idrMonthly = formatBillingCurrency(Number(plan.price_idr_monthly ?? 145000), 'IDR');
+    const idrYearly = formatBillingCurrency(Number(plan.price_idr_yearly ?? 1450000), 'IDR');
+    const storeName = activeTenant?.name || workshopSettings.NAME || 'Workshop';
+    const storeSlug = activeTenant?.slug || '-';
+    if (localIdrDesc) {
+      localIdrDesc.textContent = t('billing.localIdrDesc', {
+        monthly: idrMonthly,
+        yearly: idrYearly,
+      });
+    }
+    const supportEmail = String(SITE_CONFIG.SUPPORT_EMAIL || '').trim();
+    if (localEmailLink && supportEmail) {
+      const subject = t('billing.localIdrMailSubject', { name: storeName, slug: storeSlug });
+      const body = t('billing.localIdrMailBody', {
+        name: storeName,
+        slug: storeSlug,
+        monthly: idrMonthly,
+        yearly: idrYearly,
+      });
+      localEmailLink.href = `mailto:${supportEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    }
+    const supportWa = String(SITE_CONFIG.SUPPORT_WHATSAPP || '').replace(/\D+/g, '');
+    if (localWaLink) {
+      if (supportWa.length >= 8) {
+        const waMsg = t('billing.checkoutManualWaMsg', {
+          cycle: `${idrMonthly} / ${idrYearly}`,
+          name: storeName,
+          slug: storeSlug,
+        });
+        localWaLink.href = buildWhatsAppLink(supportWa, waMsg);
+        localWaLink.classList.remove('hidden');
+      } else {
+        localWaLink.classList.add('hidden');
+      }
+    }
   }
 
   // Invoice history table

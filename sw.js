@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mendtrack-shell-v40-team-invite-layout';
+const CACHE_NAME = 'mendtrack-shell-v41-billing-local-conditional';
 const APP_SHELL = [
   '/admin.html',
   '/index.html',
