@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mendtrack-shell-v39-guide';
+const CACHE_NAME = 'mendtrack-shell-v40-team-invite-layout';
 const APP_SHELL = [
   '/admin.html',
   '/index.html',
