@@ -9448,7 +9448,7 @@ function renderTeamPage() {
             </div>
             ${
               isPending
-                ? `<div class="flex flex-wrap items-center gap-2 shrink-0">
+                ? `<div class="mt-team-invite-actions">
                     <button type="button" data-resend-invite-id="${escapeHTML(inv.id)}" data-resend-invite-email="${escapeHTML(inv.email)}" class="mt-btn mt-btn-secondary text-xs">
                       <i data-lucide="mail" class="w-4 h-4" aria-hidden="true"></i>
                       <span>${escapeHTML(t('email.resendBtn'))}</span>

@@ -2303,15 +2303,24 @@ html[data-sidebar="collapsed"] .mt-sb-role-wrap {
   border-radius: 8px;
   border: 1px solid var(--mt-border);
   background-color: var(--mt-surface);
+  min-width: 0;
 }
 
 @media (min-width: 640px) {
-  .mt-team-member-row,
-  .mt-team-invite-row {
+  .mt-team-member-row {
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
   }
+}
+
+.mt-team-invite-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--mt-border);
 }
 
 .mt-team-member-row.is-inactive {
