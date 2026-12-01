@@ -3414,7 +3414,7 @@ html[data-theme="dark"] .mt-logo-dark {
   gap: 4px;
 }
 
-@media (min-width: 820px) {
+@media (min-width: 920px) {
   .mt-site-nav-links {
     display: inline-flex;
   }
@@ -3428,8 +3428,9 @@ html[data-theme="dark"] .mt-logo-dark {
   border-radius: 8px;
   font-size: 0.875rem;
   font-weight: 600;
+  white-space: nowrap;
   color: var(--mt-hero-muted);
-  transition: color 150ms ease, background-color 150ms ease;
+  transition: color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
 }
 
 .mt-site-nav-link:hover {
@@ -3437,9 +3438,15 @@ html[data-theme="dark"] .mt-logo-dark {
   background-color: rgba(255, 255, 255, 0.08);
 }
 
+.mt-site-nav-link:active {
+  color: var(--mt-hero-ink);
+  background-color: rgba(255, 255, 255, 0.16);
+}
+
 .mt-site-nav-link[aria-current="page"] {
   color: var(--mt-hero-ink);
   background-color: rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 -2px 0 var(--mt-hero-accent);
 }
 
 .mt-mobile-subnav {
@@ -3447,7 +3454,7 @@ html[data-theme="dark"] .mt-logo-dark {
   background-color: var(--mt-hero-bg);
 }
 
-@media (min-width: 820px) {
+@media (min-width: 920px) {
   .mt-mobile-subnav {
     display: none;
   }
@@ -3470,13 +3477,25 @@ html[data-theme="dark"] .mt-logo-dark {
   border-radius: 8px;
   font-size: 0.8125rem;
   font-weight: 600;
+  white-space: nowrap;
   color: var(--mt-hero-muted);
+  transition: color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
 }
 
-.mt-mobile-subnav-link:hover,
-.mt-mobile-subnav-link[aria-current="page"] {
+.mt-mobile-subnav-link:hover {
   color: var(--mt-hero-ink);
   background-color: rgba(255, 255, 255, 0.1);
+}
+
+.mt-mobile-subnav-link:active {
+  color: var(--mt-hero-ink);
+  background-color: rgba(255, 255, 255, 0.18);
+}
+
+.mt-mobile-subnav-link[aria-current="page"] {
+  color: var(--mt-hero-ink);
+  background-color: rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 -2px 0 var(--mt-hero-accent);
 }
 
 /* Landing Hero Split */
@@ -4190,6 +4209,21 @@ html[data-theme="dark"] .mt-logo-dark {
   color: var(--mt-ink);
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+
+.mt-footer-link:active {
+  color: var(--mt-accent-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.mt-footer-link[aria-current="page"] {
+  color: var(--mt-ink);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: var(--mt-accent-text);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
 }
 
 .mt-auth-legal-row {
