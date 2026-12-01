@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mendtrack-shell-v41-billing-local-conditional';
+const CACHE_NAME = 'mendtrack-shell-v42-unified-public-nav';
 const APP_SHELL = [
   '/admin.html',
   '/index.html',
