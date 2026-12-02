@@ -28,6 +28,7 @@ import {
   translateSystemLogNote,
 } from './i18n.js';
 import { createPinCanvas } from './pin-canvas.js';
+import { renderQrSvg, downloadQrTagCardPng } from './qr-svg.js';
 
 const SLUG_REGEX = /^[a-z0-9](?:[a-z0-9-]{1,46}[a-z0-9])$/;
 
@@ -901,6 +902,37 @@ function renderOrderDetail(payload) {
          </div>`
       : '';
 
+  const qrDeepLinkUrl = `${window.location.origin}/admin?ticket=${encodeURIComponent(order.ticket_code || '')}`;
+  const trackingPortalUrl = activeSlug
+    ? `${window.location.origin}/t/${encodeURIComponent(activeSlug)}`
+    : `${window.location.origin}${window.location.pathname}`;
+  const visibleQrItems = items.slice(0, 3);
+  const extraQrItemCount = Math.max(0, items.length - visibleQrItems.length);
+  const qrItemLines = visibleQrItems.map((it) => `• ${it.garment_name} (${it.service_type})`);
+  if (extraQrItemCount > 0) {
+    qrItemLines.push(t('qrTag.moreItems', { count: extraQrItemCount }));
+  }
+  const trackerQrPayload = {
+    workshopName: publicStoreSettings.NAME || 'MendTrack',
+    workshopLogo: publicStoreSettings.LOGO || '',
+    badgeText: t('qrTag.cardBadge'),
+    orderTypeLabel: typeInfo.label,
+    ticketCode: order.ticket_code || '',
+    warrantyBadge: order.is_warranty ? t('warranty.badge') : '',
+    customerLabel: t('qrTag.cardCustomerLabel'),
+    customerName: order.customer_name || '-',
+    targetLabel: t('qrTag.targetLabel'),
+    targetDate: formatDateID(order.estimated_done_date),
+    itemLines: qrItemLines,
+    hintText: t('qrTag.cardHint'),
+    portalUrl: trackingPortalUrl.replace(/^https?:\/\//, ''),
+    trackingUrl: trackingPortalUrl,
+    qrUrl: qrDeepLinkUrl,
+  };
+  const trackerQrSvg = renderQrSvg(qrDeepLinkUrl, {
+    ariaLabel: `${t('qrTag.trackerHeading')} ${order.ticket_code}`,
+  });
+
   resultEl.innerHTML = `
     ${backToListHTML}
     ${
@@ -945,6 +977,29 @@ function renderOrderDetail(payload) {
             </div>`
           : ''
       }
+    </section>
+
+    <section class="mt-card p-5 sm:p-6">
+      <div class="mt-tracker-qr-card">
+        <div class="mt-tracker-qr-frame">${trackerQrSvg}</div>
+        <div class="min-w-0 flex-1 space-y-2">
+          <div>
+            <h3 class="text-sm font-bold mt-text flex items-center gap-2">
+              <i data-lucide="qr-code" class="w-4 h-4 mt-accent shrink-0" aria-hidden="true"></i>
+              <span>${escapeHTML(t('qrTag.trackerHeading'))}</span>
+            </h3>
+            <p class="font-mono-code text-xs font-bold mt-text mt-1">${escapeHTML(order.ticket_code)}</p>
+            <p class="text-xs mt-muted mt-1 leading-relaxed">${escapeHTML(t('qrTag.cardHint'))}</p>
+          </div>
+          <div class="pt-1">
+            <button type="button" id="tracker-save-qr-btn" class="mt-btn mt-btn-primary text-xs w-full sm:w-auto">
+              <i data-lucide="download" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+              <span>${escapeHTML(t('qrTag.saveBtn'))}</span>
+            </button>
+          </div>
+          <div id="tracker-qr-feedback" role="status" aria-live="polite" class="hidden text-xs font-medium p-2.5"></div>
+        </div>
+      </div>
     </section>
 
     ${mailInCardHTML}
@@ -1059,6 +1114,30 @@ function renderOrderDetail(payload) {
       }, 1500);
     } catch (_) {
       // Clipboard access may be denied in insecure contexts.
+    }
+  });
+
+  const saveQrBtn = document.getElementById('tracker-save-qr-btn');
+  const qrFeedbackEl = document.getElementById('tracker-qr-feedback');
+  saveQrBtn?.addEventListener('click', async () => {
+    saveQrBtn.disabled = true;
+    saveQrBtn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 shrink-0" aria-hidden="true"></i><span>${escapeHTML(t('qrTag.savingBtn'))}</span>`;
+    if (window.lucide) window.lucide.createIcons();
+    try {
+      const fileName = await downloadQrTagCardPng(trackerQrPayload);
+      if (qrFeedbackEl) {
+        qrFeedbackEl.textContent = t('qrTag.pngDownloaded', { file: fileName });
+        qrFeedbackEl.className = 'mt-notice-ok text-xs font-medium p-2.5';
+      }
+    } catch (err) {
+      if (qrFeedbackEl) {
+        qrFeedbackEl.textContent = err?.message || t('common.genericError');
+        qrFeedbackEl.className = 'mt-notice-error text-xs font-medium p-2.5';
+      }
+    } finally {
+      saveQrBtn.disabled = false;
+      saveQrBtn.innerHTML = `<i data-lucide="download" class="w-4 h-4 shrink-0" aria-hidden="true"></i><span>${escapeHTML(t('qrTag.saveBtn'))}</span>`;
+      if (window.lucide) window.lucide.createIcons();
     }
   });
 
