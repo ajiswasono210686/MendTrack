@@ -1245,6 +1245,44 @@
     <footer class="no-print mt-seam-t text-center text-xs mt-muted py-5" style="background-color: var(--mt-surface);">
       by MendTrack
     </footer>
+
+    <nav id="mobile-floating-dock" class="mt-mobile-dock lg:hidden no-print" aria-label="Navigasi cepat mobile">
+      <button
+        type="button"
+        id="mobile-dock-schedule"
+        data-app-page="schedule"
+        data-i18n-title="nav.schedule"
+        data-i18n-aria-label="nav.schedule"
+        title="Jadwal"
+        aria-label="Jadwal"
+        class="mt-mobile-dock-btn"
+      >
+        <i data-lucide="calendar-days" class="w-5 h-5" aria-hidden="true"></i>
+      </button>
+      <button
+        type="button"
+        id="mobile-dock-new-order"
+        data-i18n-title="sidebar.newOrder"
+        data-i18n-aria-label="sidebar.newOrder"
+        title="Order Baru"
+        aria-label="Order Baru"
+        class="mt-mobile-dock-btn mt-mobile-dock-plus"
+      >
+        <i data-lucide="plus" class="w-7 h-7" aria-hidden="true"></i>
+      </button>
+      <button
+        type="button"
+        id="mobile-dock-customers"
+        data-app-page="customers"
+        data-i18n-title="nav.customers"
+        data-i18n-aria-label="nav.customers"
+        title="Pelanggan"
+        aria-label="Pelanggan"
+        class="mt-mobile-dock-btn"
+      >
+        <i data-lucide="contact-round" class="w-5 h-5" aria-hidden="true"></i>
+      </button>
+    </nav>
   </div>
 
   <div id="order-form-modal" role="dialog" aria-modal="true" aria-labelledby="order-modal-title" class="hidden fixed inset-0 z-50 mt-modal-backdrop overflow-y-auto p-3 sm:p-6 no-print">

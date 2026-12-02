@@ -450,6 +450,8 @@ function applyRoleNavigationGating() {
   document.getElementById('sidebar-new-order-btn')?.classList.toggle('hidden', !adminOrOwner);
   document.getElementById('open-new-order-btn')?.classList.toggle('hidden', !adminOrOwner);
   document.getElementById('bottom-nav-customers')?.classList.toggle('hidden', !adminOrOwner);
+  document.getElementById('mobile-dock-new-order')?.classList.toggle('hidden', !adminOrOwner);
+  document.getElementById('mobile-dock-customers')?.classList.toggle('hidden', !adminOrOwner);
   document.getElementById('open-store-settings-btn')?.classList.toggle('hidden', !owner);
   document.getElementById('sidebar-settings-group-label')?.classList.toggle('hidden', !adminOrOwner);
 
@@ -3228,6 +3230,7 @@ function bindGlobalEvents() {
   document.getElementById('cash-type')?.addEventListener('change', updateCashCategoryOptions);
   document.getElementById('cash-form')?.addEventListener('submit', submitCashForm);
   document.getElementById('sidebar-new-order-btn')?.addEventListener('click', () => openOrderModal(null));
+  document.getElementById('mobile-dock-new-order')?.addEventListener('click', () => openOrderModal(null));
   document.getElementById('archive-orders-list')?.addEventListener('click', async (event) => {
     const warrantyBtn = event.target.closest('[data-warranty-claim]');
     if (warrantyBtn) {
@@ -5328,20 +5331,20 @@ function renderOrdersList() {
 
           ${isWsExpanded ? renderOrderWorkstationsHTML(order) : ''}
 
-          <div class="pt-3 mt-seam-t flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2 flex-wrap">
+          <div class="pt-3 mt-seam-t flex flex-wrap items-center justify-between gap-2 mt-order-card-actions">
+            <div class="flex items-center gap-2 flex-wrap mt-order-card-actions-left">
               ${
                 nextStep
-                  ? `<button type="button" data-quick-next="${order.id}" data-next-status="${nextStep.next}" class="mt-btn mt-btn-primary text-xs">
-                      <i data-lucide="arrow-right-circle" class="w-4 h-4" aria-hidden="true"></i>
+                  ? `<button type="button" data-quick-next="${order.id}" data-next-status="${nextStep.next}" class="mt-btn mt-btn-primary text-xs mt-order-workflow-btn">
+                      <i data-lucide="arrow-right-circle" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
                       <span>${escapeHTML(nextStep.label)}</span>
                     </button>`
                   : ''
               }
               ${
                 wsStats.total > 0
-                  ? `<button type="button" data-toggle-ws-checklist="${order.id}" aria-expanded="${isWsExpanded ? 'true' : 'false'}" class="mt-btn mt-btn-secondary text-xs">
-                      <i data-lucide="workflow" class="w-4 h-4" aria-hidden="true"></i>
+                  ? `<button type="button" data-toggle-ws-checklist="${order.id}" aria-expanded="${isWsExpanded ? 'true' : 'false'}" class="mt-btn mt-btn-secondary text-xs mt-order-subtask-btn">
+                      <i data-lucide="workflow" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
                       <span>${escapeHTML(t('workstations.toggleChecklistBtn', { done: wsStats.done, total: wsStats.total }))}</span>
                     </button>`
                   : ''
@@ -5350,8 +5353,8 @@ function renderOrdersList() {
 
             ${
               staff
-                ? `<button type="button" data-open-staff-detail="${order.id}" class="mt-btn mt-btn-secondary text-xs ml-auto">
-                    <i data-lucide="eye" class="w-4 h-4" aria-hidden="true"></i>
+                ? `<button type="button" data-open-staff-detail="${order.id}" class="mt-btn mt-btn-secondary text-xs ml-auto mt-order-subtask-btn">
+                    <i data-lucide="eye" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
                     <span>${escapeHTML(t('staffOrder.viewDetailBtn'))}</span>
                   </button>`
                 : `<div class="mt-actions-wrap">
@@ -5362,10 +5365,11 @@ function renderOrdersList() {
                       aria-expanded="false"
                       aria-controls="order-actions-menu-${order.id}"
                       aria-label="${escapeHTML(t('orders.actionsAria', { code: order.ticket_code }))}"
-                      class="mt-btn mt-btn-secondary text-xs"
+                      class="mt-btn mt-btn-secondary text-xs mt-order-action-btn"
                     >
-                      <span>${escapeHTML(t('orders.actionsBtn'))}</span>
-                      <i data-lucide="chevron-down" class="w-4 h-4" aria-hidden="true"></i>
+                      <span class="mt-order-action-label">${escapeHTML(t('orders.actionsBtn'))}</span>
+                      <i data-lucide="chevron-down" class="w-4 h-4 mt-order-action-chevron" aria-hidden="true"></i>
+                      <i data-lucide="menu" class="w-4 h-4 mt-order-action-menu-icon" aria-hidden="true"></i>
                     </button>
                     <div id="order-actions-menu-${order.id}" role="menu" class="hidden mt-actions-menu">
                       ${
@@ -7437,7 +7441,12 @@ async function handleSaveOrderSubmit(e) {
                 : 'unpaid',
           order_items: itemsPayload,
         };
-      openReceiptModal(savedOrder, { justCreated: true });
+      const waReceiptUrl = buildReceiptWhatsAppUrl(savedOrder);
+      if (waReceiptUrl) {
+        window.location.href = waReceiptUrl;
+      } else {
+        openReceiptModal(savedOrder, { justCreated: true });
+      }
     }
   } catch (err) {
     alert(t('orderForm.saveFailed', { message: formatQuotaError(err?.message) }));
@@ -7861,18 +7870,14 @@ function openReceiptModal(order, { justCreated = false } = {}) {
   if (window.lucide) window.lucide.createIcons();
 }
 
-function handleSendReceiptViaWA() {
-  if (!currentReceiptOrder) return;
-  const o = currentReceiptOrder;
-  const phone = normalizePhone(o.customer_phone || '');
-  if (!phone) {
-    setReceiptWaFeedback(t('receipt.phoneMissingWarn'), 'warn');
-    return;
-  }
+function buildReceiptWhatsAppUrl(order) {
+  if (!order) return '';
+  const phone = normalizePhone(order.customer_phone || '');
+  if (!phone) return '';
 
-  const items = o.order_items || [];
-  const total = Number(o.total_amount || 0);
-  const paid = Number(o.paid_amount || 0);
+  const items = order.order_items || [];
+  const total = Number(order.total_amount || 0);
+  const paid = Number(order.paid_amount || 0);
   const remaining = Math.max(0, total - paid);
   const trackingUrl = getPublicTrackingUrl();
 
@@ -7882,9 +7887,9 @@ function handleSendReceiptViaWA() {
 
   let receiptText = t('wa.receiptMessage', {
     store: workshopSettings.NAME,
-    ticket: o.ticket_code,
-    customer: o.customer_name,
-    targetDate: formatDateID(o.estimated_done_date),
+    ticket: order.ticket_code,
+    customer: order.customer_name,
+    targetDate: formatDateID(order.estimated_done_date),
     items: itemLines,
     total: formatCurrency(total),
     paid: formatCurrency(paid),
@@ -7895,11 +7900,11 @@ function handleSendReceiptViaWA() {
   });
 
   const extraLines = [];
-  const discountAmount = Math.max(0, Number(o.discount_amount || 0));
+  const discountAmount = Math.max(0, Number(order.discount_amount || 0));
   const itemsSubtotal = items.reduce((sum, it) => sum + Number(it.price || 0), 0);
-  if (o.is_warranty) extraLines.push(t('wa.warrantyLine'));
+  if (order.is_warranty) extraLines.push(t('wa.warrantyLine'));
   if (discountAmount > 0) {
-    const codePart = o.voucher_code ? ` (${o.voucher_code})` : '';
+    const codePart = order.voucher_code ? ` (${order.voucher_code})` : '';
     extraLines.push(
       t('wa.discountLine', {
         subtotal: formatCurrency(itemsSubtotal > 0 ? itemsSubtotal : total + discountAmount),
@@ -7908,13 +7913,13 @@ function handleSendReceiptViaWA() {
       })
     );
   }
-  if (o.order_type === 'mail_in') {
+  if (order.order_type === 'mail_in') {
     extraLines.push(t('wa.mailInLineType'));
-    const inboundVal = [o.inbound_courier, o.inbound_tracking].filter(Boolean).join(' - ');
-    const outboundVal = [o.outbound_courier, o.outbound_tracking].filter(Boolean).join(' - ');
+    const inboundVal = [order.inbound_courier, order.inbound_tracking].filter(Boolean).join(' - ');
+    const outboundVal = [order.outbound_courier, order.outbound_tracking].filter(Boolean).join(' - ');
     if (inboundVal) extraLines.push(t('wa.mailInLineInbound', { value: inboundVal }));
     if (outboundVal) extraLines.push(t('wa.mailInLineOutbound', { value: outboundVal }));
-    if (!o.inbound_tracking && workshopSettings.ADDRESS) {
+    if (!order.inbound_tracking && workshopSettings.ADDRESS) {
       extraLines.push(t('wa.mailInSendAddressHint', { address: workshopSettings.ADDRESS }));
     }
   }
@@ -7922,7 +7927,17 @@ function handleSendReceiptViaWA() {
     receiptText = `${receiptText}\n\n${extraLines.join('\n')}`;
   }
 
-  window.location.href = buildWhatsAppLink(phone, receiptText);
+  return buildWhatsAppLink(phone, receiptText);
+}
+
+function handleSendReceiptViaWA() {
+  if (!currentReceiptOrder) return;
+  const waUrl = buildReceiptWhatsAppUrl(currentReceiptOrder);
+  if (!waUrl) {
+    setReceiptWaFeedback(t('receipt.phoneMissingWarn'), 'warn');
+    return;
+  }
+  window.location.href = waUrl;
 }
 
 // Stage 4: Hybrid Pricing Lookup & Admin Quote Requests Queue / Builder
@@ -8958,7 +8973,7 @@ function renderWorkstationsManagementList() {
     .map((station, idx) => {
       const isFirst = idx === 0;
       const isLast = idx === workshopWorkstations.length - 1;
-      return `<div class="mt-card p-3 flex flex-wrap items-center justify-between gap-2 ${station.is_active ? '' : 'opacity-65'}">
+      return `<div class="mt-card p-3 flex flex-wrap items-center justify-between gap-2 mt-ws-row ${station.is_active ? '' : 'opacity-65'}">
         <div class="min-w-0 flex items-center gap-2.5">
           <span class="font-mono-code text-xs font-bold mt-muted w-6 text-center">${idx + 1}.</span>
           <div class="min-w-0">
@@ -8966,20 +8981,20 @@ function renderWorkstationsManagementList() {
             <p class="text-xs mt-muted">${escapeHTML(station.is_active ? t('common.active') : t('common.inactive'))}</p>
           </div>
         </div>
-        <div class="flex flex-wrap items-center gap-1.5 shrink-0">
-          <button type="button" data-ws-move-up="${escapeHTML(station.id)}" ${isFirst ? 'disabled' : ''} aria-label="${escapeHTML(t('workstations.moveUpAria', { name: station.name }))}" class="mt-btn-icon mt-btn-secondary">
+        <div class="flex flex-wrap items-center gap-1.5 shrink-0 mt-ws-row-actions">
+          <button type="button" data-ws-move-up="${escapeHTML(station.id)}" ${isFirst ? 'disabled' : ''} aria-label="${escapeHTML(t('workstations.moveUpAria', { name: station.name }))}" class="mt-btn-icon mt-btn-secondary mt-ws-icon-btn">
             <i data-lucide="chevron-up" class="w-4 h-4" aria-hidden="true"></i>
           </button>
-          <button type="button" data-ws-move-down="${escapeHTML(station.id)}" ${isLast ? 'disabled' : ''} aria-label="${escapeHTML(t('workstations.moveDownAria', { name: station.name }))}" class="mt-btn-icon mt-btn-secondary">
+          <button type="button" data-ws-move-down="${escapeHTML(station.id)}" ${isLast ? 'disabled' : ''} aria-label="${escapeHTML(t('workstations.moveDownAria', { name: station.name }))}" class="mt-btn-icon mt-btn-secondary mt-ws-icon-btn">
             <i data-lucide="chevron-down" class="w-4 h-4" aria-hidden="true"></i>
           </button>
-          <button type="button" data-ws-rename="${escapeHTML(station.id)}" class="mt-btn mt-btn-secondary text-xs">${escapeHTML(t('workstations.renameBtn'))}</button>
+          <button type="button" data-ws-rename="${escapeHTML(station.id)}" class="mt-btn mt-btn-secondary text-xs mt-ws-text-btn">${escapeHTML(t('workstations.renameBtn'))}</button>
           ${
             station.is_active
-              ? `<button type="button" data-ws-toggle-active="${escapeHTML(station.id)}" data-target-active="false" class="mt-btn mt-btn-secondary text-xs">${escapeHTML(t('common.deactivate'))}</button>`
-              : `<button type="button" data-ws-toggle-active="${escapeHTML(station.id)}" data-target-active="true" class="mt-btn mt-btn-success text-xs">${escapeHTML(t('common.activate'))}</button>`
+              ? `<button type="button" data-ws-toggle-active="${escapeHTML(station.id)}" data-target-active="false" class="mt-btn mt-btn-secondary text-xs mt-ws-text-btn">${escapeHTML(t('common.deactivate'))}</button>`
+              : `<button type="button" data-ws-toggle-active="${escapeHTML(station.id)}" data-target-active="true" class="mt-btn mt-btn-success text-xs mt-ws-text-btn">${escapeHTML(t('common.activate'))}</button>`
           }
-          <button type="button" data-ws-delete="${escapeHTML(station.id)}" aria-label="${escapeHTML(t('workstations.deleteAria', { name: station.name }))}" class="mt-btn-icon mt-btn-danger-ghost" title="${escapeHTML(t('workstations.deleteBtn'))}">
+          <button type="button" data-ws-delete="${escapeHTML(station.id)}" aria-label="${escapeHTML(t('workstations.deleteAria', { name: station.name }))}" class="mt-btn-icon mt-btn-danger-ghost mt-ws-icon-btn" title="${escapeHTML(t('workstations.deleteBtn'))}">
             <i data-lucide="trash-2" class="w-4 h-4" aria-hidden="true"></i>
           </button>
         </div>
