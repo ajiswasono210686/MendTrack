@@ -91,8 +91,8 @@
         <a href="#fitur" data-i18n="site.navFeatures" class="mt-site-nav-link">Fitur</a>
         <a href="#harga" data-i18n="site.navPricing" class="mt-site-nav-link">Harga</a>
         <a href="#faq" data-i18n="site.navFaq" class="mt-site-nav-link">FAQ</a>
-        <a href="/guide" data-i18n="site.navGuide" class="mt-site-nav-link">Panduan</a>
-        <a href="/contact" data-i18n="site.navContact" class="mt-site-nav-link">Kontak</a>
+        <a href="#panduan" data-i18n="site.navGuide" class="mt-site-nav-link">Panduan</a>
+        <a href="#kontak" data-i18n="site.navContact" class="mt-site-nav-link">Kontak</a>
       </nav>
 
       <div class="mt-header-actions flex items-center gap-2 shrink-0">
@@ -114,8 +114,8 @@
       <a href="#fitur" data-i18n="site.navFeatures" class="mt-mobile-subnav-link">Fitur</a>
       <a href="#harga" data-i18n="site.navPricing" class="mt-mobile-subnav-link">Harga</a>
       <a href="#faq" data-i18n="site.navFaq" class="mt-mobile-subnav-link">FAQ</a>
-      <a href="/guide" data-i18n="site.navGuide" class="mt-mobile-subnav-link">Panduan</a>
-      <a href="/contact" data-i18n="site.navContact" class="mt-mobile-subnav-link">Kontak</a>
+      <a href="#panduan" data-i18n="site.navGuide" class="mt-mobile-subnav-link">Panduan</a>
+      <a href="#kontak" data-i18n="site.navContact" class="mt-mobile-subnav-link">Kontak</a>
     </div>
   </nav>
 
@@ -559,7 +559,7 @@
               Ingin menempelkan formulir klaim reparasi atau garansi langsung di situs toko brand denim Anda? Tahap integrasi embed sedang disiapkan, hubungi kami untuk akses awal.
             </p>
           </div>
-          <a href="/contact" class="mt-btn mt-btn-secondary text-xs px-5 shrink-0">
+          <a href="#kontak" class="mt-btn mt-btn-secondary text-xs px-5 shrink-0">
             <span data-i18n="pricing.partnerCta">Hubungi Kami</span>
           </a>
         </aside>
@@ -653,6 +653,730 @@
         </div>
       </div>
     </section>
+
+
+      <section id="panduan" class="mt-hero mt-legal-hero">
+    <div class="mt-site-container mt-guide-hero-grid">
+      <div class="space-y-3">
+        <p data-i18n="guide.kicker" class="font-mono-code text-xs font-semibold" style="color: var(--mt-hero-accent);">
+          Buku saku operasional
+        </p>
+        <h2 data-i18n="guide.title" class="text-2xl sm:text-3xl font-extrabold tracking-tight" style="color: var(--mt-hero-ink);">
+          Panduan praktis menjalankan workshop di MendTrack
+        </h2>
+        <p data-i18n="guide.subtitle" class="text-sm sm:text-base max-w-2xl leading-relaxed" style="color: var(--mt-hero-muted);">
+          Mulai dari checklist 5 menit pertama untuk workshop baru, lalu lanjutkan ke langkah ringkas tiap modul harian: order, quote foto, Fit Passport, kas, peran tim, embed brand, hingga langganan Pro.
+        </p>
+        <div class="flex flex-wrap gap-2.5 pt-1">
+          <a href="#onboarding-5-menit" class="mt-btn mt-btn-hero-cta text-xs sm:text-sm px-5">
+            <span data-i18n="guide.heroJumpChecklist">Mulai checklist 5 menit</span>
+          </a>
+          <a href="#panduan-modul" class="mt-btn-hero-secondary text-xs sm:text-sm">
+            <span data-i18n="guide.heroJumpModules">Lihat 7 modul panduan</span>
+          </a>
+        </div>
+      </div>
+
+      <aside class="mt-guide-hero-meta" aria-labelledby="guide-quick-links-heading">
+        <h2 id="guide-quick-links-heading" data-i18n="guide.heroBoxTitle" class="text-xs font-bold font-mono-code" style="color: var(--mt-hero-accent);">
+          Akses cepat ruang kerja
+        </h2>
+        <p data-i18n="guide.heroBoxDesc" class="text-xs leading-relaxed" style="color: var(--mt-hero-muted);">
+          Buka panduan ini berdampingan dengan Portal Admin agar Anda bisa langsung mempraktikkan setiap langkah pada workshop Anda.
+        </p>
+        <div class="mt-guide-hero-links">
+          <a href="/admin" class="mt-btn mt-btn-on-dark mt-guide-hero-link text-xs">
+            <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span data-i18n="guide.heroOpenAdmin">Buka Portal Admin (/admin)</span>
+          </a>
+          <a href="/admin?mode=register" class="mt-btn mt-btn-on-dark mt-guide-hero-link text-xs">
+            <i data-lucide="store" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span data-i18n="guide.heroStartTrial">Daftar workshop (Trial 14 Hari)</span>
+          </a>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+<section id="onboarding-5-menit" aria-labelledby="checklist-heading" class="mt-site-section">
+      <div class="mt-site-container">
+        <div class="mt-card mt-guide-checklist-card">
+          <div class="mt-guide-checklist-head pb-4 mt-seam-b">
+            <div class="space-y-1.5">
+              <div class="flex flex-wrap items-center gap-2">
+                <span data-i18n="guide.checklistBadge" class="mt-badge mt-badge-in_progress">Onboarding cepat</span>
+                <span id="guide-checklist-counter" class="font-mono-code text-xs font-bold mt-accent">0 / 5 selesai</span>
+              </div>
+              <h2 id="checklist-heading" data-i18n="guide.checklistTitle" class="text-xl sm:text-2xl font-extrabold tracking-tight mt-text">
+                Checklist 5 menit pertama
+              </h2>
+              <p data-i18n="guide.checklistDesc" class="text-sm mt-muted leading-relaxed max-w-2xl">
+                Centang setiap langkah setelah Anda mencobanya di /admin. Progres tersimpan otomatis di browser ini agar bisa dilanjutkan kapan saja.
+              </p>
+            </div>
+
+            <div class="mt-guide-checklist-actions">
+              <button type="button" id="guide-checklist-reset-btn" class="mt-btn mt-btn-secondary text-xs px-4" disabled>
+                <i data-lucide="rotate-ccw" class="w-4 h-4" aria-hidden="true"></i>
+                <span data-i18n="guide.checklistResetBtn">Reset checklist</span>
+              </button>
+            </div>
+          </div>
+
+          <div
+            id="guide-checklist-progressbar"
+            class="mt-guide-progress-wrap"
+            role="progressbar"
+            aria-valuemin="0"
+            aria-valuemax="5"
+            aria-valuenow="0"
+            data-i18n-aria-label="guide.checklistProgressAria"
+            aria-label="Progres checklist onboarding"
+          >
+            <div id="guide-checklist-progress-bar" class="mt-guide-progress-fill" style="width: 0%;"></div>
+          </div>
+
+          <div
+            id="guide-checklist-status"
+            role="status"
+            aria-live="polite"
+            class="mt-guide-status-banner hidden"
+          ></div>
+
+          <ol class="mt-guide-checklist-list" aria-labelledby="checklist-heading">
+            <li class="mt-guide-check-row" data-check-row="step-store">
+              <label for="guide-check-1" class="mt-guide-check-label">
+                <input type="checkbox" id="guide-check-1" class="mt-guide-checkbox" data-guide-check="step-store" />
+                <span class="mt-guide-check-num font-mono-code">01</span>
+                <span class="mt-guide-check-body">
+                  <span data-i18n="guide.check1Title" class="mt-guide-check-title">Lengkapi Pengaturan Toko &amp; Layanan</span>
+                  <span data-i18n="guide.check1Desc" class="mt-guide-check-desc">
+                    Pastikan nama workshop, slug /t/slug, logo, bahasa (ID/EN), mata uang, jam operasional, dan daftar Layanan &amp; Durasi sudah sesuai bengkel Anda.
+                  </span>
+                </span>
+              </label>
+              <a href="/admin" class="mt-guide-check-link">
+                <span data-i18n="guide.checkActionAdmin">Buka /admin</span>
+              </a>
+            </li>
+
+            <li class="mt-guide-check-row" data-check-row="step-order-qr">
+              <label for="guide-check-2" class="mt-guide-check-label">
+                <input type="checkbox" id="guide-check-2" class="mt-guide-checkbox" data-guide-check="step-order-qr" />
+                <span class="mt-guide-check-num font-mono-code">02</span>
+                <span class="mt-guide-check-body">
+                  <span data-i18n="guide.check2Title" class="mt-guide-check-title">Buat 1 order tes &amp; cetak QR Tag</span>
+                  <span data-i18n="guide.check2Desc" class="mt-guide-check-desc">
+                    Buat order Walk-In atau Mail-In percobaan, lalu klik Cetak QR Tag (58mm, 80mm, A6) atau unduh kartu QR PNG untuk melihat hasil tag fisik &amp; WhatsApp.
+                  </span>
+                </span>
+              </label>
+              <a href="#modul-order" class="mt-guide-check-link">
+                <span data-i18n="guide.checkActionModule">Lihat langkah</span>
+              </a>
+            </li>
+
+            <li class="mt-guide-check-row" data-check-row="step-tracker">
+              <label for="guide-check-3" class="mt-guide-check-label">
+                <input type="checkbox" id="guide-check-3" class="mt-guide-checkbox" data-guide-check="step-tracker" />
+                <span class="mt-guide-check-num font-mono-code">03</span>
+                <span class="mt-guide-check-body">
+                  <span data-i18n="guide.check3Title" class="mt-guide-check-title">Cek tampilan portal pelanggan /t/slug</span>
+                  <span data-i18n="guide.check3Desc" class="mt-guide-check-desc">
+                    Buka tautan /t/slug workshop Anda di browser HP, masukkan kode tiket tes, dan pastikan identitas bengkel serta status pengerjaan tampil rapi.
+                  </span>
+                </span>
+              </label>
+              <a href="#modul-portal" class="mt-guide-check-link">
+                <span data-i18n="guide.checkActionModule">Lihat langkah</span>
+              </a>
+            </li>
+
+            <li class="mt-guide-check-row" data-check-row="step-quote">
+              <label for="guide-check-4" class="mt-guide-check-label">
+                <input type="checkbox" id="guide-check-4" class="mt-guide-checkbox" data-guide-check="step-quote" />
+                <span class="mt-guide-check-num font-mono-code">04</span>
+                <span class="mt-guide-check-body">
+                  <span data-i18n="guide.check4Title" class="mt-guide-check-title">Uji Visual Repair Quote (pin foto)</span>
+                  <span data-i18n="guide.check4Desc" class="mt-guide-check-desc">
+                    Dari halaman /t/slug, kirim satu foto celana percobaan dengan 1-2 pin titik kerusakan lewat tab Minta Estimasi, lalu beri estimasi dari menu Permintaan Quote di /admin.
+                  </span>
+                </span>
+              </label>
+              <a href="#modul-quote" class="mt-guide-check-link">
+                <span data-i18n="guide.checkActionModule">Lihat langkah</span>
+              </a>
+            </li>
+
+            <li class="mt-guide-check-row" data-check-row="step-team">
+              <label for="guide-check-5" class="mt-guide-check-label">
+                <input type="checkbox" id="guide-check-5" class="mt-guide-checkbox" data-guide-check="step-team" />
+                <span class="mt-guide-check-num font-mono-code">05</span>
+                <span class="mt-guide-check-body">
+                  <span data-i18n="guide.check5Title" class="mt-guide-check-title">Undang Staff Produksi atau Admin</span>
+                  <span data-i18n="guide.check5Desc" class="mt-guide-check-desc">
+                    Buka menu Tim &amp; Peran, undang anggota tim via email atau tautan, dan pastikan peran Staff hanya melihat antrean jahit tanpa nominal kas atau nomor WA.
+                  </span>
+                </span>
+              </label>
+              <a href="#modul-rbac" class="mt-guide-check-link">
+                <span data-i18n="guide.checkActionModule">Lihat langkah</span>
+              </a>
+            </li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <section id="panduan-modul" aria-labelledby="modules-heading" class="mt-site-section mt-site-section-muted">
+      <div class="mt-site-container">
+        <div class="mt-guide-modules-top">
+          <div class="mt-section-header" style="margin-bottom: 0;">
+            <p data-i18n="guide.modulesKicker" class="mt-section-kicker">Panduan per modul</p>
+            <h2 id="modules-heading" data-i18n="guide.modulesTitle" class="mt-section-title">
+              Langkah ringkas untuk 7 modul utama MendTrack
+            </h2>
+            <p data-i18n="guide.modulesDesc" class="mt-section-desc">
+              Setiap modul merangkum alur kerja nyata yang sudah aktif di aplikasi beserta tips praktis untuk operasional bengkel harian.
+            </p>
+          </div>
+
+          <div class="mt-guide-search-box">
+            <label for="guide-module-filter" data-i18n="guide.filterLabel" class="block text-xs font-semibold mt-text mb-1.5">
+              Cari topik atau kata kunci modul
+            </label>
+            <div class="mt-guide-search-row">
+              <input
+                type="search"
+                id="guide-module-filter"
+                autocomplete="off"
+                data-i18n-placeholder="guide.filterPlaceholder"
+                placeholder="Contoh: QR tag, resi, pin foto, QRIS, embed..."
+                class="mt-input"
+              />
+              <button type="button" id="guide-filter-clear-btn" class="mt-btn mt-btn-secondary text-xs px-4 hidden">
+                <span data-i18n="guide.filterClearBtn">Hapus</span>
+              </button>
+            </div>
+            <p id="guide-filter-count" role="status" aria-live="polite" class="text-xs mt-muted mt-1.5"></p>
+          </div>
+        </div>
+
+        <div class="mt-legal-shell mt-guide-shell">
+          <aside class="mt-legal-toc" data-i18n-aria-label="guide.tocAria" aria-label="Daftar modul panduan">
+            <p data-i18n="guide.tocHeading" class="text-xs font-bold font-mono-code mt-text mb-2 pb-2 mt-seam-b">Daftar modul (7)</p>
+            <nav class="flex flex-col">
+              <a href="#modul-order" class="mt-legal-toc-link">
+                <span class="font-mono-code text-xs mt-accent mt-guide-toc-num">01</span>
+                <span data-i18n="guide.toc1">Order &amp; Antrean Produksi</span>
+              </a>
+              <a href="#modul-quote" class="mt-legal-toc-link">
+                <span class="font-mono-code text-xs mt-accent mt-guide-toc-num">02</span>
+                <span data-i18n="guide.toc2">Visual Repair Intake &amp; Quote</span>
+              </a>
+              <a href="#modul-passport" class="mt-legal-toc-link">
+                <span class="font-mono-code text-xs mt-accent mt-guide-toc-num">03</span>
+                <span data-i18n="guide.toc3">Pelanggan &amp; Denim Fit Passport</span>
+              </a>
+              <a href="#modul-kas" class="mt-legal-toc-link">
+                <span class="font-mono-code text-xs mt-accent mt-guide-toc-num">04</span>
+                <span data-i18n="guide.toc4">Kas, Pelunasan, Voucher &amp; Garansi</span>
+              </a>
+              <a href="#modul-rbac" class="mt-legal-toc-link">
+                <span class="font-mono-code text-xs mt-accent mt-guide-toc-num">05</span>
+                <span data-i18n="guide.toc5">Tim &amp; Hak Akses RBAC</span>
+              </a>
+              <a href="#modul-portal" class="mt-legal-toc-link">
+                <span class="font-mono-code text-xs mt-accent mt-guide-toc-num">06</span>
+                <span data-i18n="guide.toc6">Portal /t/slug &amp; Embed B2B2C</span>
+              </a>
+              <a href="#modul-billing" class="mt-legal-toc-link">
+                <span class="font-mono-code text-xs mt-accent mt-guide-toc-num">07</span>
+                <span data-i18n="guide.toc7">Langganan MendTrack Pro</span>
+              </a>
+            </nav>
+          </aside>
+
+          <div id="guide-modules-list" class="mt-guide-modules-stack">
+
+            <div id="guide-filter-empty" role="status" aria-live="polite" class="hidden mt-card p-6 text-center space-y-3">
+              <p data-i18n="guide.filterEmptyTitle" class="text-base font-bold mt-text">
+                Tidak ada modul yang cocok dengan kata kunci tersebut
+              </p>
+              <p data-i18n="guide.filterEmptyDesc" class="text-sm mt-muted">
+                Coba kata kunci lain seperti QR, Mail-In, Quote, Fit Passport, RBAC, Embed, atau Gumroad.
+              </p>
+              <button type="button" id="guide-filter-empty-reset" class="mt-btn mt-btn-secondary text-xs px-4">
+                <span data-i18n="guide.filterResetAllBtn">Tampilkan semua 7 modul</span>
+              </button>
+            </div>
+
+            <div class="mt-guide-group-heading" data-guide-group-header="daily">
+              <span class="font-mono-code text-xs font-bold mt-accent">01-04</span>
+              <span data-i18n="guide.groupDaily" class="text-xs sm:text-sm font-bold mt-text">Operasional harian bengkel</span>
+            </div>
+
+            <article id="modul-order" class="mt-card mt-guide-module" data-guide-module data-guide-group="daily" data-guide-keywords="order antrean walk-in mail-in resi kurir qr tag 58mm 80mm a6 png whatsapp scan">
+              <header class="mt-guide-module-head pb-4 mt-seam-b">
+                <div class="flex items-start gap-3">
+                  <span class="mt-guide-mod-index font-mono-code" aria-hidden="true">01</span>
+                  <div class="space-y-1">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span data-i18n="guide.roleAll" class="mt-badge mt-badge-received">Owner / Admin / Staff</span>
+                      <span data-i18n="guide.m1Menu" class="font-mono-code text-xs mt-muted">Menu: Order &amp; Jadwal</span>
+                    </div>
+                    <h3 data-i18n="guide.m1Title" class="text-lg font-extrabold mt-text">
+                      Order &amp; antrean produksi (Walk-In, Mail-In, resi &amp; QR Tag)
+                    </h3>
+                  </div>
+                </div>
+                <i data-lucide="list-checks" class="w-5 h-5 mt-accent shrink-0" aria-hidden="true"></i>
+              </header>
+
+              <p data-i18n="guide.m1Intro" class="text-sm mt-muted leading-relaxed">
+                Catat pekerjaan titip langsung di bengkel (Walk-In) maupun kiriman paket jarak jauh (Mail-In) dengan urutan kerja yang konsisten dan mudah dipindai lewat QR Tag.
+              </p>
+
+              <ol class="mt-guide-steps">
+                <li data-i18n="guide.m1Step1">
+                  Klik Order Baru di menu samping, lalu pilih tipe Walk-In atau Mail-In. Untuk Mail-In, isi nama kurir dan nomor resi masuk dari pelanggan.
+                </li>
+                <li data-i18n="guide.m1Step2">
+                  Tambahkan satu atau lebih item layanan (misalnya Darning Blowout, Chainstitch Hem, atau Custom Denim), atur deadline, dan unggah foto kondisi sebelum pengerjaan.
+                </li>
+                <li data-i18n="guide.m1Step3">
+                  Buka detail order lalu klik Cetak QR Tag. Pilih ukuran kertas Thermal 58mm, Thermal 80mm, atau Kertas A6 untuk ditempel di gantungan celana.
+                </li>
+                <li data-i18n="guide.m1Step4">
+                  Atau klik Unduh PNG / Kirim via WhatsApp untuk mengirimkan kartu tiket QR kepada pelanggan agar mudah ditunjukkan saat pengambilan.
+                </li>
+                <li data-i18n="guide.m1Step5">
+                  Perbarui status bertahap (Diterima -> Antrean -> Proses -> Quality Check -> Siap Diambil / Siap Kirim). Saat paket Mail-In dikirim balik, lengkapi resi keluar agar langsung terbaca di /t/slug.
+                </li>
+              </ol>
+
+              <div class="mt-guide-tip">
+                <p data-i18n="guide.tipLabel" class="mt-guide-tip-label">Tips bengkel</p>
+                <p data-i18n="guide.m1Tip" class="text-xs sm:text-sm mt-text leading-relaxed">
+                  Gunakan kamera HP untuk memindai QR pada tag celana agar langsung membuka detail tiket (/admin?ticket=KODE) tanpa mengetik ulang nomor order. Manfaatkan menu Alur Kerja untuk menyesuaikan label workstation bengkel Anda.
+                </p>
+              </div>
+            </article>
+
+            <article id="modul-quote" class="mt-card mt-guide-module" data-guide-module data-guide-group="daily" data-guide-keywords="visual repair intake quote minta estimasi pin foto estimasi persetujuan approval online otomatis">
+              <header class="mt-guide-module-head pb-4 mt-seam-b">
+                <div class="flex items-start gap-3">
+                  <span class="mt-guide-mod-index font-mono-code" aria-hidden="true">02</span>
+                  <div class="space-y-1">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span data-i18n="guide.roleOwnerAdmin" class="mt-badge mt-badge-queued">Owner / Admin</span>
+                      <span data-i18n="guide.m2Menu" class="font-mono-code text-xs mt-muted">Menu: Permintaan Quote</span>
+                    </div>
+                    <h3 data-i18n="guide.m2Title" class="text-lg font-extrabold mt-text">
+                      Visual Repair Intake &amp; Quote (pin foto &amp; persetujuan online)
+                    </h3>
+                  </div>
+                </div>
+                <i data-lucide="file-question" class="w-5 h-5 mt-accent shrink-0" aria-hidden="true"></i>
+              </header>
+
+              <p data-i18n="guide.m2Intro" class="text-sm mt-muted leading-relaxed">
+                Hilangkan salah paham soal titik sobekan dan biaya perbaikan. Pelanggan menandai sendiri titik kerusakan pada foto, lalu menyetujui rincian harga secara online sebelum celana dikirim.
+              </p>
+
+              <ol class="mt-guide-steps">
+                <li data-i18n="guide.m2Step1">
+                  Bagikan tautan /t/slug workshop Anda ke bio Instagram atau chat WhatsApp, lalu arahkan pelanggan memilih tab Minta Estimasi.
+                </li>
+                <li data-i18n="guide.m2Step2">
+                  Pelanggan mengunggah foto pakaian, mengetuk area kerusakan untuk menaruh pin bernomor beserta catatan singkat, lalu mengirim permintaan.
+                </li>
+                <li data-i18n="guide.m2Step3">
+                  Buka menu Permintaan Quote di /admin (angka badge menunjukkan permintaan baru), periksa tiap pin foto, isi rincian item &amp; biaya estimasi, lalu kirim tautan persetujuan lewat Email atau WhatsApp.
+                </li>
+                <li data-i18n="guide.m2Step4">
+                  Begitu pelanggan menekan Setujui Estimasi secara online, MendTrack otomatis membuat order resmi di daftar Order lengkap dengan data pelanggan, rincian biaya, dan foto pin.
+                </li>
+              </ol>
+
+              <div class="mt-guide-tip">
+                <p data-i18n="guide.tipLabel" class="mt-guide-tip-label">Tips bengkel</p>
+                <p data-i18n="guide.m2Tip" class="text-xs sm:text-sm mt-text leading-relaxed">
+                  Minta pelanggan memotret bagian sobek di tempat terang dengan satu benda pembanding ukuran (atau penggaris), agar estimasi darning dan tambal lebih presisi sejak awal.
+                </p>
+              </div>
+            </article>
+
+            <article id="modul-passport" class="mt-card mt-guide-module" data-guide-module data-guide-group="daily" data-guide-keywords="pelanggan customer denim fit passport raw unsanforized sanforized pre-soak post-soak penyusutan template ukuran">
+              <header class="mt-guide-module-head pb-4 mt-seam-b">
+                <div class="flex items-start gap-3">
+                  <span class="mt-guide-mod-index font-mono-code" aria-hidden="true">03</span>
+                  <div class="space-y-1">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span data-i18n="guide.roleAll" class="mt-badge mt-badge-received">Owner / Admin / Staff</span>
+                      <span data-i18n="guide.m3Menu" class="font-mono-code text-xs mt-muted">Menu: Pelanggan &amp; Template Ukuran</span>
+                    </div>
+                    <h3 data-i18n="guide.m3Title" class="text-lg font-extrabold mt-text">
+                      Pelanggan &amp; Denim Fit Passport (raw/sanforized &amp; pre/post-soak)
+                    </h3>
+                  </div>
+                </div>
+                <i data-lucide="ruler" class="w-5 h-5 mt-accent shrink-0" aria-hidden="true"></i>
+              </header>
+
+              <p data-i18n="guide.m3Intro" class="text-sm mt-muted leading-relaxed">
+                Simpan riwayat ukuran dan karakter kain tiap pelanggan agar repeat order vermak, chainstitch hem, atau custom jeans tidak perlu diukur ulang dari nol.
+              </p>
+
+              <ol class="mt-guide-steps">
+                <li data-i18n="guide.m3Step1">
+                  Buka menu Template Ukuran untuk menyesuaikan daftar kolom pengukuran bengkel Anda (misalnya Lingkar Pinggang, Front Rise, Paha, Lutut, Leg Opening, Inseam) dan urutan tampilnya.
+                </li>
+                <li data-i18n="guide.m3Step2">
+                  Saat membuat order atau mengedit profil di menu Pelanggan, lengkapi Denim Fit Passport: jenis kain (Sanforized atau Unsanforized / Raw), bobot kain (oz), status soak, serta catatan penyusutan pre-soak dan post-soak.
+                </li>
+                <li data-i18n="guide.m3Step3">
+                  Catat preferensi khusus seperti jenis jahitan hem (chainstitch roping / lockstitch), panjang lipatan, atau tipe fit di kolom catatan ukuran.
+                </li>
+                <li data-i18n="guide.m3Step4">
+                  Pada pesanan berikutnya dari pelanggan yang sama, pilih profil pelanggan lalu klik "Pakai ukuran terakhir pelanggan" untuk mengisi formulir dalam 1 klik.
+                </li>
+              </ol>
+
+              <div class="mt-guide-tip">
+                <p data-i18n="guide.tipLabel" class="mt-guide-tip-label">Tips bengkel</p>
+                <p data-i18n="guide.m3Tip" class="text-xs sm:text-sm mt-text leading-relaxed">
+                  Untuk celana Unsanforized / Loomstate yang belum pernah direndam, catat ukuran pre-soak sekaligus estimasi susut inseam sebelum memotong hem agar celana tidak kependekan setelah dicuci pelanggan.
+                </p>
+              </div>
+            </article>
+
+            <article id="modul-kas" class="mt-card mt-guide-module" data-guide-module data-guide-group="daily" data-guide-keywords="kas laporan laba rugi dp pelunasan peringatan voucher loyalitas png garansi klaim">
+              <header class="mt-guide-module-head pb-4 mt-seam-b">
+                <div class="flex items-start gap-3">
+                  <span class="mt-guide-mod-index font-mono-code" aria-hidden="true">04</span>
+                  <div class="space-y-1">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span data-i18n="guide.roleOwnerAdmin" class="mt-badge mt-badge-queued">Owner / Admin</span>
+                      <span data-i18n="guide.m4Menu" class="font-mono-code text-xs mt-muted">Menu: Kas, Laporan &amp; Pelanggan</span>
+                    </div>
+                    <h3 data-i18n="guide.m4Title" class="text-lg font-extrabold mt-text">
+                      Kas, peringatan pelunasan, voucher loyalitas &amp; klaim garansi
+                    </h3>
+                  </div>
+                </div>
+                <i data-lucide="wallet" class="w-5 h-5 mt-accent shrink-0" aria-hidden="true"></i>
+              </header>
+
+              <p data-i18n="guide.m4Intro" class="text-sm mt-muted leading-relaxed">
+                Jaga arus kas tetap rapi, cegah celana diambil sebelum dibayar lunas, apresiasi pelanggan setia dengan voucher bermerek bengkel, dan pisahkan pencatatan garansi dari pendapatan reguler.
+              </p>
+
+              <ol class="mt-guide-steps">
+                <li data-i18n="guide.m4Step1">
+                  Catat DP atau pelunasan langsung dari detail order; setiap pembayaran otomatis masuk ke buku Kas dan terhitung di menu Laporan bersama pengeluaran operasional (benang, jarum, listrik, sewa).
+                </li>
+                <li data-i18n="guide.m4Step2">
+                  Saat status order hendak diubah ke Selesai / Diambil padahal tagihan masih DP atau Belum Lunas, MendTrack menampilkan Peringatan Pelunasan otomatis agar kasir tidak lupa menagih sisa pembayaran.
+                </li>
+                <li data-i18n="guide.m4Step3">
+                  Di menu Pelanggan, pantau daftar 5 Pelanggan Paling Loyal lalu terbitkan Voucher Loyalitas (nominal atau persentase), unduh kartu PNG bermerek bengkel, dan kirim ke WhatsApp pelanggan.
+                </li>
+                <li data-i18n="guide.m4Step4">
+                  Jika pelanggan mengajukan perbaikan ulang dalam masa garansi, buka tiket asal lalu klik Klaim Garansi. Sistem membuat order baru tertaut ke tiket asal dengan biaya awal 0 (otomatis Lunas jika tetap 0, voucher dinonaktifkan).
+                </li>
+              </ol>
+
+              <div class="mt-guide-tip">
+                <p data-i18n="guide.tipLabel" class="mt-guide-tip-label">Tips bengkel</p>
+                <p data-i18n="guide.m4Tip" class="text-xs sm:text-sm mt-text leading-relaxed">
+                  Gunakan tombol Klaim Garansi alih-alih memberi diskon 100% manual agar riwayat garansi tetap terlacak rapi dan tidak mengacaukan rata-rata nilai order di Laporan.
+                </p>
+              </div>
+            </article>
+
+            <div class="mt-guide-group-heading mt-guide-group-heading-ref" data-guide-group-header="admin">
+              <span class="font-mono-code text-xs font-bold mt-accent">05-07</span>
+              <span data-i18n="guide.groupAdmin" class="text-xs sm:text-sm font-bold mt-text">Tim, portal publik &amp; langganan</span>
+            </div>
+
+            <article id="modul-rbac" class="mt-card mt-guide-module mt-guide-module-ref" data-guide-module data-guide-group="admin" data-guide-keywords="tim peran rbac owner admin staff produksi undangan invite privasi omzet whatsapp rls">
+              <header class="mt-guide-module-head mt-guide-module-head-ref pb-4 mt-seam-b">
+                <div class="flex items-start gap-3">
+                  <span class="mt-guide-mod-index font-mono-code" aria-hidden="true">05</span>
+                  <div class="space-y-1">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span data-i18n="guide.roleOwner" class="mt-badge mt-badge-qc">Owner</span>
+                      <span data-i18n="guide.m5Menu" class="font-mono-code text-xs mt-muted">Menu: Tim &amp; Peran</span>
+                    </div>
+                    <h3 data-i18n="guide.m5Title" class="text-lg font-extrabold mt-text">
+                      Tim &amp; hak akses RBAC (Owner, Admin, Staff Produksi)
+                    </h3>
+                  </div>
+                </div>
+                <i data-lucide="users" class="w-5 h-5 mt-accent shrink-0" aria-hidden="true"></i>
+              </header>
+
+              <p data-i18n="guide.m5Intro" class="text-sm mt-muted leading-relaxed">
+                Tambahkan hingga 10 anggota tim per workshop dengan batas akses yang ditegakkan baik di tampilan aplikasi maupun di lapisan keamanan database (Row Level Security).
+              </p>
+
+              <ol class="mt-guide-steps">
+                <li data-i18n="guide.m5Step1">
+                  Pahami 3 peran utama: Owner (akses penuh termasuk Laporan, hapus data, Pengaturan Toko, Tim, dan Langganan), Admin (order, quote, DP/lunas, pelanggan, voucher, garansi), dan Staff Produksi (fokus antrean jahit &amp; ukuran).
+                </li>
+                <li data-i18n="guide.m5Step2">
+                  Buka menu Tim &amp; Peran, klik Undang Anggota, masukkan email rekan kerja, dan pilih perannya (Admin atau Staff Produksi).
+                </li>
+                <li data-i18n="guide.m5Step3">
+                  Sistem mengirim undangan lewat email otomatis (atau Anda dapat menyalin tautan undangan untuk dikirim via WhatsApp). Anggota tinggal masuk/daftar memakai email yang diundang untuk langsung terhubung ke workshop.
+                </li>
+                <li data-i18n="guide.m5Step4">
+                  Ubah peran atau nonaktifkan akses anggota kapan saja dari tabel Tim &amp; Peran tanpa memengaruhi data order yang sudah tercatat.
+                </li>
+              </ol>
+
+              <div class="mt-guide-tip">
+                <p data-i18n="guide.tipLabel" class="mt-guide-tip-label">Tips bengkel</p>
+                <p data-i18n="guide.m5Tip" class="text-xs sm:text-sm mt-text leading-relaxed">
+                  Akun Staff Produksi tidak dapat melihat nominal harga, status DP/lunas, menu Kas, Laporan, maupun nomor WhatsApp pelanggan. Aman digunakan di HP pribadi penjahit atau tablet bersama di meja mesin jahit.
+                </p>
+              </div>
+            </article>
+
+            <article id="modul-portal" class="mt-card mt-guide-module mt-guide-module-ref" data-guide-module data-guide-group="admin" data-guide-keywords="portal publik tracker slug embed pasang di website widget iframe after-sales b2b2c brand denim domain allowlist">
+              <header class="mt-guide-module-head mt-guide-module-head-ref pb-4 mt-seam-b">
+                <div class="flex items-start gap-3">
+                  <span class="mt-guide-mod-index font-mono-code" aria-hidden="true">06</span>
+                  <div class="space-y-1">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span data-i18n="guide.roleOwner" class="mt-badge mt-badge-qc">Owner</span>
+                      <span data-i18n="guide.m6Menu" class="font-mono-code text-xs mt-muted">Pengaturan Toko -&gt; Pasang di Website</span>
+                    </div>
+                    <h3 data-i18n="guide.m6Title" class="text-lg font-extrabold mt-text">
+                      Portal publik /t/slug &amp; embed after-sales B2B2C (/embed/slug)
+                    </h3>
+                  </div>
+                </div>
+                <i data-lucide="globe" class="w-5 h-5 mt-accent shrink-0" aria-hidden="true"></i>
+              </header>
+
+              <p data-i18n="guide.m6Intro" class="text-sm mt-muted leading-relaxed">
+                Sediakan halaman pelacakan &amp; pengajuan reparasi tanpa instal aplikasi di /t/slug, atau tanamkan langsung ke website toko brand denim melalui /embed/slug.
+              </p>
+
+              <ol class="mt-guide-steps">
+                <li data-i18n="guide.m6Step1">
+                  Salin tautan /t/slug workshop Anda dari Pengaturan Toko. Pelanggan cukup memasukkan kode tiket atau nomor HP untuk melihat progres 4 tahap, foto sebelum/sesudah, estimasi selesai, dan nomor resi.
+                </li>
+                <li data-i18n="guide.m6Step2">
+                  Untuk menanamkan portal di website toko (Shopify, WordPress, Webflow, atau situs kustom brand denim), buka Pengaturan Toko lalu pilih tab Pasang di Website.
+                </li>
+                <li data-i18n="guide.m6Step3">
+                  Aktifkan sakelar Embed Portal, pilih mode tampilan yang dibutuhkan (Lacak Pesanan saja, Minta Estimasi saja, atau Keduanya), dan atur tema default.
+                </li>
+                <li data-i18n="guide.m6Step4">
+                  Masukkan daftar domain website yang diizinkan (allowlist, misalnya https://namabrand.com) agar iframe hanya bisa dimuat di situs resmi Anda, lalu simpan perubahan.
+                </li>
+                <li data-i18n="guide.m6Step5">
+                  Uji tampilan langsung di kotak Pratinjau Embed, lalu salin potongan kode iframe (/embed/slug) dan tempel ke halaman After-Sales atau Repair Program di website Anda.
+                </li>
+              </ol>
+
+              <div class="mt-guide-tip">
+                <p data-i18n="guide.tipLabel" class="mt-guide-tip-label">Tips bengkel</p>
+                <p data-i18n="guide.m6Tip" class="text-xs sm:text-sm mt-text leading-relaxed">
+                  Pengajuan yang masuk dari iframe /embed/slug otomatis diberi label "Dari Website" di menu Permintaan Quote /admin, sehingga tim Anda langsung tahu mana pelanggan yang datang dari situs brand partner.
+                </p>
+              </div>
+            </article>
+
+            <article id="modul-billing" class="mt-card mt-guide-module mt-guide-module-ref" data-guide-module data-guide-group="admin" data-guide-keywords="langganan pro billing trial 14 hari gumroad license key qris transfer lokal idr zero lockout read only masa tenggang">
+              <header class="mt-guide-module-head mt-guide-module-head-ref pb-4 mt-seam-b">
+                <div class="flex items-start gap-3">
+                  <span class="mt-guide-mod-index font-mono-code" aria-hidden="true">07</span>
+                  <div class="space-y-1">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span data-i18n="guide.roleOwner" class="mt-badge mt-badge-qc">Owner</span>
+                      <span data-i18n="guide.m7Menu" class="font-mono-code text-xs mt-muted">Menu: Langganan</span>
+                    </div>
+                    <h3 data-i18n="guide.m7Title" class="text-lg font-extrabold mt-text">
+                      Langganan MendTrack Pro (Gumroad, License Key, QRIS &amp; Zero-Lockout)
+                    </h3>
+                  </div>
+                </div>
+                <i data-lucide="credit-card" class="w-5 h-5 mt-accent shrink-0" aria-hidden="true"></i>
+              </header>
+
+              <p data-i18n="guide.m7Intro" class="text-sm mt-muted leading-relaxed">
+                Setiap akun Owner baru mendapatkan Trial Penuh 14 Hari tanpa kartu kredit. Setelah cocok, lanjutkan dengan satu paket flat MendTrack Pro ($9/bulan atau $90/tahun, tanpa potongan per transaksi).
+              </p>
+
+              <ol class="mt-guide-steps">
+                <li data-i18n="guide.m7Step1">
+                  Buka menu Langganan di /admin (khusus Owner) untuk memantau sisa hari trial, pemakaian kuota fair-use (order unlimited, hingga 10 anggota tim, 5 GB foto privat), dan riwayat invoice.
+                </li>
+                <li data-i18n="guide.m7Step2">
+                  Pembayaran global (Kartu / PayPal via Gumroad): pilih siklus Bulanan ($9/bln) atau Tahunan ($90/thn, hemat 2 bulan) dari tombol Upgrade di menu Langganan atau langsung melalui halaman produk Gumroad MendTrack Pro.
+                </li>
+                <li data-i18n="guide.m7Step3">
+                  Aktivasi License Key: setelah pembayaran Gumroad selesai, akses biasanya aktif otomatis lewat webhook. Jika Anda membeli langsung dari halaman Gumroad, cukup salin License Key dari email struk Gumroad lalu tempel di kolom Aktivasi License Key pada menu Langganan.
+                </li>
+                <li data-i18n="guide.m7Step4">
+                  Pembayaran lokal Indonesia (Transfer Bank / QRIS): tersedia tarif referensi Rp145.000/bulan atau Rp1.450.000/tahun. Hubungi tim kami via halaman Kontak atau tombol konfirmasi di menu Langganan untuk aktivasi manual yang tercatat resmi di riwayat invoice akun Anda.
+                </li>
+              </ol>
+
+              <div class="mt-guide-billing-links">
+                <a
+                  href="https://brkhdenim.gumroad.com/l/mendtrack-pro"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="mt-btn mt-btn-primary text-xs px-4"
+                >
+                  <i data-lucide="external-link" class="w-4 h-4" aria-hidden="true"></i>
+                  <span data-i18n="guide.m7GumroadBtn">Lihat MendTrack Pro di Gumroad</span>
+                </a>
+                <a href="#kontak" class="mt-btn mt-btn-secondary text-xs px-4">
+                  <i data-lucide="mail" class="w-4 h-4" aria-hidden="true"></i>
+                  <span data-i18n="guide.m7LocalBtn">Konfirmasi transfer lokal / QRIS</span>
+                </a>
+              </div>
+
+              <div class="mt-guide-tip">
+                <p data-i18n="guide.m7ZeroLockoutLabel" class="mt-guide-tip-label">Jaminan Zero-Lockout Read-Only</p>
+                <p data-i18n="guide.m7Tip" class="text-xs sm:text-sm mt-text leading-relaxed">
+                  Jika trial atau langganan berakhir melewati masa tenggang 3 hari, seluruh data order, pelanggan, buku kas, foto, tautan /t/slug, dan daftar tim tidak pernah dihapus. Owner tetap bisa menyelesaikan dan melunasi order yang sedang berjalan, sementara pembuatan order/quote baru dan akses non-Owner dijeda hingga Pro diaktifkan kembali.
+                </p>
+              </div>
+            </article>
+
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="guide-cta-heading" class="mt-site-section">
+      <div class="mt-site-container">
+        <div class="mt-card p-6 sm:p-8 mt-guide-cta-card">
+          <div class="space-y-2 max-w-2xl">
+            <h2 id="guide-cta-heading" data-i18n="guide.ctaTitle" class="text-xl font-extrabold mt-text">
+              Siap mempraktikkan langsung di workshop Anda?
+            </h2>
+            <p data-i18n="guide.ctaDesc" class="text-sm mt-muted leading-relaxed">
+              Masuk ke ruang kerja admin atau mulai trial penuh 14 hari tanpa kartu kredit. Jika butuh bantuan setup slug, QR tag, atau embed website, tim kami siap membantu.
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-3 shrink-0">
+            <a href="/admin" class="mt-btn mt-btn-primary text-sm px-5">
+              <span data-i18n="guide.ctaOpenAdmin">Buka Portal Admin</span>
+            </a>
+            <a href="#kontak" class="mt-btn mt-btn-secondary text-sm px-5">
+              <span data-i18n="guide.ctaContact">Hubungi Tim Dukungan</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+      <section id="kontak" class="mt-hero mt-legal-hero">
+    <div class="mt-site-container space-y-2">
+      <p data-i18n="contact.kicker" class="font-mono-code text-xs font-semibold" style="color: var(--mt-hero-accent);">Dukungan Langsung</p>
+      <h2 data-i18n="contact.title" class="text-2xl sm:text-3xl font-extrabold tracking-tight" style="color: var(--mt-hero-ink);">
+        Kontak MendTrack
+      </h2>
+      <p data-i18n="contact.subtitle" class="text-sm sm:text-base max-w-2xl" style="color: var(--mt-hero-muted);">
+        Butuh bantuan pengaturan workshop, aktivasi pembayaran transfer lokal IDR, permintaan penghapusan data, atau diskusi portal after-sales untuk brand raw denim? Hubungi kami langsung.
+      </p>
+    </div>
+  </section>
+
+<div class="mt-site-container mt-contact-grid">
+      <div class="space-y-4">
+        <section aria-labelledby="primary-contact-heading" class="mt-card p-6 space-y-4">
+          <div class="space-y-1.5">
+            <h2 id="primary-contact-heading" data-i18n="contact.primaryCardTitle" class="text-lg font-extrabold mt-text">
+              Email Dukungan &amp; Privasi Resmi
+            </h2>
+            <p data-i18n="contact.primaryCardDesc" class="text-sm mt-muted leading-relaxed">
+              Saluran utama untuk bantuan teknis akun, laporan kesalahan penagihan, serta permintaan akses atau penghapusan data (Google OAuth &amp; privasi).
+            </p>
+          </div>
+
+          <div class="mt-card-muted p-4">
+            <p data-site-email class="font-mono-code text-base font-bold mt-text mt-email-display">support@brkhdenim.com</p>
+          </div>
+
+          <div class="flex flex-wrap gap-3">
+            <a href="mailto:support@brkhdenim.com" data-site-email-link class="mt-btn mt-btn-primary text-sm px-5">
+              <i data-lucide="mail" class="w-4 h-4" aria-hidden="true"></i>
+              <span data-i18n="contact.emailActionBtn">Kirim Email Sekarang</span>
+            </a>
+            <button type="button" id="copy-support-email-btn" class="mt-btn mt-btn-secondary text-sm px-5">
+              <i data-lucide="copy" class="w-4 h-4" aria-hidden="true"></i>
+              <span data-i18n="contact.copyEmailBtn">Salin Alamat Email</span>
+            </button>
+          </div>
+
+          <p id="copy-support-email-feedback" role="status" aria-live="polite" class="hidden text-xs font-semibold mt-accent"></p>
+        </section>
+
+        <section data-site-whatsapp-block aria-labelledby="whatsapp-contact-heading" class="hidden mt-card p-6 space-y-3">
+          <h2 id="whatsapp-contact-heading" data-i18n="contact.whatsappTitle" class="text-base font-extrabold mt-text">
+            WhatsApp Dukungan &amp; Aktivasi Lokal
+          </h2>
+          <p data-i18n="contact.whatsappDesc" class="text-sm mt-muted leading-relaxed">
+            Tersedia untuk pertanyaan cepat pemilik workshop dan konfirmasi transfer bank lokal / QRIS.
+          </p>
+          <p data-site-whatsapp-number class="font-mono-code text-sm font-semibold mt-text"></p>
+          <a href="#" data-site-whatsapp-link target="_blank" rel="noopener noreferrer" class="mt-btn mt-btn-secondary text-sm px-5">
+            <i data-lucide="message-circle" class="w-4 h-4" aria-hidden="true"></i>
+            <span data-i18n="contact.whatsappBtn">Buka WhatsApp</span>
+          </a>
+        </section>
+
+        <section aria-labelledby="hours-heading" class="mt-card-muted p-5 space-y-1.5">
+          <h2 id="hours-heading" data-i18n="contact.hoursHeading" class="text-sm font-bold mt-text">Lokasi &amp; Jam Operasional</h2>
+          <p data-site-location class="font-mono-code text-xs font-semibold mt-text">Indonesia (WIB / UTC+7)</p>
+          <p data-i18n="contact.hoursValue" class="text-xs sm:text-sm mt-muted leading-relaxed">
+            Senin sampai Sabtu, 09.00 - 17.00 WIB. Email dijawab maksimal dalam 1 sampai 2 hari kerja.
+          </p>
+        </section>
+      </div>
+
+      <section aria-labelledby="contact-topics-heading" class="mt-card p-6 space-y-4">
+        <h2 id="contact-topics-heading" data-i18n="contact.topicsTitle" class="text-lg font-extrabold mt-text pb-3 mt-seam-b">
+          Topik yang Dapat Kami Bantu
+        </h2>
+
+        <div class="space-y-4">
+          <div class="pb-3 mt-seam-b space-y-1">
+            <h3 data-i18n="contact.topic1Title" class="text-sm font-bold mt-text">Dukungan Workshop &amp; Akun</h3>
+            <p data-i18n="contact.topic1Desc" class="text-xs sm:text-sm mt-muted leading-relaxed">
+              Bantuan setup slug /t/slug, impor layanan, pengaturan alur kerja, atau kendala login Email dan Google SSO.
+            </p>
+          </div>
+          <div class="pb-3 mt-seam-b space-y-1">
+            <h3 data-i18n="contact.topic2Title" class="text-sm font-bold mt-text">Aktivasi Pembayaran Lokal (IDR)</h3>
+            <p data-i18n="contact.topic2Desc" class="text-xs sm:text-sm mt-muted leading-relaxed">
+              Untuk bengkel di Indonesia yang memilih pembayaran MendTrack Pro via transfer bank lokal atau QRIS (Rp145.000/bln atau Rp1.450.000/thn).
+            </p>
+          </div>
+          <div class="pb-3 mt-seam-b space-y-1">
+            <h3 data-i18n="contact.topic3Title" class="text-sm font-bold mt-text">Privasi &amp; Penghapusan Data</h3>
+            <p data-i18n="contact.topic3Desc" class="text-xs sm:text-sm mt-muted leading-relaxed">
+              Kirim permintaan penghapusan akun atau seluruh data workshop dari email terdaftar; diproses maksimal dalam 14 hari kerja.
+            </p>
+          </div>
+          <div class="space-y-1">
+            <h3 data-i18n="contact.topic4Title" class="text-sm font-bold mt-text">Kemitraan Brand Raw Denim (B2B2C)</h3>
+            <p data-i18n="contact.topic4Desc" class="text-xs sm:text-sm mt-muted leading-relaxed">
+              Akses awal untuk portal klaim reparasi atau garansi yang tertanam di toko online brand raw denim independen.
+            </p>
+          </div>
+        </div>
+      </section>
+    </div>
   </main>
 
   <footer class="mt-site-footer">
@@ -688,7 +1412,7 @@
             <a href="#fitur" data-i18n="site.navFeatures" class="mt-footer-link">Fitur</a>
             <a href="#harga" data-i18n="site.navPricing" class="mt-footer-link">Harga</a>
             <a href="#faq" data-i18n="site.navFaq" class="mt-footer-link">FAQ</a>
-            <a href="/guide" data-i18n="site.footerGuide" class="mt-footer-link">Panduan Interaktif</a>
+            <a href="#panduan" data-i18n="site.footerGuide" class="mt-footer-link">Panduan Interaktif</a>
             <a href="#lacak" data-i18n="site.footerTrackAnchor" class="mt-footer-link">Lacak Pesanan Pelanggan</a>
             <a href="/admin" data-i18n="landing.adminPortal" class="mt-footer-link">Portal Admin</a>
           </div>
@@ -699,7 +1423,7 @@
           <div class="mt-footer-links">
             <a href="/terms" data-i18n="site.footerTerms" class="mt-footer-link">Syarat &amp; Ketentuan</a>
             <a href="/privacy" data-i18n="site.footerPrivacy" class="mt-footer-link">Kebijakan Privasi</a>
-            <a href="/contact" data-i18n="site.footerContact" class="mt-footer-link">Kontak &amp; Dukungan</a>
+            <a href="#kontak" data-i18n="site.footerContact" class="mt-footer-link">Kontak &amp; Dukungan</a>
           </div>
         </nav>
       </div>
