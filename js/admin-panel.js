@@ -1262,9 +1262,8 @@ function renderArchiveOrders() {
                 <button type="button" data-edit-order="${order.id}" class="mt-btn mt-btn-secondary text-xs">${escapeHTML(t('archive.viewOrder'))}</button>
                 ${
                   canDelete
-                    ? `<button type="button" data-archive-delete-order="${order.id}" aria-label="${escapeHTML(t('orders.deleteAria', { code: order.ticket_code || '' }))}" class="mt-btn mt-btn-danger-ghost text-xs">
+                    ? `<button type="button" data-archive-delete-order="${order.id}" aria-label="${escapeHTML(t('orders.deleteAria', { code: order.ticket_code || '' }))}" title="${escapeHTML(t('orders.deleteShort'))}" class="mt-btn-icon mt-btn-danger-ghost">
                         <i data-lucide="trash-2" class="w-4 h-4" aria-hidden="true"></i>
-                        <span>${escapeHTML(t('orders.deleteShort'))}</span>
                       </button>`
                     : ''
                 }
@@ -4605,23 +4604,6 @@ async function openCustomerMeasurementForm(record = null) {
             <p class="text-xs mt-muted mt-0.5">${escapeHTML(t('passport.sectionDesc'))}</p>
           </div>
           <div>
-            <label for="measurement-denim-fabric" class="block text-xs font-semibold mt-text mb-1">${escapeHTML(t('passport.fabricLabel'))}</label>
-            <select id="measurement-denim-fabric" class="mt-select">
-              <option value="" ${!record?.denim_fabric_type ? 'selected' : ''}>${escapeHTML(t('passport.fabricNone'))}</option>
-              <option value="sanforized" ${record?.denim_fabric_type === 'sanforized' ? 'selected' : ''}>${escapeHTML(t('passport.fabric.sanforized'))}</option>
-              <option value="unsanforized" ${record?.denim_fabric_type === 'unsanforized' ? 'selected' : ''}>${escapeHTML(t('passport.fabric.unsanforized'))}</option>
-              <option value="raw" ${record?.denim_fabric_type === 'raw' ? 'selected' : ''}>${escapeHTML(t('passport.fabric.raw'))}</option>
-            </select>
-          </div>
-          <div>
-            <label for="measurement-shrinkage-notes" class="block text-xs font-semibold mt-text mb-1">${escapeHTML(t('passport.shrinkageLabel'))}</label>
-            <textarea id="measurement-shrinkage-notes" rows="2" maxlength="300" placeholder="${escapeHTML(t('passport.shrinkagePlaceholder'))}" class="mt-textarea">${escapeHTML(record?.shrinkage_notes || '')}</textarea>
-          </div>
-          <div>
-            <label for="measurement-hem-taper" class="block text-xs font-semibold mt-text mb-1">${escapeHTML(t('passport.hemTaperLabel'))}</label>
-            <input id="measurement-hem-taper" type="text" maxlength="200" value="${escapeHTML(record?.hem_taper_preference || '')}" placeholder="${escapeHTML(t('passport.hemTaperPlaceholder'))}" class="mt-input" />
-          </div>
-          <div>
             <label for="measurement-fit-notes" class="block text-xs font-semibold mt-text mb-1">${escapeHTML(t('passport.fitNotesLabel'))}</label>
             <textarea id="measurement-fit-notes" rows="2" maxlength="300" placeholder="${escapeHTML(t('passport.fitNotesPlaceholder'))}" class="mt-textarea">${escapeHTML(record?.fit_notes || '')}</textarea>
           </div>
@@ -4689,8 +4671,6 @@ async function saveCustomerMeasurement(event) {
   }));
   const tenantId = getActiveTenantId();
   if (!tenantId) return alert(t('common.noActiveTenant'));
-  const rawFabric = document.getElementById('measurement-denim-fabric')?.value.trim() || '';
-  const fabricType = ['sanforized', 'unsanforized', 'raw'].includes(rawFabric) ? rawFabric : null;
   const payload = {
     tenant_id: tenantId,
     customer_id: activeCustomerDetail.id,
@@ -4698,9 +4678,6 @@ async function saveCustomerMeasurement(event) {
     garment_type: template.garment_type,
     model: document.getElementById('measurement-model').value.trim() || null,
     description: document.getElementById('measurement-description').value.trim() || null,
-    denim_fabric_type: fabricType,
-    shrinkage_notes: document.getElementById('measurement-shrinkage-notes')?.value.trim() || null,
-    hem_taper_preference: document.getElementById('measurement-hem-taper')?.value.trim() || null,
     fit_notes: document.getElementById('measurement-fit-notes')?.value.trim() || null,
     measurement_data: values,
     template_snapshot: snapshot,
@@ -5299,15 +5276,6 @@ function renderOrdersList() {
               deadline.isUrgent && !isDoneStage ? 'mt-danger-text font-semibold' : 'mt-muted'
             }">${escapeHTML(t('orders.targetPrefix'))}${escapeHTML(formatDateID(order.estimated_done_date))}</div>`;
 
-      const wsBadgeHTML =
-        wsStats.total > 0
-          ? wsStats.done >= wsStats.total
-            ? `<span class="mt-badge mt-badge-ready font-mono-code">${escapeHTML(t('workstations.allDone'))}</span>`
-            : `<span class="mt-badge mt-badge-awaiting_package font-mono-code">${escapeHTML(
-                t('workstations.nextStation', { station: wsStats.currentStation })
-              )} · ${wsStats.done}/${wsStats.total}</span>`
-          : '';
-
       return `
         <article data-order-card-id="${order.id}" class="mt-card p-4 sm:p-5 space-y-3.5 ${isFocused ? 'mt-card-focused' : ''}">
           <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2.5">
@@ -5320,7 +5288,6 @@ function renderOrdersList() {
                   <span class="${statusMeta.dotClass}" aria-hidden="true"></span>
                   <span>${escapeHTML(statusMeta.label)}</span>
                 </span>
-                ${wsBadgeHTML}
               </div>
 
               <div class="mt-1.5 flex items-center gap-2 text-xs sm:text-sm mt-muted flex-wrap">
@@ -7894,7 +7861,7 @@ function openReceiptModal(order, { justCreated = false } = {}) {
   if (window.lucide) window.lucide.createIcons();
 }
 
-async function handleSendReceiptViaWA() {
+function handleSendReceiptViaWA() {
   if (!currentReceiptOrder) return;
   const o = currentReceiptOrder;
   const phone = normalizePhone(o.customer_phone || '');
@@ -7902,8 +7869,6 @@ async function handleSendReceiptViaWA() {
     setReceiptWaFeedback(t('receipt.phoneMissingWarn'), 'warn');
     return;
   }
-
-  if (copyReceiptWaBtn) copyReceiptWaBtn.disabled = true;
 
   const items = o.order_items || [];
   const total = Number(o.total_amount || 0);
@@ -7957,64 +7922,7 @@ async function handleSendReceiptViaWA() {
     receiptText = `${receiptText}\n\n${extraLines.join('\n')}`;
   }
 
-  try {
-    const p = buildQrTagCardPayload(o);
-    const { blob, file, fileName } = await renderQrTagCardPngBlob(p);
-    const isMobilePointer =
-      (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) ||
-      /Android|iPhone|iPad/i.test(navigator.userAgent || '');
-
-    if (
-      isMobilePointer &&
-      file &&
-      typeof navigator.share === 'function' &&
-      typeof navigator.canShare === 'function' &&
-      navigator.canShare({ files: [file] })
-    ) {
-      try {
-        await navigator.share({
-          title: `${p.workshopName} ${p.ticketCode}`,
-          text: receiptText,
-          files: [file],
-        });
-        setReceiptWaFeedback(t('receipt.waSharedNative'), 'ok');
-        return;
-      } catch (shareErr) {
-        if (shareErr?.name === 'AbortError') return;
-      }
-    }
-
-    let copiedPng = false;
-    if (
-      navigator.clipboard &&
-      typeof navigator.clipboard.write === 'function' &&
-      typeof window.ClipboardItem === 'function'
-    ) {
-      try {
-        await navigator.clipboard.write([new window.ClipboardItem({ 'image/png': blob })]);
-        copiedPng = true;
-      } catch (_) {
-        copiedPng = false;
-      }
-    }
-
-    if (!copiedPng) {
-      await downloadQrTagCardPng(p);
-      setReceiptWaFeedback(t('receipt.waDownloadedPngHint', { file: fileName }), 'ok');
-    } else {
-      setReceiptWaFeedback(t('receipt.waCopiedPngHint'), 'ok');
-    }
-
-    const waUrl = buildWhatsAppLink(phone, receiptText);
-    const opened = window.open(waUrl, '_blank', 'noopener,noreferrer');
-    if (!opened) {
-      window.location.href = waUrl;
-    }
-  } catch (_) {
-    window.location.href = buildWhatsAppLink(phone, receiptText);
-  } finally {
-    if (copyReceiptWaBtn) copyReceiptWaBtn.disabled = false;
-  }
+  window.location.href = buildWhatsAppLink(phone, receiptText);
 }
 
 // Stage 4: Hybrid Pricing Lookup & Admin Quote Requests Queue / Builder
@@ -9071,7 +8979,9 @@ function renderWorkstationsManagementList() {
               ? `<button type="button" data-ws-toggle-active="${escapeHTML(station.id)}" data-target-active="false" class="mt-btn mt-btn-secondary text-xs">${escapeHTML(t('common.deactivate'))}</button>`
               : `<button type="button" data-ws-toggle-active="${escapeHTML(station.id)}" data-target-active="true" class="mt-btn mt-btn-success text-xs">${escapeHTML(t('common.activate'))}</button>`
           }
-          <button type="button" data-ws-delete="${escapeHTML(station.id)}" aria-label="${escapeHTML(t('workstations.deleteAria', { name: station.name }))}" class="mt-btn mt-btn-danger-ghost text-xs">${escapeHTML(t('workstations.deleteBtn'))}</button>
+          <button type="button" data-ws-delete="${escapeHTML(station.id)}" aria-label="${escapeHTML(t('workstations.deleteAria', { name: station.name }))}" class="mt-btn-icon mt-btn-danger-ghost" title="${escapeHTML(t('workstations.deleteBtn'))}">
+            <i data-lucide="trash-2" class="w-4 h-4" aria-hidden="true"></i>
+          </button>
         </div>
       </div>`;
     })
