@@ -368,6 +368,11 @@ function syncCurrencyInputs(root = document) {
   });
 }
 
+function formatOptionalNumericValue(val) {
+  const num = Number(val || 0);
+  return Number.isFinite(num) && num > 0 ? String(num) : '';
+}
+
 function getActiveRole() {
   return activeRole === 'owner' || activeRole === 'admin' ? activeRole : 'staff';
 }
@@ -430,6 +435,12 @@ function loadPreferredTenantId(userId) {
   }
 }
 
+function setElementVisibility(el, visible) {
+  if (!el) return;
+  el.classList.toggle('hidden', !visible);
+  el.hidden = !visible;
+}
+
 function applyRoleNavigationGating() {
   const staff = isStaffRole();
   const adminOrOwner = isAdminOrOwnerRole();
@@ -440,27 +451,32 @@ function applyRoleNavigationGating() {
     if (activeTenant) {
       const meta = getRoleMeta(getActiveRole());
       roleBadge.className = `mt-sb-role-wrap ${meta.badgeClass}`;
+      roleBadge.hidden = false;
       roleBadge.textContent = meta.label;
       roleBadge.setAttribute('aria-label', t('role.badgeAria', { role: meta.label }));
     } else {
-      roleBadge.classList.add('hidden');
+      setElementVisibility(roleBadge, false);
     }
   }
 
-  document.getElementById('sidebar-new-order-btn')?.classList.toggle('hidden', !adminOrOwner);
-  document.getElementById('open-new-order-btn')?.classList.toggle('hidden', !adminOrOwner);
-  document.getElementById('bottom-nav-customers')?.classList.toggle('hidden', !adminOrOwner);
-  document.getElementById('mobile-dock-new-order')?.classList.toggle('hidden', !adminOrOwner);
-  document.getElementById('mobile-dock-customers')?.classList.toggle('hidden', !adminOrOwner);
-  document.getElementById('open-store-settings-btn')?.classList.toggle('hidden', !owner);
-  document.getElementById('sidebar-settings-group-label')?.classList.toggle('hidden', !adminOrOwner);
+  setElementVisibility(document.getElementById('sidebar-new-order-btn'), adminOrOwner);
+  setElementVisibility(document.getElementById('open-new-order-btn'), adminOrOwner);
+  setElementVisibility(document.getElementById('bottom-nav-customers'), adminOrOwner);
+  setElementVisibility(document.getElementById('mobile-dock-new-order'), adminOrOwner);
+  setElementVisibility(document.getElementById('mobile-dock-customers'), adminOrOwner);
+  setElementVisibility(document.getElementById('open-store-settings-btn'), owner);
+  setElementVisibility(document.getElementById('sidebar-settings-group-label'), adminOrOwner);
+  setElementVisibility(document.getElementById('billing-status-banner-btn'), owner);
+  if (!owner) {
+    setElementVisibility(document.getElementById('billing-status-banner'), false);
+  }
 
   document.querySelectorAll('#admin-sidebar [data-app-page]').forEach((btn) => {
     const page = btn.dataset.appPage;
-    btn.classList.toggle('hidden', !canAccessPage(page));
+    setElementVisibility(btn, canAccessPage(page));
   });
 
-  document.getElementById('metric-unpaid-card')?.classList.toggle('hidden', staff);
+  setElementVisibility(document.getElementById('metric-unpaid-card'), !staff);
   const activeCard = document.getElementById('metric-active-card');
   if (activeCard) {
     activeCard.classList.toggle('lg:col-span-6', staff);
@@ -822,7 +838,7 @@ function openStoreSettings() {
   if (prefixInput) prefixInput.value = workshopSettings.TICKET_PREFIX || 'MND';
   const capacity = workshopSettings.DAILY_CAPACITY_MINUTES || 480;
   document.getElementById('daily-capacity-hours').value = Math.floor(capacity / 60);
-  document.getElementById('daily-capacity-minutes').value = capacity % 60;
+  document.getElementById('daily-capacity-minutes').value = formatOptionalNumericValue(capacity % 60);
   renderStoreLogoPreview(workshopSettings.LOGO);
 
   const slug = activeTenant?.slug || workshopSettings.SLUG || '';
@@ -1228,15 +1244,32 @@ function buildCatalogServiceSelectOptionsHTML(selectedValue = '') {
   return optionParts.concat(activeOptions).join('');
 }
 
+function buildPhoneSearchContext(rawQuery) {
+  const trimmed = String(rawQuery || '').trim();
+  if (!trimmed || !/^[+\d\s().-]+$/.test(trimmed)) return null;
+  const rawDigits = trimmed.replace(/\D/g, '');
+  if (rawDigits.length < 2) return null;
+  return {
+    rawDigits,
+    normalized: normalizePhone(trimmed),
+  };
+}
+
+function matchesPhoneSearch(storedPhone, phoneCtx) {
+  if (!phoneCtx || !storedPhone) return false;
+  const normalizedStored = normalizePhone(storedPhone);
+  if (!normalizedStored) return false;
+  if (phoneCtx.normalized && normalizedStored.includes(phoneCtx.normalized)) return true;
+  if (phoneCtx.rawDigits && normalizedStored.includes(phoneCtx.rawDigits)) return true;
+  return false;
+}
+
 function renderArchiveOrders() {
   const target = document.getElementById('archive-orders-list');
   if (!target) return;
   const rawQuery = (document.getElementById('archive-search-input')?.value || '').trim();
   const query = rawQuery.toLowerCase();
-  const phoneDigits = rawQuery.replace(/\D/g, '');
-  const phoneQuery = phoneDigits.length >= 7 && /^[+\d\s().-]+$/.test(rawQuery)
-    ? normalizePhone(rawQuery)
-    : '';
+  const phoneCtx = buildPhoneSearchContext(rawQuery);
   const completedOrders = allOrders.filter((order) => order.status === 'completed');
   const archived = query
     ? completedOrders.filter((order) => {
@@ -1246,9 +1279,7 @@ function renderArchiveOrders() {
         const textMatches = `${order.ticket_code || ''} ${order.customer_name || ''} ${order.customer_phone || ''} ${itemDetails}`
           .toLowerCase()
           .includes(query);
-        const phoneMatches = phoneQuery
-          ? normalizePhone(order.customer_phone || '').includes(phoneQuery)
-          : false;
+        const phoneMatches = matchesPhoneSearch(order.customer_phone, phoneCtx);
         return textMatches || phoneMatches;
       })
     : completedOrders;
@@ -3818,7 +3849,18 @@ function bindGlobalEvents() {
     try {
       const tenantId = getActiveTenantId();
       if (!tenantId) throw new Error(t('common.noActiveTenant'));
+      const prevLocale = workshopSettings.LOCALE;
       await persistStoreSettings(tenantId, settings);
+      if (settings.LOCALE !== prevLocale) {
+        try {
+          await supabase.rpc('sync_tenant_starter_locale', {
+            p_tenant_id: tenantId,
+            p_locale: settings.LOCALE,
+          });
+        } catch (syncErr) {
+          console.warn('Gagal menyinkronkan bahasa template awal:', syncErr);
+        }
+      }
       workshopSettings = await fetchStoreSettings(tenantId);
       if (activeTenant) {
         activeTenant = {
@@ -3846,6 +3888,12 @@ function bindGlobalEvents() {
       setLocale(workshopSettings.LOCALE);
       setCurrency(workshopSettings.CURRENCY);
       setTimezone(workshopSettings.TIMEZONE);
+      if (settings.LOCALE !== prevLocale) {
+        await Promise.all([
+          fetchMeasurementTemplates(),
+          loadWorkstationCatalog(),
+        ]);
+      }
       applyStoreSettings();
       applyWorkspaceLocalization();
       delete modal.dataset.pendingLogo;
@@ -3888,7 +3936,7 @@ function bindGlobalEvents() {
       nameInput.value = '';
       if (categoryInput) categoryInput.value = 'reparasi';
       hoursInput.value = '1';
-      minutesInput.value = '0';
+      minutesInput.value = '';
       if (basePriceInput) basePriceInput.value = '';
       await renderServicesList();
       await loadWorkloadServices();
@@ -4120,10 +4168,18 @@ async function fetchCustomers() {
 
 function renderCustomersList() {
   if (!customersList) return;
-  const query = (document.getElementById('customers-search-input')?.value || '').trim().toLowerCase();
-  const filtered = customerRecords.filter((customer) =>
-    `${customer.name} ${customer.phone} ${customer.email || ''}`.toLowerCase().includes(query)
-  );
+  const rawQuery = (document.getElementById('customers-search-input')?.value || '').trim();
+  const query = rawQuery.toLowerCase();
+  const phoneCtx = buildPhoneSearchContext(rawQuery);
+  const filtered = query
+    ? customerRecords.filter((customer) => {
+        const textMatches = `${customer.name} ${customer.phone} ${customer.email || ''}`
+          .toLowerCase()
+          .includes(query);
+        const phoneMatches = matchesPhoneSearch(customer.phone, phoneCtx);
+        return textMatches || phoneMatches;
+      })
+    : customerRecords;
   const count = document.getElementById('customers-count');
   if (count) count.textContent = t('customers.count', { count: customerRecords.length });
   if (!filtered.length) {
@@ -5184,10 +5240,7 @@ function renderOrdersList() {
 
   const staff = isStaffRole();
   const rawSearchQuery = adminSearchInput?.value.trim() || '';
-  const phoneDigits = rawSearchQuery.replace(/\D/g, '');
-  const phoneQuery = !staff && phoneDigits.length >= 7 && /^[+\d\s().-]+$/.test(rawSearchQuery)
-    ? normalizePhone(rawSearchQuery)
-    : '';
+  const phoneCtx = !staff ? buildPhoneSearchContext(rawSearchQuery) : null;
   const activePool = allOrders.filter((order) => order.status !== 'completed');
   const filtered = activePool.filter((order) => {
     if (workloadDateFilter && order.estimated_done_date !== workloadDateFilter) return false;
@@ -5219,9 +5272,7 @@ function renderOrdersList() {
     if (searchQuery) {
       const phoneHay = staff ? '' : order.customer_phone || '';
       const hay = `${order.ticket_code} ${order.customer_name} ${phoneHay} ${order.inbound_courier || ''} ${order.inbound_tracking || ''} ${order.outbound_courier || ''} ${order.outbound_tracking || ''}`.toLowerCase();
-      const phoneMatches = phoneQuery
-        ? normalizePhone(order.customer_phone || '').includes(phoneQuery)
-        : false;
+      const phoneMatches = matchesPhoneSearch(order.customer_phone, phoneCtx);
       if (!hay.includes(searchQuery) && !phoneMatches) return false;
     }
     return true;
@@ -6474,7 +6525,7 @@ function syncOrderWarrantyUI() {
     if (applyVoucherBtn) applyVoucherBtn.disabled = true;
     if (clearVoucherBtn) clearVoucherBtn.classList.add('hidden');
     if (manualDiscountInput) {
-      manualDiscountInput.value = '0';
+      manualDiscountInput.value = '';
       manualDiscountInput.disabled = true;
     }
     setOrderVoucherFeedback('');
@@ -6694,7 +6745,7 @@ async function openOrderModal(existingOrder = null, draftOverride = null) {
   setOrderFormWarranty(false);
   if (warrantySourceInput) warrantySourceInput.value = '';
   if (voucherCodeInput) voucherCodeInput.value = '';
-  if (manualDiscountInput) manualDiscountInput.value = '0';
+  if (manualDiscountInput) manualDiscountInput.value = '';
 
   formItemsContainer.innerHTML = '';
   clearEstimatedDateError();
@@ -6718,11 +6769,11 @@ async function openOrderModal(existingOrder = null, draftOverride = null) {
     if (customerEmailEl) customerEmailEl.value = draftOverride.customer_email || '';
     document.getElementById('form-estimated-date').value = draftOverride.estimated_done_date || '';
     document.getElementById('form-notes').value = draftOverride.notes || '';
-    document.getElementById('form-paid-amount').value = draftOverride.paid_amount || 0;
+    document.getElementById('form-paid-amount').value = formatOptionalNumericValue(draftOverride.paid_amount);
     setOrderFormWarranty(Boolean(draftOverride.is_warranty));
     if (warrantySourceInput) warrantySourceInput.value = draftOverride.warranty_source_order_id || '';
     activeOrderWarrantySourceTicket = draftOverride.warranty_source_ticket || '';
-    if (manualDiscountInput) manualDiscountInput.value = draftOverride.is_warranty ? '0' : String(Number(draftOverride.manual_discount || 0));
+    if (manualDiscountInput) manualDiscountInput.value = draftOverride.is_warranty ? '' : formatOptionalNumericValue(draftOverride.manual_discount);
     setFormOrderType(draftOverride.order_type || 'walk_in', false);
     if (inboundCourierEl) inboundCourierEl.value = draftOverride.inbound_courier || '';
     if (inboundTrackingEl) inboundTrackingEl.value = draftOverride.inbound_tracking || '';
@@ -6740,7 +6791,7 @@ async function openOrderModal(existingOrder = null, draftOverride = null) {
     if (customerEmailEl) customerEmailEl.value = existingOrder.customer_email || '';
     document.getElementById('form-estimated-date').value = existingOrder.estimated_done_date || '';
     document.getElementById('form-notes').value = existingOrder.notes || '';
-    document.getElementById('form-paid-amount').value = Number(existingOrder.paid_amount || 0);
+    document.getElementById('form-paid-amount').value = formatOptionalNumericValue(existingOrder.paid_amount);
     setOrderFormWarranty(Boolean(existingOrder.is_warranty));
     if (warrantySourceInput) warrantySourceInput.value = existingOrder.warranty_source_order_id || '';
     if (existingOrder.warranty_source_order_id) {
@@ -6777,15 +6828,15 @@ async function openOrderModal(existingOrder = null, draftOverride = null) {
               ? roundCurrencyAmount((existingSubtotal * Number(redeemedVoucher.discount_value || 0)) / 100)
               : roundCurrencyAmount(Number(redeemedVoucher.discount_value || 0));
           const remManual = Math.max(0, roundCurrencyAmount(existingTotalDiscount - vDisc));
-          if (manualDiscountInput) manualDiscountInput.value = String(remManual);
+          if (manualDiscountInput) manualDiscountInput.value = formatOptionalNumericValue(remManual);
         } else if (manualDiscountInput) {
-          manualDiscountInput.value = String(existingTotalDiscount);
+          manualDiscountInput.value = formatOptionalNumericValue(existingTotalDiscount);
         }
       } catch (_) {
-        if (manualDiscountInput) manualDiscountInput.value = String(existingTotalDiscount);
+        if (manualDiscountInput) manualDiscountInput.value = formatOptionalNumericValue(existingTotalDiscount);
       }
     } else if (manualDiscountInput) {
-      manualDiscountInput.value = String(existingTotalDiscount);
+      manualDiscountInput.value = formatOptionalNumericValue(existingTotalDiscount);
     }
 
     const signedUrlMap = await signGarmentPhotoPaths(
@@ -6801,7 +6852,7 @@ async function openOrderModal(existingOrder = null, draftOverride = null) {
     if (customerEmailEl) customerEmailEl.value = '';
     document.getElementById('form-estimated-date').value = '';
     document.getElementById('form-notes').value = '';
-    document.getElementById('form-paid-amount').value = 0;
+    document.getElementById('form-paid-amount').value = '';
     setFormOrderType('walk_in', false);
     if (inboundCourierEl) inboundCourierEl.value = '';
     if (inboundTrackingEl) inboundTrackingEl.value = '';
@@ -6927,7 +6978,7 @@ function appendItemRow(itemData = {}, signedUrlMap = {}) {
 
       <div>
         <label for="item-price-${uid}" class="block text-xs font-semibold mt-text mb-1">${escapeHTML(t('orderForm.itemPricePrefix'))}<span data-currency-label>${escapeHTML(currencyMeta.shortLabel)}</span>) *</label>
-        <input id="item-price-${uid}" type="number" required data-currency-input="nonneg" inputmode="${currencyMeta.decimals > 0 ? 'decimal' : 'numeric'}" min="0" step="${escapeHTML(currencyMeta.step)}" data-field="price" value="${Number(itemData.price || 0)}" class="item-price-input mt-input font-mono-code text-right font-semibold" />
+        <input id="item-price-${uid}" type="number" data-currency-input="nonneg" inputmode="${currencyMeta.decimals > 0 ? 'decimal' : 'numeric'}" min="0" step="${escapeHTML(currencyMeta.step)}" data-field="price" value="${formatOptionalNumericValue(itemData.price)}" placeholder="0" class="item-price-input mt-input font-mono-code text-right font-semibold" />
       </div>
 
       <div
@@ -7544,7 +7595,7 @@ function openPaymentModal(order) {
 
   syncCurrencyInputs(paymentModal);
   const paidInput = document.getElementById('pay-new-paid-input');
-  paidInput.value = String(remaining);
+  paidInput.value = formatOptionalNumericValue(remaining);
   payFullQuickBtn.dataset.totalAmount = String(remaining);
 
   paymentModal.classList.remove('hidden');
@@ -8014,6 +8065,7 @@ function renderQuoteRequestsList() {
   const listEl = document.getElementById('quotes-list-container');
   if (!listEl) return;
 
+  const phoneCtx = buildPhoneSearchContext(quoteSearchQuery);
   const filtered = allQuoteRequests.filter((q) => {
     if (quoteStatusFilter !== 'all' && q.status !== quoteStatusFilter) return false;
     if (quoteSearchQuery) {
@@ -8028,7 +8080,8 @@ function renderQuoteRequestsList() {
       ]
         .join(' ')
         .toLowerCase();
-      if (!hay.includes(quoteSearchQuery)) return false;
+      const phoneMatches = matchesPhoneSearch(q.customer_phone, phoneCtx);
+      if (!hay.includes(quoteSearchQuery) && !phoneMatches) return false;
     }
     return true;
   });
@@ -8181,7 +8234,7 @@ function appendQuoteBuilderItemRow(itemData = {}, readonlyMode = false) {
     </div>
     <div>
       <label for="q-price-${uid}" class="block text-xs font-semibold mt-text mb-1">${escapeHTML(t('orderForm.itemPricePrefix'))}<span data-currency-label>${escapeHTML(currencyMeta.shortLabel)}</span>) *</label>
-      <input id="q-price-${uid}" type="number" required data-currency-input="nonneg" inputmode="${currencyMeta.decimals > 0 ? 'decimal' : 'numeric'}" min="0" step="${escapeHTML(currencyMeta.step)}" data-qfield="price" value="${Number(itemData.price || 0)}" ${readonlyMode ? 'readonly disabled' : ''} class="mt-input font-mono-code text-right font-semibold text-xs" />
+      <input id="q-price-${uid}" type="number" data-currency-input="nonneg" inputmode="${currencyMeta.decimals > 0 ? 'decimal' : 'numeric'}" min="0" step="${escapeHTML(currencyMeta.step)}" data-qfield="price" value="${formatOptionalNumericValue(itemData.price)}" placeholder="0" ${readonlyMode ? 'readonly disabled' : ''} class="mt-input font-mono-code text-right font-semibold text-xs" />
     </div>
   `;
 
@@ -10626,7 +10679,8 @@ function renderBillingBanner() {
   if (!banner || !textEl) return;
 
   if (!currentBillingSummary || !isOwnerRole()) {
-    banner.classList.add('hidden');
+    setElementVisibility(banner, false);
+    setElementVisibility(btnEl, false);
     return;
   }
 
@@ -10640,20 +10694,21 @@ function renderBillingBanner() {
     const endDate = sub.trial_ends_at ? formatDateID(sub.trial_ends_at) : '-';
     textEl.textContent = t('billing.bannerTrial', { days, date: endDate });
     banner.classList.add('mt-billing-banner-info');
-    banner.classList.remove('hidden');
+    setElementVisibility(banner, true);
   } else if (eff === 'past_due') {
     textEl.textContent = t('billing.bannerPastDue', { days });
     banner.classList.add('mt-billing-banner-warn');
-    banner.classList.remove('hidden');
+    setElementVisibility(banner, true);
   } else if (eff === 'expired') {
     textEl.textContent = t('billing.bannerExpired');
     banner.classList.add('mt-billing-banner-danger');
-    banner.classList.remove('hidden');
+    setElementVisibility(banner, true);
   } else {
-    banner.classList.add('hidden');
+    setElementVisibility(banner, false);
   }
 
   if (btnEl) {
+    setElementVisibility(btnEl, true);
     btnEl.textContent = t('billing.bannerManageBtn');
   }
 }

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mendtrack-shell-v42-unified-public-nav';
+const CACHE_NAME = 'mendtrack-shell-v46-starter-templates-placeholder-zero';
 const APP_SHELL = [
   '/admin.html',
   '/index.html',
