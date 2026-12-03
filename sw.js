@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mendtrack-shell-v50-hero-vignette-clean';
+const CACHE_NAME = 'mendtrack-shell-v51-editorial-dark-indigo-landing';
 const APP_SHELL = [
   '/admin.html',
   '/index.html',

@@ -68,7 +68,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js" defer></script>
 </head>
-<body data-page-key="landing" class="min-h-screen flex flex-col">
+<body data-page-key="landing" data-default-theme="dark" class="min-h-screen flex flex-col">
 
   <a href="#main-content" data-i18n="common.skipToMain" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 mt-btn mt-btn-primary">
     Lewati ke konten utama
@@ -124,39 +124,39 @@
       <div class="mt-hero-grid">
         <div>
           <h1 data-i18n="landing.heroHeadline" class="mt-hero-title">
-            Buku kerja digital untuk bengkel reparasi denim, vermak, dan jahit custom
+            Rapikan catatan bengkel denim, vermak, dan jahit custom Anda
           </h1>
           <p data-i18n="landing.heroLead" class="mt-hero-lead">
-            Catat order walk-in dan mail-in, kirim estimasi perbaikan lewat pin foto, cetak QR tag celana, simpan Denim Fit Passport, atur peran tim, hingga bagikan tautan pelacakan pelanggan dalam satu ruang kerja.
+            Catat pesanan datang langsung maupun kiriman paket, hitung biaya lewat foto, cetak label QR celana, simpan ukuran pelanggan, dan biarkan pelanggan cek sendiri progresnya tanpa bolak-balik chat WA.
           </p>
           <div class="mt-hero-cta-row">
             <a href="/admin?mode=register" class="mt-btn mt-btn-hero-cta px-6 text-sm">
-              <span data-i18n="landing.heroCtaPrimary">Mulai Trial 14 Hari</span>
+              <span data-i18n="landing.heroCtaPrimary">Coba Gratis 14 Hari</span>
             </a>
             <a href="#harga" class="mt-btn-hero-secondary">
               <span data-i18n="landing.heroCtaSecondary">Lihat Harga</span>
             </a>
           </div>
           <p data-i18n="landing.heroTrialNote" class="mt-hero-note">
-            Akses penuh 14 hari tanpa kartu kredit. Data dan tautan /t/slug Anda tetap aman.
+            Gratis penuh 14 hari tanpa kartu kredit. Data bengkel Anda selalu aman.
           </p>
         </div>
 
         <aside id="lacak" aria-labelledby="lookup-workshop-heading" class="mt-hero-ticket-card space-y-4">
           <div class="pb-3 mt-seam-b space-y-1">
-            <span data-i18n="landing.lookupBadge" class="mt-badge mt-badge-received">Pelanggan Workshop</span>
+            <span data-i18n="landing.lookupBadge" class="mt-badge mt-badge-received">Untuk Pelanggan</span>
             <h2 id="lookup-workshop-heading" data-i18n="landing.lookupHeading" class="text-base sm:text-lg font-bold mt-text pt-1">
-              Buka portal pelacakan workshop
+              Cek progres jahitan Anda
             </h2>
             <p data-i18n="landing.lookupHelper" class="text-xs sm:text-sm mt-muted leading-relaxed">
-              Tidak perlu akun. Cukup masukkan kode slug dari nota digital atau WhatsApp workshop.
+              Tidak perlu daftar atau instal aplikasi. Masukkan nama alamat bengkel dari nota atau chat WhatsApp.
             </p>
           </div>
 
           <form id="slug-jump-form" class="space-y-3" novalidate>
             <div>
               <label for="workshop-slug-input" class="block text-xs font-semibold mt-text mb-1.5">
-                <span data-i18n="landing.slugLabelPrefix">Slug workshop (contoh: </span><span data-i18n="landing.slugPlaceholder" class="font-mono-code">nama-workshop</span>)
+                <span data-i18n="landing.slugLabelPrefix">Nama alamat bengkel (contoh: </span><span data-i18n="landing.slugPlaceholder" class="font-mono-code">nama-bengkel</span>)
               </label>
               <div class="flex flex-col sm:flex-row gap-2.5">
                 <div class="relative flex-1">
@@ -170,13 +170,13 @@
                     maxlength="48"
                     autocomplete="off"
                     data-i18n-placeholder="landing.slugPlaceholder"
-                    placeholder="nama-workshop"
+                    placeholder="nama-bengkel"
                     class="mt-input font-mono-code"
                     style="padding-left: 2.5rem;"
                   />
                 </div>
                 <button type="submit" class="mt-btn mt-btn-primary sm:w-auto w-full px-5 shrink-0">
-                  <span data-i18n="landing.openTrackerBtn">Buka Pelacakan</span>
+                  <span data-i18n="landing.openTrackerBtn">Cek Progres</span>
                 </button>
               </div>
               <p id="slug-jump-error" role="alert" class="hidden mt-1.5 text-xs mt-danger-text font-medium"></p>
@@ -190,16 +190,16 @@
   <main id="main-content" class="flex-1">
     <section id="fitur" aria-labelledby="features-heading" style="scroll-margin-top: 72px;">
       <div class="mt-hero mt-topic-banner mt-hero-photo mt-bg-topic-sashiko">
-        <div class="mt-site-container">
-          <div class="mt-section-header">
-            <p data-i18n="landing.featuresKicker" class="mt-section-kicker">Alur Kerja Teruji</p>
+        <div class="mt-site-container mt-topic-banner-grid">
+          <div>
+            <p data-i18n="landing.featuresKicker" class="mt-section-kicker">Cara Kerja MendTrack</p>
             <h2 id="features-heading" data-i18n="landing.featuresTitle" class="mt-section-title">
-              Empat alur kerja nyata yang langsung dipakai bengkel harian
+              Empat pekerjaan harian bengkel, jadi jauh lebih mudah
             </h2>
-            <p data-i18n="landing.featuresDesc" class="mt-section-desc">
-              Pilih tiap tab di bawah untuk melihat cuplikan struktur kerja yang sudah aktif di MendTrack, dari estimasi foto hingga pencatatan kas.
-            </p>
           </div>
+          <p data-i18n="landing.featuresDesc" class="mt-section-desc">
+            Klik tiap pilihan di bawah untuk melihat contoh layar yang langsung dipakai di bengkel.
+          </p>
         </div>
       </div>
       <div class="mt-site-section">
@@ -451,16 +451,16 @@
 
     <section id="harga" aria-labelledby="pricing-heading" style="scroll-margin-top: 72px;">
       <div class="mt-hero mt-topic-banner mt-hero-photo mt-bg-topic-denim-stack">
-        <div class="mt-site-container">
-          <div class="mt-section-header">
-            <p data-i18n="pricing.kicker" class="mt-section-kicker">Satu Paket Transparan</p>
+        <div class="mt-site-container mt-topic-banner-grid">
+          <div>
+            <p data-i18n="pricing.kicker" class="mt-section-kicker">Harga Jujur</p>
             <h2 id="pricing-heading" data-i18n="pricing.title" class="mt-section-title">
-              Harga flat tanpa potongan per transaksi
+              Satu harga tetap, tanpa potongan tiap order
             </h2>
-            <p data-i18n="pricing.desc" class="mt-section-desc">
-              Semua fitur MendTrack terbuka penuh sejak hari pertama. Mulai dengan trial 14 hari gratis tanpa kartu kredit.
-            </p>
           </div>
+          <p data-i18n="pricing.desc" class="mt-section-desc">
+            Semua fitur langsung terbuka sejak hari pertama. Coba gratis 14 hari dulu tanpa perlu kartu kredit.
+          </p>
         </div>
       </div>
       <div class="mt-site-section">
@@ -579,16 +579,16 @@
 
     <section id="faq" aria-labelledby="faq-heading" style="scroll-margin-top: 72px;">
       <div class="mt-hero mt-topic-banner mt-hero-photo mt-bg-topic-denim-rack">
-        <div class="mt-site-container">
-          <div class="mt-section-header">
-            <p data-i18n="faq.kicker" class="mt-section-kicker">Pertanyaan Umum</p>
+        <div class="mt-site-container mt-topic-banner-grid">
+          <div>
+            <p data-i18n="faq.kicker" class="mt-section-kicker">Tanya Jawab</p>
             <h2 id="faq-heading" data-i18n="faq.title" class="mt-section-title">
-              Hal yang paling sering ditanyakan pemilik workshop
+              Hal yang paling sering ditanyakan pemilik bengkel
             </h2>
-            <p data-i18n="faq.desc" class="mt-section-desc">
-              Jawaban langsung seputar trial, masa berlaku langganan, metode bayar, dan privasi data bengkel.
-            </p>
           </div>
+          <p data-i18n="faq.desc" class="mt-section-desc">
+            Jawaban singkat dan jelas seputar masa coba gratis, cara bayar, dan keamanan data.
+          </p>
         </div>
       </div>
       <div class="mt-site-section mt-site-section-muted">
@@ -1296,17 +1296,19 @@
       </div>
     </section>
 
-      <section id="kontak" class="mt-hero mt-legal-hero mt-hero-photo mt-bg-topic-workshop-needle">
-    <div class="mt-site-container space-y-2">
-      <p data-i18n="contact.kicker" class="font-mono-code text-xs font-semibold" style="color: var(--mt-hero-accent);">Dukungan Langsung</p>
-      <h2 data-i18n="contact.title" class="text-2xl sm:text-3xl font-extrabold tracking-tight" style="color: var(--mt-hero-ink);">
-        Kontak MendTrack
-      </h2>
-      <p data-i18n="contact.subtitle" class="text-sm sm:text-base max-w-2xl" style="color: var(--mt-hero-muted);">
-        Butuh bantuan pengaturan workshop, aktivasi pembayaran transfer lokal IDR, permintaan penghapusan data, atau diskusi portal after-sales untuk brand raw denim? Hubungi kami langsung.
-      </p>
-    </div>
-  </section>
+      <section id="kontak" class="mt-hero mt-topic-banner mt-hero-photo mt-bg-topic-workshop-needle">
+        <div class="mt-site-container mt-topic-banner-grid">
+          <div>
+            <p data-i18n="contact.kicker" class="mt-section-kicker">Dukungan Langsung</p>
+            <h2 data-i18n="contact.title" class="mt-section-title">
+              Kontak MendTrack
+            </h2>
+          </div>
+          <p data-i18n="contact.subtitle" class="mt-section-desc">
+            Butuh bantuan pengaturan workshop, aktivasi pembayaran transfer lokal IDR, permintaan penghapusan data, atau diskusi portal after-sales untuk brand raw denim? Hubungi kami langsung.
+          </p>
+        </div>
+      </section>
 
 <div class="mt-site-container mt-contact-grid">
       <div class="space-y-4">
@@ -1394,6 +1396,23 @@
         </div>
       </section>
     </div>
+
+    <section aria-labelledby="closing-cta-heading" class="mt-closing-cta">
+      <div class="mt-site-container mt-closing-cta-inner">
+        <p data-i18n="landing.closingKicker" class="mt-closing-kicker">SIAP MERAPIKAN BENGKEL ANDA?</p>
+        <h2 id="closing-cta-heading" data-i18n="landing.closingTitle" class="mt-closing-title">
+          Sekarang giliran bengkel Anda
+        </h2>
+        <div class="mt-closing-row">
+          <p data-i18n="landing.closingDesc" class="mt-closing-desc">
+            Coba semua fitur selama 14 hari gratis tanpa kartu kredit. Mulai dalam 5 menit.
+          </p>
+          <a href="/admin?mode=register" class="mt-btn mt-btn-hero-cta mt-closing-btn">
+            <span data-i18n="landing.closingCta">Mulai Gratis 14 Hari</span>
+          </a>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer class="mt-site-footer">

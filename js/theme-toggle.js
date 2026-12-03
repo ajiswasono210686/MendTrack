@@ -40,7 +40,9 @@
     }
   };
 
-  const initial = getSaved() === 'dark' ? 'dark' : 'light';
+  const saved = getSaved();
+  const defaultTheme = document.body?.dataset?.defaultTheme === 'dark' ? 'dark' : 'light';
+  const initial = saved === 'dark' || saved === 'light' ? saved : defaultTheme;
   apply(initial);
 
   document.addEventListener('mendtrack:localechange', () => {
