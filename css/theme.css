@@ -455,7 +455,106 @@ html[data-theme="dark"] .mt-badge-offline .mt-badge-dot { background: #FDA4AF; }
 .mt-hero {
   background-color: var(--mt-hero-bg);
   color: var(--mt-hero-ink);
-  border-bottom: 2px dashed rgba(244, 177, 131, 0.55);
+}
+
+.mt-hero-photo {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--mt-hero-bg);
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  scroll-margin-top: 72px;
+}
+
+.mt-hero-photo::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(
+      ellipse 78% 72% at 50% 50%,
+      rgba(12, 19, 32, 0.54) 0%,
+      rgba(12, 19, 32, 0.78) 62%,
+      rgba(7, 11, 20, 0.95) 100%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(7, 11, 20, 0.52) 0%,
+      rgba(12, 19, 32, 0.12) 30%,
+      rgba(12, 19, 32, 0.12) 70%,
+      rgba(7, 11, 20, 0.62) 100%
+    );
+  box-shadow: inset 0 0 80px rgba(6, 10, 18, 0.75);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.mt-hero-photo > * {
+  position: relative;
+  z-index: 1;
+}
+
+.mt-topic-banner {
+  padding-top: 36px;
+  padding-bottom: 36px;
+}
+
+@media (min-width: 768px) {
+  .mt-topic-banner {
+    padding-top: 44px;
+    padding-bottom: 44px;
+  }
+}
+
+.mt-topic-banner .mt-section-header {
+  margin-bottom: 0;
+}
+
+.mt-topic-banner .mt-section-kicker {
+  color: var(--mt-hero-accent);
+}
+
+.mt-topic-banner .mt-section-title,
+.mt-hero-photo .mt-hero-title,
+.mt-hero-photo h2 {
+  color: var(--mt-hero-ink);
+  text-shadow: 0 1px 4px rgba(6, 10, 18, 0.65);
+}
+
+.mt-topic-banner .mt-section-desc {
+  color: var(--mt-hero-muted);
+  text-shadow: 0 1px 3px rgba(6, 10, 18, 0.55);
+}
+
+.mt-bg-hero-chainstitch {
+  background-image: url("/assets/bg-hero-chainstitch.jpg");
+  background-position: center 45%;
+}
+
+.mt-bg-topic-sashiko {
+  background-image: url("/assets/bg-topic-sashiko.jpg");
+  background-position: center 42%;
+}
+
+.mt-bg-topic-denim-stack {
+  background-image: url("/assets/bg-topic-denim-stack.jpg");
+  background-position: center 50%;
+}
+
+.mt-bg-topic-denim-rack {
+  background-image: url("/assets/bg-topic-denim-rack.jpg");
+  background-position: center 48%;
+}
+
+.mt-bg-topic-sewing-machine {
+  background-image: url("/assets/bg-topic-sewing-machine.jpg");
+  background-position: center 45%;
+}
+
+.mt-bg-topic-workshop-needle {
+  background-image: url("/assets/bg-topic-workshop-needle.jpg");
+  background-position: center 55%;
 }
 
 .mt-auth {
@@ -3627,8 +3726,6 @@ html[data-theme="dark"] .mt-logo-dark {
 
 .mt-site-section-muted {
   background-color: var(--mt-surface-muted);
-  border-top: 1px dashed var(--mt-border);
-  border-bottom: 1px dashed var(--mt-border);
 }
 
 .mt-section-header {

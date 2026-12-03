@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mendtrack-shell-v47-reports-line-chart';
+const CACHE_NAME = 'mendtrack-shell-v50-hero-vignette-clean';
 const APP_SHELL = [
   '/admin.html',
   '/index.html',
