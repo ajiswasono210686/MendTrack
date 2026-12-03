@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mendtrack-shell-v46-starter-templates-placeholder-zero';
+const CACHE_NAME = 'mendtrack-shell-v47-reports-line-chart';
 const APP_SHELL = [
   '/admin.html',
   '/index.html',

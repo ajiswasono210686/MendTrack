@@ -1545,22 +1545,63 @@ async function renderReports() {
       : new Intl.DateTimeFormat(intlLoc, { day: 'numeric', month: 'short' }).format(d);
   };
   const maxValue = Math.max(1, ...chartData.flatMap(([, v]) => [v.income, v.expense]));
-  const barWidth = period === 'day' ? 44 : period === 'week' ? 32 : period === 'month' ? 22 : 28;
-  const chartWidth = Math.max(300, chartData.length * (barWidth * 2 + 18) + 24);
-  const bars = chartData.length
-    ? chartData
-        .map(([key, v]) => {
-          const h1 = Math.max(v.income ? 2 : 0, (v.income / maxValue) * 112);
-          const h2 = Math.max(v.expense ? 2 : 0, (v.expense / maxValue) * 112);
-          return `<div class="flex flex-col items-center justify-end shrink-0" style="width:${barWidth * 2 + 14}px;height:158px">
-            <div class="flex items-end justify-center gap-1 h-[124px] w-full">
-              <div title="${escapeHTML(t('reports.income'))} ${escapeHTML(formatCurrency(v.income))}" class="rounded-t" style="background:#166534;width:${barWidth}px;height:${h1}px"></div>
-              <div title="${escapeHTML(t('reports.expense'))} ${escapeHTML(formatCurrency(v.expense))}" class="rounded-t" style="background:#9F1239;width:${barWidth}px;height:${h2}px"></div>
-            </div>
-            <span class="text-xs mt-muted mt-2 whitespace-nowrap">${escapeHTML(labelFor(key))}</span>
-          </div>`;
-        })
-        .join('')
+  const stepX = period === 'day' ? 72 : period === 'week' ? 56 : period === 'month' ? 48 : 54;
+  const svgHeight = 168;
+  const padTop = 14;
+  const padBottom = 28;
+  const padX = 28;
+  const plotHeight = svgHeight - padTop - padBottom;
+  const chartWidth = Math.max(300, padX * 2 + Math.max(0, chartData.length - 1) * stepX);
+
+  const lineChartHTML = chartData.length
+    ? (() => {
+        const points = chartData.map(([key, v], idx) => {
+          const x =
+            chartData.length === 1
+              ? chartWidth / 2
+              : padX + (idx * (chartWidth - padX * 2)) / (chartData.length - 1);
+          const yIncome = padTop + plotHeight - (v.income / maxValue) * plotHeight;
+          const yExpense = padTop + plotHeight - (v.expense / maxValue) * plotHeight;
+          return { key, label: labelFor(key), income: v.income, expense: v.expense, x, yIncome, yExpense };
+        });
+
+        const incomePolyline = points.map((p) => `${p.x.toFixed(1)},${p.yIncome.toFixed(1)}`).join(' ');
+        const expensePolyline = points.map((p) => `${p.x.toFixed(1)},${p.yExpense.toFixed(1)}`).join(' ');
+        const gridLines = [0, 0.5, 1]
+          .map((ratio) => {
+            const y = (padTop + plotHeight * ratio).toFixed(1);
+            return `<line x1="${padX}" y1="${y}" x2="${chartWidth - padX}" y2="${y}" stroke="var(--mt-border)" stroke-width="1" stroke-dasharray="${ratio === 1 ? 'none' : '3 3'}" />`;
+          })
+          .join('');
+
+        const incomeDots = points
+          .map(
+            (p) =>
+              `<circle cx="${p.x.toFixed(1)}" cy="${p.yIncome.toFixed(1)}" r="4" fill="var(--mt-success-text)" stroke="var(--mt-surface)" stroke-width="2"><title>${escapeHTML(p.label)} | ${escapeHTML(t('reports.income'))}: ${escapeHTML(formatCurrency(p.income))}</title></circle>`
+          )
+          .join('');
+        const expenseDots = points
+          .map(
+            (p) =>
+              `<circle cx="${p.x.toFixed(1)}" cy="${p.yExpense.toFixed(1)}" r="4" fill="var(--mt-danger-text)" stroke="var(--mt-surface)" stroke-width="2"><title>${escapeHTML(p.label)} | ${escapeHTML(t('reports.expense'))}: ${escapeHTML(formatCurrency(p.expense))}</title></circle>`
+          )
+          .join('');
+        const xLabels = points
+          .map(
+            (p) =>
+              `<text x="${p.x.toFixed(1)}" y="${svgHeight - 8}" text-anchor="middle" font-size="11" fill="var(--mt-text-muted)">${escapeHTML(p.label)}</text>`
+          )
+          .join('');
+
+        return `<svg role="img" aria-label="${escapeHTML(t('reports.incomeVsExpense'))}" width="${chartWidth}" height="${svgHeight}" viewBox="0 0 ${chartWidth} ${svgHeight}" class="block min-w-full">
+          ${gridLines}
+          ${points.length > 1 ? `<polyline fill="none" stroke="var(--mt-success-text)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${incomePolyline}" />` : ''}
+          ${points.length > 1 ? `<polyline fill="none" stroke="var(--mt-danger-text)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${expensePolyline}" />` : ''}
+          ${incomeDots}
+          ${expenseDots}
+          ${xLabels}
+        </svg>`;
+      })()
     : `<p class="text-xs mt-muted p-4">${escapeHTML(t('reports.noTransactions'))}</p>`;
 
   const cashErrorBanner = cashFetchError
@@ -1573,11 +1614,11 @@ async function renderReports() {
   const chart = `<section class="mt-card p-4 min-w-0">
     <h3 class="font-bold text-sm mt-text mb-2">${escapeHTML(t('reports.incomeVsExpense'))}</h3>
     <div class="flex gap-4 text-xs mb-2">
-      <span class="mt-success-text font-semibold">${escapeHTML(t('reports.income'))}</span>
-      <span class="mt-danger-text font-semibold">${escapeHTML(t('reports.expense'))}</span>
+      <span class="inline-flex items-center gap-1.5 mt-success-text font-semibold"><span class="inline-block w-3 h-0.5 rounded-full" style="background:var(--mt-success-text)" aria-hidden="true"></span>${escapeHTML(t('reports.income'))}</span>
+      <span class="inline-flex items-center gap-1.5 mt-danger-text font-semibold"><span class="inline-block w-3 h-0.5 rounded-full" style="background:var(--mt-danger-text)" aria-hidden="true"></span>${escapeHTML(t('reports.expense'))}</span>
     </div>
     <div class="overflow-x-auto">
-      <div class="flex items-end gap-1 min-w-full" style="width:${chartWidth}px;min-height:166px">${bars}</div>
+      <div class="min-w-full" style="min-height:168px">${lineChartHTML}</div>
     </div>
     <div class="flex justify-between text-xs mt-2 font-mono-code">
       <b class="mt-success-text">${escapeHTML(t('reports.inShort', { amount: formatCurrency(incomeTotal) }))}</b>
