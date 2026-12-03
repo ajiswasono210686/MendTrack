@@ -1454,7 +1454,7 @@
               <label for="form-manual-discount" class="text-xs font-semibold mt-text">
                 <span data-i18n="orderForm.manualDiscountPrefix">Diskon nominal tambahan (</span><span data-currency-label>Rp</span>)
               </label>
-              <input type="number" id="form-manual-discount" data-currency-input="nonneg" min="0" step="1000" value="0" class="mt-input font-mono-code text-right font-semibold" />
+              <input type="number" id="form-manual-discount" data-currency-input="nonneg" min="0" step="1000" placeholder="0" class="mt-input font-mono-code text-right font-semibold" />
             </div>
           </div>
 
@@ -1481,7 +1481,7 @@
             <label for="form-paid-amount" class="text-xs font-semibold mt-text">
               <span data-i18n="orderForm.dpLabelPrefix">Pembayaran awal / DP (</span><span data-currency-label>Rp</span>)
             </label>
-            <input type="number" id="form-paid-amount" data-currency-input="nonneg" min="0" step="1000" value="0" class="mt-input font-mono-code text-right font-semibold" />
+            <input type="number" id="form-paid-amount" data-currency-input="nonneg" min="0" step="1000" placeholder="0" class="mt-input font-mono-code text-right font-semibold" />
           </div>
 
           <div class="flex items-center justify-between text-xs pt-2 mt-seam-t">
@@ -1585,7 +1585,7 @@
               Isi sisa tagihan
             </button>
           </div>
-          <input type="number" id="pay-new-paid-input" data-currency-input="positive" min="0" step="1000" required class="mt-input font-mono-code font-bold text-base" />
+          <input type="number" id="pay-new-paid-input" data-currency-input="positive" min="0" step="1000" placeholder="0" required class="mt-input font-mono-code font-bold text-base" />
         </div>
 
         <fieldset>
@@ -1967,7 +1967,7 @@
               </div>
               <div>
                 <label for="daily-capacity-minutes" data-i18n="settings.capacityMinutes" class="block text-xs font-semibold mt-text mb-1">Menit</label>
-                <input id="daily-capacity-minutes" type="number" min="0" max="59" step="1" value="0" class="mt-input font-mono-code" />
+                <input id="daily-capacity-minutes" type="number" min="0" max="59" step="1" placeholder="0" class="mt-input font-mono-code" />
               </div>
             </div>
           </div>
@@ -2132,7 +2132,7 @@
                 </div>
                 <div>
                   <label for="service-minutes-input" data-i18n="services.minutesLabel" class="block text-xs font-semibold mt-text mb-1">Estimasi menit</label>
-                  <input id="service-minutes-input" type="number" min="0" max="59" value="0" class="mt-input font-mono-code" />
+                  <input id="service-minutes-input" type="number" min="0" max="59" placeholder="0" class="mt-input font-mono-code" />
                 </div>
               </div>
               <div>
