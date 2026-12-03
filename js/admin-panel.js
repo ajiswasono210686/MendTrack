@@ -1231,16 +1231,25 @@ function buildCatalogServiceSelectOptionsHTML(selectedValue = '') {
 function renderArchiveOrders() {
   const target = document.getElementById('archive-orders-list');
   if (!target) return;
-  const query = (document.getElementById('archive-search-input')?.value || '').trim().toLowerCase();
+  const rawQuery = (document.getElementById('archive-search-input')?.value || '').trim();
+  const query = rawQuery.toLowerCase();
+  const phoneDigits = rawQuery.replace(/\D/g, '');
+  const phoneQuery = phoneDigits.length >= 7 && /^[+\d\s().-]+$/.test(rawQuery)
+    ? normalizePhone(rawQuery)
+    : '';
   const completedOrders = allOrders.filter((order) => order.status === 'completed');
   const archived = query
     ? completedOrders.filter((order) => {
         const itemDetails = (order.order_items || [])
           .map((item) => `${item.garment_name || ''} ${item.service_type || ''}`)
           .join(' ');
-        return `${order.ticket_code || ''} ${order.customer_name || ''} ${order.customer_phone || ''} ${itemDetails}`
+        const textMatches = `${order.ticket_code || ''} ${order.customer_name || ''} ${order.customer_phone || ''} ${itemDetails}`
           .toLowerCase()
           .includes(query);
+        const phoneMatches = phoneQuery
+          ? normalizePhone(order.customer_phone || '').includes(phoneQuery)
+          : false;
+        return textMatches || phoneMatches;
       })
     : completedOrders;
   const canCreateWarranty = isAdminOrOwnerRole();
@@ -5174,6 +5183,11 @@ function renderOrdersList() {
   if (!ordersListContainer) return;
 
   const staff = isStaffRole();
+  const rawSearchQuery = adminSearchInput?.value.trim() || '';
+  const phoneDigits = rawSearchQuery.replace(/\D/g, '');
+  const phoneQuery = !staff && phoneDigits.length >= 7 && /^[+\d\s().-]+$/.test(rawSearchQuery)
+    ? normalizePhone(rawSearchQuery)
+    : '';
   const activePool = allOrders.filter((order) => order.status !== 'completed');
   const filtered = activePool.filter((order) => {
     if (workloadDateFilter && order.estimated_done_date !== workloadDateFilter) return false;
@@ -5205,7 +5219,10 @@ function renderOrdersList() {
     if (searchQuery) {
       const phoneHay = staff ? '' : order.customer_phone || '';
       const hay = `${order.ticket_code} ${order.customer_name} ${phoneHay} ${order.inbound_courier || ''} ${order.inbound_tracking || ''} ${order.outbound_courier || ''} ${order.outbound_tracking || ''}`.toLowerCase();
-      if (!hay.includes(searchQuery)) return false;
+      const phoneMatches = phoneQuery
+        ? normalizePhone(order.customer_phone || '').includes(phoneQuery)
+        : false;
+      if (!hay.includes(searchQuery) && !phoneMatches) return false;
     }
     return true;
   });
