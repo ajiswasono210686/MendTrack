@@ -2467,22 +2467,6 @@ html[data-theme="dark"] .mt-ws-chip.is-current {
   color: var(--mt-text-muted);
 }
 
-.mt-ws-assignee-select {
-  min-height: 44px;
-  width: 100%;
-  max-width: none;
-  font-size: 0.75rem;
-  padding: 0.375rem 0.625rem;
-}
-
-@media (min-width: 640px) {
-  .mt-ws-assignee-select {
-    width: auto;
-    min-width: 150px;
-    max-width: 220px;
-  }
-}
-
 /* Staff Production Detail Modal photos */
 .mt-staff-photo-grid {
   display: grid;

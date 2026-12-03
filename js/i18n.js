@@ -456,8 +456,11 @@ const DICTIONARIES = {
 
     // Archive
     'archive.completedMeta': 'Selesai · {date}',
+    'archive.searchLabel': 'Cari arsip',
+    'archive.searchPlaceholder': 'Kode tiket, nama pelanggan, atau nomor WhatsApp...',
     'archive.viewOrder': 'Lihat order',
     'archive.empty': 'Belum ada order selesai dan diambil.',
+    'archive.emptySearch': 'Tidak ada arsip yang cocok dengan pencarian.',
 
     // Customers
     'customers.heading': 'Daftar Pelanggan',
@@ -748,8 +751,8 @@ const DICTIONARIES = {
     'wa.readyBillingUnpaid': 'Sisa tagihan: *{remaining}* (pembayaran saat pengambilan).',
     'wa.readyBillingPaid': 'Status pembayaran: *Lunas*.',
     'wa.readyMessage': 'Halo Kak *{customer}*, pengerjaan order Anda di *{store}* dengan kode tiket *{ticket}* telah *Selesai dan Siap Diambil*.\n\n{billingLine}\nDetail dan foto hasil pengerjaan dapat dilihat di:\n{trackingUrl}\n\nAlamat Workshop: {address}\nJam buka: {hours}\nTerima kasih!\n\nby MendTrack',
-    'wa.newOrderMessage': '*Struk Digital - {store}*\nNo. Tiket: *{ticket}*\nPelanggan: {customer}\nTarget Selesai: {targetDate}\n\n*Detail Layanan:*\n{items}\n\nTotal: *{total}*\nDibayar: {paid}\nSisa Tagihan: *{remaining}*\n\nPantau progres dengan nomor WhatsApp terdaftar: {trackingUrl}\n\nSimpan gambar kartu QR tiket yang dilampirkan dan tunjukkan ke kasir/admin saat bertanya progres atau mengambil pesanan.\n\nJam Operasional: {hours}\nTerima kasih telah mempercayakan perawatan pakaian Anda kepada {store}.\n\nby MendTrack',
-    'wa.receiptMessage': '*Nota Digital - {store}*\nNo. Tiket: *{ticket}*\nPelanggan: {customer}\nTarget Selesai: {targetDate}\n\n*Detail Layanan:*\n{items}\n\nTotal: *{total}*\nDibayar: {paid}\nSisa Tagihan: *{remaining}*\n\nPantau status pengerjaan Anda di:\n{trackingUrl}\n\nSimpan gambar kartu QR tiket yang dilampirkan dan tunjukkan ke kasir/admin saat bertanya progres atau mengambil pesanan.\n\nAlamat: {address}\nJam buka: {hours}\n\nTerima kasih telah mempercayakan perawatan pakaian Anda di {store}.\n\nby MendTrack',
+    'wa.newOrderMessage': '*Struk Digital - {store}*\nNo. Tiket: *{ticket}*\nPelanggan: {customer}\nTarget Selesai: {targetDate}\n\n*Detail Layanan:*\n{items}\n\nTotal: *{total}*\nDibayar: {paid}\nSisa Tagihan: *{remaining}*\n\nPantau progres dengan nomor WhatsApp terdaftar di sini: {trackingUrl}\n\nJam Operasional: {hours}\nTerima kasih telah mempercayakan perawatan pakaian Anda kepada {store}.\n\nby MendTrack',
+    'wa.receiptMessage': '*Nota Digital - {store}*\nNo. Tiket: *{ticket}*\nPelanggan: {customer}\nTarget Selesai: {targetDate}\n\n*Detail Layanan:*\n{items}\n{discountDetails}Total: *{total}*\nDibayar: {paid}\nSisa Tagihan: *{remaining}*\n\nPantau status pengerjaan Anda di sini: {trackingUrl}\n\nAlamat: {address}\nJam buka: {hours}\n\nTerima kasih telah mempercayakan perawatan pakaian Anda di {store}.\n\nby MendTrack',
 
     // Store Settings Modal
     'settings.title': 'Pengaturan Toko',
@@ -1247,8 +1250,6 @@ const DICTIONARIES = {
     'workstations.nextStation': 'Sub-tahap: {station}',
     'workstations.toggleChecklistBtn': 'Sub-tahap ({done}/{total})',
     'workstations.checklistAria': 'Checklist sub-tahap proses untuk {item}',
-    'workstations.assigneeLabel': 'PIC',
-    'workstations.unassigned': 'Belum ditugaskan',
     'workstations.doneBy': 'Selesai oleh {name}',
     'workstations.stepUpdateFailed': 'Gagal memperbarui sub-tahap item: {message}',
     'workstations.noSteps': 'Tidak ada sub-tahap tambahan pada item ini.',
@@ -1392,7 +1393,7 @@ const DICTIONARIES = {
     'voucher.invalidValue': 'Nilai potongan harus lebih dari 0 (maksimal 100 untuk persentase).',
     'voucher.duplicateCode': 'Kode voucher tersebut sudah digunakan di workshop ini. Silakan buat kode lain.',
     'voucher.saveFailed': 'Gagal menyimpan voucher: {message}',
-    'voucher.waShareMessage': 'Halo {customer}! Terima kasih telah menjadi pelanggan setia {store}.\n\nIni voucher spesial {discount} (1x pakai) untuk order Anda berikutnya:\nKode Voucher: *{code}*\nBerlaku hingga: {expiry}\n\nTunjukkan kode ini saat order berikutnya. Portal workshop: {trackingUrl}',
+    'voucher.waShareMessage': 'Halo {customer}! Terima kasih telah menjadi pelanggan setia {store}.\n\nIni voucher spesial {discount} (1x pakai) untuk order Anda berikutnya:\nKode Voucher: *{code}*\nBerlaku hingga: {expiry}\n\nTunjukkan kode ini saat order berikutnya.',
     'voucher.listHeading': 'Daftar Voucher Workshop',
     'voucher.listDesc': 'Pantau semua voucher aktif, terpakai, kedaluwarsa, atau dicabut. Buka kartu kapan saja untuk cetak, unduh PNG, atau kirim ulang.',
     'voucher.listEmpty': 'Belum ada voucher yang dibuat untuk workshop ini.',
@@ -1498,13 +1499,6 @@ const DICTIONARIES = {
     'billing.checkoutManualDesc': 'Tidak memiliki kartu internasional atau PayPal? Anda dapat membayar transfer lokal ({amount}) dan admin MendTrack akan mengaktifkan Pro secara manual untuk workshop ini.',
     'billing.checkoutManualWaBtn': 'Konfirmasi Pembayaran Manual via WhatsApp',
     'billing.checkoutManualWaMsg': 'Halo MendTrack, saya ingin mengaktifkan langganan MendTrack Pro ({cycle}) untuk workshop *{name}* (slug: {slug}).',
-    'billing.localIdrHeading': 'Pembayaran lokal Indonesia (Transfer Bank / QRIS)',
-    'billing.localIdrDesc': 'Tanpa kartu kredit? Tersedia pembayaran langsung via Transfer Bank atau QRIS ({monthly}/bulan atau {yearly}/tahun). Setelah konfirmasi, akses Pro langsung diaktifkan dan invoice tercatat resmi di akun Anda.',
-    'billing.localIdrWaBtn': 'Konfirmasi via WhatsApp',
-    'billing.localIdrEmailBtn': 'Konfirmasi via Email',
-    'billing.localIdrContactBtn': 'Halaman Kontak',
-    'billing.localIdrMailSubject': 'Aktivasi MendTrack Pro Lokal (Transfer/QRIS) - {name}',
-    'billing.localIdrMailBody': 'Halo Tim MendTrack,\n\nSaya ingin mengaktifkan MendTrack Pro melalui Transfer Bank / QRIS.\n\nNama Workshop: {name}\nSlug: /t/{slug}\nPilihan Paket: Bulanan ({monthly}) / Tahunan ({yearly})\n\nMohon info nomor rekening atau QRIS untuk pembayaran. Terima kasih.',
     'billing.globalHelpPrefix': 'Butuh invoice khusus atau bantuan langsung? ',
     'billing.globalHelpLink': 'Hubungi tim dukungan',
     'billing.licenseHeading': 'Sudah beli di Gumroad? Masukkan License Key',
@@ -2523,8 +2517,11 @@ const DICTIONARIES = {
 
     // Archive
     'archive.completedMeta': 'Completed · {date}',
+    'archive.searchLabel': 'Search archive',
+    'archive.searchPlaceholder': 'Ticket code, customer name, or WhatsApp number...',
     'archive.viewOrder': 'View order',
     'archive.empty': 'No completed orders yet.',
+    'archive.emptySearch': 'No archived orders match your search.',
 
     // Customers
     'customers.heading': 'Customer Directory',
@@ -2815,8 +2812,8 @@ const DICTIONARIES = {
     'wa.readyBillingUnpaid': 'Remaining balance: *{remaining}* (payable upon pickup).',
     'wa.readyBillingPaid': 'Payment status: *Paid*.',
     'wa.readyMessage': 'Hello *{customer}*, your order at *{store}* (Ticket *{ticket}*) is now *Complete and Ready for Pickup*.\n\n{billingLine}\nView order details and photos at:\n{trackingUrl}\n\nWorkshop Address: {address}\nOpening Hours: {hours}\nThank you!\n\nby MendTrack',
-    'wa.newOrderMessage': '*Digital Receipt - {store}*\nTicket No.: *{ticket}*\nCustomer: {customer}\nEst. Ready: {targetDate}\n\n*Service Details:*\n{items}\n\nTotal: *{total}*\nPaid: {paid}\nRemaining Balance: *{remaining}*\n\nTrack progress with your registered WhatsApp number: {trackingUrl}\n\nSave the attached QR ticket card image and show it to our staff when checking progress or picking up your order.\n\nOpening Hours: {hours}\nThank you for trusting {store} with your garments.\n\nby MendTrack',
-    'wa.receiptMessage': '*Digital Receipt - {store}*\nTicket No.: *{ticket}*\nCustomer: {customer}\nEst. Ready: {targetDate}\n\n*Service Details:*\n{items}\n\nTotal: *{total}*\nPaid: {paid}\nRemaining Balance: *{remaining}*\n\nTrack your order progress at:\n{trackingUrl}\n\nSave the attached QR ticket card image and show it to our staff when checking progress or picking up your order.\n\nAddress: {address}\nOpening Hours: {hours}\n\nThank you for trusting {store} with your garments.\n\nby MendTrack',
+    'wa.newOrderMessage': '*Digital Receipt - {store}*\nTicket No.: *{ticket}*\nCustomer: {customer}\nEst. Ready: {targetDate}\n\n*Service Details:*\n{items}\n\nTotal: *{total}*\nPaid: {paid}\nRemaining Balance: *{remaining}*\n\nTrack progress with your registered WhatsApp number here: {trackingUrl}\n\nOpening Hours: {hours}\nThank you for trusting {store} with your garments.\n\nby MendTrack',
+    'wa.receiptMessage': '*Digital Receipt - {store}*\nTicket No.: *{ticket}*\nCustomer: {customer}\nEst. Ready: {targetDate}\n\n*Service Details:*\n{items}\n{discountDetails}Total: *{total}*\nPaid: {paid}\nRemaining Balance: *{remaining}*\n\nTrack your order progress here: {trackingUrl}\n\nAddress: {address}\nOpening Hours: {hours}\n\nThank you for trusting {store} with your garments.\n\nby MendTrack',
 
     // Store Settings Modal
     'settings.title': 'Store Settings',
@@ -3314,8 +3311,6 @@ const DICTIONARIES = {
     'workstations.nextStation': 'Sub-task: {station}',
     'workstations.toggleChecklistBtn': 'Sub-tasks ({done}/{total})',
     'workstations.checklistAria': 'Process sub-task checklist for {item}',
-    'workstations.assigneeLabel': 'Assignee',
-    'workstations.unassigned': 'Unassigned',
     'workstations.doneBy': 'Done by {name}',
     'workstations.stepUpdateFailed': 'Failed to update item sub-task: {message}',
     'workstations.noSteps': 'No extra sub-tasks on this item.',
@@ -3459,7 +3454,7 @@ const DICTIONARIES = {
     'voucher.invalidValue': 'Discount value must be greater than 0 (maximum 100 for percentage).',
     'voucher.duplicateCode': 'That voucher code already exists in this workshop. Please use another code.',
     'voucher.saveFailed': 'Failed to save voucher: {message}',
-    'voucher.waShareMessage': 'Hi {customer}! Thank you for being a loyal customer of {store}.\n\nHere is a special {discount} single-use voucher for your next order:\nVoucher Code: *{code}*\nValid until: {expiry}\n\nMention this code on your next order. Workshop portal: {trackingUrl}',
+    'voucher.waShareMessage': 'Hi {customer}! Thank you for being a loyal customer of {store}.\n\nHere is a special {discount} single-use voucher for your next order:\nVoucher Code: *{code}*\nValid until: {expiry}\n\nMention this code on your next order.',
     'voucher.listHeading': 'Workshop Vouchers',
     'voucher.listDesc': 'Track all active, used, expired, or revoked vouchers. Open any card anytime to print, download PNG, or resend.',
     'voucher.listEmpty': 'No vouchers have been created for this workshop yet.',
@@ -3565,13 +3560,6 @@ const DICTIONARIES = {
     'billing.checkoutManualDesc': 'Prefer local transfer instead of card or PayPal? Arrange manual payment ({amount}) and the MendTrack team will activate Pro directly for your workshop.',
     'billing.checkoutManualWaBtn': 'Confirm Manual Payment via WhatsApp',
     'billing.checkoutManualWaMsg': 'Hi MendTrack, I would like to activate MendTrack Pro ({cycle}) for workshop *{name}* (slug: {slug}).',
-    'billing.localIdrHeading': 'Indonesian local payment (Bank Transfer / QRIS)',
-    'billing.localIdrDesc': 'No international card? Pay directly via Indonesian Bank Transfer or QRIS ({monthly}/month or {yearly}/year). Once confirmed, Pro activates immediately and your official invoice appears below.',
-    'billing.localIdrWaBtn': 'Confirm via WhatsApp',
-    'billing.localIdrEmailBtn': 'Confirm via Email',
-    'billing.localIdrContactBtn': 'Contact Page',
-    'billing.localIdrMailSubject': 'MendTrack Pro Local Activation (Transfer/QRIS) - {name}',
-    'billing.localIdrMailBody': 'Hi MendTrack Team,\n\nI would like to activate MendTrack Pro via Indonesian Bank Transfer / QRIS.\n\nWorkshop Name: {name}\nSlug: /t/{slug}\nPlan Choice: Monthly ({monthly}) / Yearly ({yearly})\n\nPlease share the bank account or QRIS details. Thank you.',
     'billing.globalHelpPrefix': 'Need a custom invoice or direct assistance? ',
     'billing.globalHelpLink': 'Contact support',
     'billing.licenseHeading': 'Already purchased on Gumroad? Enter License Key',

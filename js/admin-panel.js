@@ -1231,7 +1231,18 @@ function buildCatalogServiceSelectOptionsHTML(selectedValue = '') {
 function renderArchiveOrders() {
   const target = document.getElementById('archive-orders-list');
   if (!target) return;
-  const archived = allOrders.filter((order) => order.status === 'completed');
+  const query = (document.getElementById('archive-search-input')?.value || '').trim().toLowerCase();
+  const completedOrders = allOrders.filter((order) => order.status === 'completed');
+  const archived = query
+    ? completedOrders.filter((order) => {
+        const itemDetails = (order.order_items || [])
+          .map((item) => `${item.garment_name || ''} ${item.service_type || ''}`)
+          .join(' ');
+        return `${order.ticket_code || ''} ${order.customer_name || ''} ${order.customer_phone || ''} ${itemDetails}`
+          .toLowerCase()
+          .includes(query);
+      })
+    : completedOrders;
   const canCreateWarranty = isAdminOrOwnerRole();
   const canDelete = canDeleteOrders();
   target.innerHTML = archived.length
@@ -1274,7 +1285,7 @@ function renderArchiveOrders() {
           </article>`;
         })
         .join('')
-    : `<div class="mt-card p-8 text-center text-sm mt-muted">${escapeHTML(t('archive.empty'))}</div>`;
+    : `<div class="mt-card p-8 text-center text-sm mt-muted">${escapeHTML(t(query ? 'archive.emptySearch' : 'archive.empty'))}</div>`;
   if (window.lucide) window.lucide.createIcons();
 }
 
@@ -3231,6 +3242,7 @@ function bindGlobalEvents() {
   document.getElementById('cash-form')?.addEventListener('submit', submitCashForm);
   document.getElementById('sidebar-new-order-btn')?.addEventListener('click', () => openOrderModal(null));
   document.getElementById('mobile-dock-new-order')?.addEventListener('click', () => openOrderModal(null));
+  document.getElementById('archive-search-input')?.addEventListener('input', debounce(renderArchiveOrders, 200));
   document.getElementById('archive-orders-list')?.addEventListener('click', async (event) => {
     const warrantyBtn = event.target.closest('[data-warranty-claim]');
     if (warrantyBtn) {
@@ -5502,18 +5514,6 @@ function bindCardActionListeners() {
       const stepId = btn.getAttribute('data-ws-step-toggle');
       const nextDone = btn.getAttribute('data-next-done') === 'true';
       handleWorkstationStepUpdate(stepId, { is_done: nextDone }, btn);
-    });
-  });
-
-  ordersListContainer.querySelectorAll('[data-ws-step-assignee]').forEach((select) => {
-    select.addEventListener('change', () => {
-      const stepId = select.getAttribute('data-ws-step-assignee');
-      const val = select.value || '';
-      handleWorkstationStepUpdate(
-        stepId,
-        val ? { assigned_to: val } : { clear_assignee: true },
-        select
-      );
     });
   });
 
@@ -7885,12 +7885,23 @@ function buildReceiptWhatsAppUrl(order) {
     .map((it, idx) => `${idx + 1}. ${it.garment_name} (${it.service_type}) - ${formatCurrency(it.price)}`)
     .join('\n');
 
+  const discountAmount = Math.max(0, Number(order.discount_amount || 0));
+  const itemsSubtotal = items.reduce((sum, it) => sum + Number(it.price || 0), 0);
+  const discountDetails = discountAmount > 0 || order.voucher_code
+    ? `${t('wa.discountLine', {
+        subtotal: formatCurrency(itemsSubtotal > 0 ? itemsSubtotal : total + discountAmount),
+        codePart: order.voucher_code ? ` (${order.voucher_code})` : '',
+        discount: formatCurrency(discountAmount),
+      })}\n`
+    : '';
+
   let receiptText = t('wa.receiptMessage', {
     store: workshopSettings.NAME,
     ticket: order.ticket_code,
     customer: order.customer_name,
     targetDate: formatDateID(order.estimated_done_date),
     items: itemLines,
+    discountDetails,
     total: formatCurrency(total),
     paid: formatCurrency(paid),
     remaining: formatCurrency(remaining),
@@ -7900,19 +7911,7 @@ function buildReceiptWhatsAppUrl(order) {
   });
 
   const extraLines = [];
-  const discountAmount = Math.max(0, Number(order.discount_amount || 0));
-  const itemsSubtotal = items.reduce((sum, it) => sum + Number(it.price || 0), 0);
   if (order.is_warranty) extraLines.push(t('wa.warrantyLine'));
-  if (discountAmount > 0) {
-    const codePart = order.voucher_code ? ` (${order.voucher_code})` : '';
-    extraLines.push(
-      t('wa.discountLine', {
-        subtotal: formatCurrency(itemsSubtotal > 0 ? itemsSubtotal : total + discountAmount),
-        codePart,
-        discount: formatCurrency(discountAmount),
-      })
-    );
-  }
   if (order.order_type === 'mail_in') {
     extraLines.push(t('wa.mailInLineType'));
     const inboundVal = [order.inbound_courier, order.inbound_tracking].filter(Boolean).join(' - ');
@@ -8833,8 +8832,6 @@ function renderItemWorkstationStepsHTML(item) {
     return `<p class="text-xs mt-muted">${escapeHTML(t('workstations.noSteps'))}</p>`;
   }
 
-  const canAssign = isAdminOrOwnerRole();
-  const activeMembers = tenantStaffLabels.filter((m) => m.is_active);
   const doneCount = steps.filter((s) => s.is_done).length;
   const firstPendingIdx = steps.findIndex((s) => !s.is_done);
 
@@ -8857,31 +8854,10 @@ function renderItemWorkstationStepsHTML(item) {
       <div class="mt-ws-step-list">
         ${steps
           .map((step) => {
-            const assignedName = getStaffDisplayName(step.assigned_to);
             const completedName = getStaffDisplayName(step.completed_by);
             const subline = step.is_done && completedName
               ? t('workstations.doneBy', { name: completedName })
-              : !canAssign && assignedName
-                ? `${t('workstations.assigneeLabel')}: ${assignedName}`
-                : '';
-
-            const assigneeControl = canAssign
-              ? `<select data-ws-step-assignee="${escapeHTML(step.id)}" aria-label="${escapeHTML(
-                  `${t('workstations.assigneeLabel')} ${step.station_name}`
-                )}" class="mt-select mt-ws-assignee-select">
-                  <option value="">${escapeHTML(t('workstations.unassigned'))}</option>
-                  ${activeMembers
-                    .map(
-                      (m) =>
-                        `<option value="${escapeHTML(m.user_id)}"${m.user_id === step.assigned_to ? ' selected' : ''}>${escapeHTML(
-                          m.display_name
-                        )} (${escapeHTML(getRoleMeta(m.role).label)})</option>`
-                    )
-                    .join('')}
-                </select>`
-              : assignedName
-                ? `<span class="mt-badge mt-badge-walk_in text-xs">${escapeHTML(t('workstations.assigneeLabel'))}: ${escapeHTML(assignedName)}</span>`
-                : '';
+              : '';
 
             return `<div class="mt-ws-step-row">
               <button type="button" data-ws-step-toggle="${escapeHTML(step.id)}" data-next-done="${step.is_done ? 'false' : 'true'}" aria-pressed="${step.is_done ? 'true' : 'false'}" class="mt-ws-step-toggle ${step.is_done ? 'is-done' : ''}">
@@ -8891,7 +8867,6 @@ function renderItemWorkstationStepsHTML(item) {
                   ${subline ? `<span class="block text-xs mt-font-normal mt-muted">${escapeHTML(subline)}</span>` : ''}
                 </span>
               </button>
-              ${assigneeControl}
             </div>`;
           })
           .join('')}
@@ -10411,7 +10386,6 @@ async function handleVoucherShareWa() {
     discount: p.discountShort,
     code: currentVoucherModalRecord.code,
     expiry: p.expiryLabel,
-    trackingUrl: p.trackingUrl,
   });
 
   try {
@@ -10797,59 +10771,6 @@ function renderBillingPage() {
   }
   if (priceYearlyEl) {
     priceYearlyEl.textContent = `$${Number(plan.price_usd_yearly ?? 90)}`;
-  }
-
-  // Conditional Indonesian local payment (Transfer Bank / QRIS) vs clean global support line
-  const localIdrBox = document.getElementById('billing-local-idr-box');
-  const localIdrDesc = document.getElementById('billing-local-idr-desc');
-  const localWaLink = document.getElementById('billing-local-wa-link');
-  const localEmailLink = document.getElementById('billing-local-email-link');
-  const globalHelpNote = document.getElementById('billing-global-help-note');
-  const activeCurr = String(activeTenant?.currency || getCurrency() || 'IDR').toUpperCase();
-  const showLocalIdr = activeCurr === 'IDR' || getLocale() === 'id';
-
-  if (localIdrBox) {
-    localIdrBox.classList.toggle('hidden', !showLocalIdr);
-  }
-  if (globalHelpNote) {
-    globalHelpNote.classList.toggle('hidden', showLocalIdr);
-  }
-  if (showLocalIdr) {
-    const idrMonthly = formatBillingCurrency(Number(plan.price_idr_monthly ?? 145000), 'IDR');
-    const idrYearly = formatBillingCurrency(Number(plan.price_idr_yearly ?? 1450000), 'IDR');
-    const storeName = activeTenant?.name || workshopSettings.NAME || 'Workshop';
-    const storeSlug = activeTenant?.slug || '-';
-    if (localIdrDesc) {
-      localIdrDesc.textContent = t('billing.localIdrDesc', {
-        monthly: idrMonthly,
-        yearly: idrYearly,
-      });
-    }
-    const supportEmail = String(SITE_CONFIG.SUPPORT_EMAIL || '').trim();
-    if (localEmailLink && supportEmail) {
-      const subject = t('billing.localIdrMailSubject', { name: storeName, slug: storeSlug });
-      const body = t('billing.localIdrMailBody', {
-        name: storeName,
-        slug: storeSlug,
-        monthly: idrMonthly,
-        yearly: idrYearly,
-      });
-      localEmailLink.href = `mailto:${supportEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-    }
-    const supportWa = String(SITE_CONFIG.SUPPORT_WHATSAPP || '').replace(/\D+/g, '');
-    if (localWaLink) {
-      if (supportWa.length >= 8) {
-        const waMsg = t('billing.checkoutManualWaMsg', {
-          cycle: `${idrMonthly} / ${idrYearly}`,
-          name: storeName,
-          slug: storeSlug,
-        });
-        localWaLink.href = buildWhatsAppLink(supportWa, waMsg);
-        localWaLink.classList.remove('hidden');
-      } else {
-        localWaLink.classList.add('hidden');
-      }
-    }
   }
 
   // Invoice history table
