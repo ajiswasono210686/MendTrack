@@ -1280,10 +1280,35 @@
         </button>
       </div>
 
-      <form id="order-crud-form" class="p-5 space-y-5">
+      <form id="order-crud-form" novalidate class="p-5 space-y-5">
         <input type="hidden" id="form-order-id" />
         <input type="hidden" id="form-is-warranty" value="0" />
         <input type="hidden" id="form-warranty-source-order-id" />
+
+        <nav id="order-form-stepper" class="mt-order-stepper" data-i18n-aria-label="orderForm.stepperAria" aria-label="Tahapan pengisian order">
+          <ol class="mt-order-stepper-list">
+            <li class="mt-order-stepper-item">
+              <button type="button" class="mt-order-step-btn is-active" data-order-step-tab="1" aria-current="step">
+                <span class="mt-order-step-num" aria-hidden="true">1</span>
+                <span class="mt-order-step-label" data-i18n="orderForm.step1Label">Info Order</span>
+              </button>
+            </li>
+            <li class="mt-order-stepper-item">
+              <button type="button" class="mt-order-step-btn" data-order-step-tab="2">
+                <span class="mt-order-step-num" aria-hidden="true">2</span>
+                <span class="mt-order-step-label" data-i18n="orderForm.step2Label">Item &amp; Layanan</span>
+              </button>
+            </li>
+            <li class="mt-order-stepper-item">
+              <button type="button" class="mt-order-step-btn" data-order-step-tab="3">
+                <span class="mt-order-step-num" aria-hidden="true">3</span>
+                <span class="mt-order-step-label" data-i18n="orderForm.step3Label">Pembayaran</span>
+              </button>
+            </li>
+          </ol>
+        </nav>
+
+        <div id="order-step-error" role="alert" aria-live="assertive" class="hidden mt-order-step-error text-xs font-medium"></div>
 
         <div id="form-warranty-banner" class="hidden mt-warranty-banner space-y-1 text-xs">
           <p class="font-bold flex items-center gap-1.5">
@@ -1293,6 +1318,7 @@
           <p id="form-warranty-banner-desc"></p>
         </div>
 
+        <section data-order-step="1" class="space-y-5">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           <div>
             <label for="form-ticket-code" data-i18n="orderForm.ticketLabel" class="block text-xs font-semibold mt-text mb-1 mt-label-locked">Kode tiket</label>
@@ -1416,9 +1442,10 @@
           <label for="form-notes" data-i18n="orderForm.notesLabel" class="block text-xs font-semibold mt-text mb-1">Catatan umum workshop</label>
           <textarea id="form-notes" rows="2" data-i18n-placeholder="orderForm.notesPlaceholder" placeholder="Catatan benang, preferensi fitting, atau instruksi khusus..." class="mt-textarea"></textarea>
         </div>
+        </section>
 
-        <div class="pt-3 mt-seam-t">
-          <div class="flex items-center justify-between gap-2 mb-3">
+        <section data-order-step="2" class="hidden space-y-3.5">
+          <div class="flex items-center justify-between gap-2">
             <h3 data-i18n="orderForm.itemsHeading" class="text-sm font-bold mt-text">Daftar item pakaian &amp; layanan *</h3>
             <button type="button" id="add-item-row-btn" class="mt-btn mt-btn-secondary text-xs">
               <i data-lucide="plus" class="w-4 h-4" aria-hidden="true"></i>
@@ -1426,8 +1453,9 @@
             </button>
           </div>
           <div id="form-items-container" class="space-y-3.5"></div>
-        </div>
+        </section>
 
+        <section data-order-step="3" class="hidden space-y-4">
         <div class="mt-card-muted p-4 space-y-3">
           <div id="form-voucher-discount-wrap" class="space-y-2 pb-3 mt-seam-b">
             <label for="form-voucher-code" data-i18n="orderForm.voucherLabel" class="block text-xs font-semibold mt-text">Kode voucher (opsional)</label>
@@ -1489,15 +1517,26 @@
             <span id="form-remaining-preview" class="font-mono-code font-bold mt-accent">Rp 0</span>
           </div>
         </div>
+        </section>
 
-        <div class="flex flex-wrap items-center justify-end gap-2.5 pt-2">
+        <div class="mt-order-step-footer flex flex-wrap items-center justify-between gap-2.5 pt-3 mt-seam-t">
           <button type="button" id="cancel-order-modal-btn" data-i18n="common.cancel" class="mt-btn mt-btn-secondary">
             Batal
           </button>
-          <button type="submit" id="save-order-submit-btn" class="mt-btn mt-btn-primary">
-            <i data-lucide="check" class="w-4 h-4" aria-hidden="true"></i>
-            <span data-i18n="orderForm.saveBtn">Simpan Order</span>
-          </button>
+          <div class="flex flex-wrap items-center justify-end gap-2.5">
+            <button type="button" id="order-step-prev-btn" class="hidden mt-btn mt-btn-secondary">
+              <i data-lucide="chevron-left" class="w-4 h-4" aria-hidden="true"></i>
+              <span data-i18n="orderForm.prevStepBtn">Sebelumnya</span>
+            </button>
+            <button type="button" id="order-step-next-btn" class="mt-btn mt-btn-primary">
+              <span data-i18n="orderForm.nextStepBtn">Lanjut</span>
+              <i data-lucide="chevron-right" class="w-4 h-4" aria-hidden="true"></i>
+            </button>
+            <button type="submit" id="save-order-submit-btn" class="hidden mt-btn mt-btn-primary">
+              <i data-lucide="check" class="w-4 h-4" aria-hidden="true"></i>
+              <span data-i18n="orderForm.saveBtn">Simpan Order</span>
+            </button>
+          </div>
         </div>
       </form>
     </div>

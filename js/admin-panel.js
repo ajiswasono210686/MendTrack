@@ -1088,6 +1088,12 @@ const orderCrudForm = document.getElementById('order-crud-form');
 const openNewOrderBtn = document.getElementById('open-new-order-btn');
 const closeOrderModalBtn = document.getElementById('close-order-modal-btn');
 const cancelOrderModalBtn = document.getElementById('cancel-order-modal-btn');
+const orderStepPrevBtn = document.getElementById('order-step-prev-btn');
+const orderStepNextBtn = document.getElementById('order-step-next-btn');
+const saveOrderSubmitBtn = document.getElementById('save-order-submit-btn');
+const orderStepErrorEl = document.getElementById('order-step-error');
+const orderFormStepper = document.getElementById('order-form-stepper');
+let currentOrderFormStep = 1;
 const addItemRowBtn = document.getElementById('add-item-row-btn');
 const formItemsContainer = document.getElementById('form-items-container');
 const formPaidAmountInput = document.getElementById('form-paid-amount');
@@ -4097,6 +4103,14 @@ function bindGlobalEvents() {
   });
   closeOrderModalBtn?.addEventListener('click', closeOrderModal);
   cancelOrderModalBtn?.addEventListener('click', closeOrderModal);
+  orderStepPrevBtn?.addEventListener('click', () => goToOrderFormStep(currentOrderFormStep - 1));
+  orderStepNextBtn?.addEventListener('click', () => goToOrderFormStep(currentOrderFormStep + 1));
+  orderFormStepper?.addEventListener('click', (e) => {
+    const tabBtn = e.target.closest('[data-order-step-tab]');
+    if (!tabBtn) return;
+    const targetStep = Number(tabBtn.dataset.orderStepTab);
+    if (targetStep >= 1 && targetStep <= 3) goToOrderFormStep(targetStep);
+  });
   orderFormModal?.addEventListener('click', (e) => {
     if (e.target === orderFormModal) closeOrderModal();
   });
@@ -4113,7 +4127,20 @@ function bindGlobalEvents() {
   });
 
   orderCrudForm?.addEventListener('input', () => {
+    setOrderStepError('');
     triggerAutoSaveDraft();
+  });
+  orderCrudForm?.addEventListener('keydown', (e) => {
+    if (
+      e.key === 'Enter' &&
+      currentOrderFormStep < 3 &&
+      e.target?.tagName === 'INPUT' &&
+      e.target.type !== 'submit' &&
+      e.target.type !== 'button'
+    ) {
+      e.preventDefault();
+      goToOrderFormStep(currentOrderFormStep + 1);
+    }
   });
   orderCrudForm?.addEventListener('change', (event) => {
     if (event.target.name === 'order_type') {
@@ -6907,6 +6934,7 @@ async function openOrderModal(existingOrder = null, draftOverride = null) {
   syncOrderVoucherControls();
   syncCurrencyInputs(orderFormModal);
   syncOrderWarrantyUI();
+  setOrderFormStep(1, { focus: false });
   const customerLookupStatus = document.getElementById('customer-lookup-status');
   if (customerLookupStatus) {
     customerLookupStatus.textContent = t('orderForm.lookupPrompt');
@@ -6919,6 +6947,173 @@ async function openOrderModal(existingOrder = null, draftOverride = null) {
   if (document.getElementById('form-customer-phone')?.value.trim()) {
     checkCustomerPhoneInForm();
   }
+}
+
+function setOrderStepError(message) {
+  if (!orderStepErrorEl) return;
+  if (!message) {
+    orderStepErrorEl.textContent = '';
+    orderStepErrorEl.classList.add('hidden');
+    return;
+  }
+  orderStepErrorEl.textContent = message;
+  orderStepErrorEl.classList.remove('hidden');
+}
+
+function validateOrderFormStep(step) {
+  if (step === 1) {
+    const estimatedDateInput = document.getElementById('form-estimated-date');
+    const estimatedDate = estimatedDateInput?.value.trim() || '';
+    if (!estimatedDate || !parseLocalDateKey(estimatedDate)) {
+      showEstimatedDateError(t('orderForm.deadlineRequired'));
+      setOrderStepError(t('orderForm.deadlineRequired'));
+      estimatedDateInput?.scrollIntoView({ block: 'center' });
+      estimatedDateInput?.focus();
+      return false;
+    }
+    clearEstimatedDateError();
+
+    const nameInput = document.getElementById('form-customer-name');
+    if (!nameInput?.value.trim()) {
+      setOrderStepError(t('customers.nameRequired'));
+      nameInput?.focus();
+      return false;
+    }
+
+    const phoneInput = document.getElementById('form-customer-phone');
+    const normalizedPhone = normalizePhone(phoneInput?.value || '');
+    if (!normalizedPhone || normalizedPhone.length < 10) {
+      setOrderStepError(t('orderForm.phoneInvalid'));
+      phoneInput?.focus();
+      return false;
+    }
+
+    const emailInput = document.getElementById('form-customer-email');
+    const customerEmail = normalizeOptionalEmail(emailInput?.value || '');
+    if (customerEmail && !isValidEmailFormat(customerEmail)) {
+      setOrderStepError(t('customers.emailInvalid'));
+      emailInput?.focus();
+      return false;
+    }
+  } else if (step === 2) {
+    const itemRows = Array.from(formItemsContainer?.querySelectorAll('.item-row') || []);
+    if (!itemRows.length) {
+      setOrderStepError(t('orderForm.minOneItem'));
+      addItemRowBtn?.focus();
+      return false;
+    }
+    for (const row of itemRows) {
+      const garmentInput = row.querySelector('[data-field="garment_name"]');
+      const serviceInput = row.querySelector('[data-field="service_type"]');
+      const priceInput = row.querySelector('[data-field="price"]');
+      if (!garmentInput?.value.trim()) {
+        setOrderStepError(t('orderForm.garmentRequired'));
+        garmentInput?.focus();
+        return false;
+      }
+      if (!serviceInput?.value.trim()) {
+        setOrderStepError(t('orderForm.serviceRequired'));
+        serviceInput?.focus();
+        return false;
+      }
+      const price = roundCurrencyAmount(Number(priceInput?.value || 0));
+      if (!Number.isFinite(price) || price < 0) {
+        setOrderStepError(t('orderForm.priceInvalid'));
+        priceInput?.focus();
+        return false;
+      }
+    }
+  } else if (step === 3) {
+    const paidInput = document.getElementById('form-paid-amount');
+    const paidAmount = roundCurrencyAmount(Number(paidInput?.value || 0));
+    if (!Number.isFinite(paidAmount) || paidAmount < 0) {
+      setOrderStepError(t('orderForm.dpInvalid'));
+      paidInput?.focus();
+      return false;
+    }
+  }
+
+  setOrderStepError('');
+  return true;
+}
+
+function setOrderFormStep(step, { focus = true } = {}) {
+  const nextStep = Math.min(3, Math.max(1, Number(step) || 1));
+  currentOrderFormStep = nextStep;
+  closeOrderDatePicker();
+  setOrderStepError('');
+
+  orderCrudForm?.querySelectorAll('[data-order-step]').forEach((section) => {
+    const sectionStep = Number(section.dataset.orderStep);
+    section.classList.toggle('hidden', sectionStep !== nextStep);
+  });
+
+  orderFormStepper?.querySelectorAll('[data-order-step-tab]').forEach((btn) => {
+    const tabStep = Number(btn.dataset.orderStepTab);
+    const isActive = tabStep === nextStep;
+    const isComplete = tabStep < nextStep;
+    btn.classList.toggle('is-active', isActive);
+    btn.classList.toggle('is-complete', isComplete);
+    if (isActive) btn.setAttribute('aria-current', 'step');
+    else btn.removeAttribute('aria-current');
+
+    const numEl = btn.querySelector('.mt-order-step-num');
+    if (numEl) numEl.textContent = isComplete ? '✓' : String(tabStep);
+
+    const labelText = btn.querySelector('.mt-order-step-label')?.textContent?.trim() || '';
+    if (isComplete && labelText) {
+      btn.setAttribute('aria-label', `${tabStep}. ${labelText} (${t('orderForm.stepDoneSuffix')})`);
+    } else {
+      btn.removeAttribute('aria-label');
+    }
+  });
+
+  orderStepPrevBtn?.classList.toggle('hidden', nextStep === 1);
+  orderStepNextBtn?.classList.toggle('hidden', nextStep === 3);
+  saveOrderSubmitBtn?.classList.toggle('hidden', nextStep !== 3);
+
+  if (nextStep === 3) {
+    recalculateFormTotals();
+  }
+
+  if (orderFormModal) orderFormModal.scrollTop = 0;
+
+  if (focus) {
+    if (nextStep === 1) {
+      document.getElementById('form-customer-name')?.focus();
+    } else if (nextStep === 2) {
+      const garmentInputs = Array.from(formItemsContainer?.querySelectorAll('[data-field="garment_name"]') || []);
+      const firstEmpty = garmentInputs.find((el) => !el.value.trim());
+      (firstEmpty || garmentInputs[0] || addItemRowBtn)?.focus();
+    } else if (nextStep === 3) {
+      const voucherWrap = document.getElementById('form-voucher-discount-wrap');
+      const voucherInput = document.getElementById('form-voucher-code');
+      if (voucherWrap && !voucherWrap.classList.contains('hidden') && voucherInput && !voucherInput.disabled) {
+        voucherInput.focus();
+      } else {
+        formPaidAmountInput?.focus();
+      }
+    }
+  }
+}
+
+function goToOrderFormStep(targetStep) {
+  const clamped = Math.min(3, Math.max(1, Number(targetStep) || 1));
+  if (clamped === currentOrderFormStep) return;
+  if (clamped < currentOrderFormStep) {
+    setOrderFormStep(clamped);
+    return;
+  }
+  for (let s = currentOrderFormStep; s < clamped; s += 1) {
+    if (!validateOrderFormStep(s)) {
+      if (s !== currentOrderFormStep) {
+        setOrderFormStep(s, { focus: false });
+        validateOrderFormStep(s);
+      }
+      return;
+    }
+  }
+  setOrderFormStep(clamped);
 }
 
 async function signGarmentPhotoPaths(paths) {
@@ -6993,16 +7188,16 @@ function appendItemRow(itemData = {}, signedUrlMap = {}) {
       <div>
         <label for="item-specs-${uid}" class="block text-xs font-semibold mt-text mb-1">${escapeHTML(t('orderForm.specsLabel'))}</label>
         <input id="item-specs-${uid}" type="text" data-field="measurement_specs" value="${escapeHTML(specsString)}" placeholder="${escapeHTML(t('orderForm.specsPlaceholder'))}" class="mt-input text-xs" />
-        <div class="mt-2 flex flex-wrap items-center gap-2">
+        <div class="mt-2 flex items-center gap-2">
           <button
             type="button"
             data-toggle-saved-measurements
             aria-expanded="false"
             aria-controls="item-saved-meas-picker-${uid}"
-            class="mt-saved-meas-trigger"
+            class="mt-saved-meas-trigger min-w-0"
           >
             <i data-lucide="ruler" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
-            <span data-saved-meas-btn-label>${escapeHTML(getSavedMeasurementsButtonText())}</span>
+            <span data-saved-meas-btn-label class="truncate">${escapeHTML(getSavedMeasurementsButtonText())}</span>
           </button>
           <button
             type="button"
@@ -7361,14 +7556,23 @@ async function checkCustomerPhoneInForm() {
 
 async function handleSaveOrderSubmit(e) {
   e.preventDefault();
-  const estimatedDateInput = document.getElementById('form-estimated-date');
-  const estimatedDate = estimatedDateInput?.value.trim() || '';
-  if (!estimatedDate || !parseLocalDateKey(estimatedDate)) {
-    showEstimatedDateError(t('orderForm.deadlineRequired'));
-    estimatedDateInput?.scrollIntoView({ block: 'center' });
-    estimatedDateInput?.focus();
+  if (!validateOrderFormStep(1)) {
+    setOrderFormStep(1, { focus: false });
+    validateOrderFormStep(1);
     return;
   }
+  if (!validateOrderFormStep(2)) {
+    setOrderFormStep(2, { focus: false });
+    validateOrderFormStep(2);
+    return;
+  }
+  if (!validateOrderFormStep(3)) {
+    setOrderFormStep(3, { focus: false });
+    validateOrderFormStep(3);
+    return;
+  }
+  const estimatedDateInput = document.getElementById('form-estimated-date');
+  const estimatedDate = estimatedDateInput?.value.trim() || '';
   clearEstimatedDateError();
 
   const submitBtn = document.getElementById('save-order-submit-btn');
