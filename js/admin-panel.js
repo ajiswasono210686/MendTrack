@@ -1114,6 +1114,392 @@ const waToastDesc = document.getElementById('wa-toast-desc');
 const waToastSendLink = document.getElementById('wa-toast-send-link');
 const closeWaToastBtn = document.getElementById('close-wa-toast-btn');
 
+const exitAppModal = document.getElementById('exit-app-modal');
+const closeExitAppModalBtn = document.getElementById('close-exit-app-modal-btn');
+const exitAppCancelBtn = document.getElementById('exit-app-cancel-btn');
+const exitAppConfirmBtn = document.getElementById('exit-app-confirm-btn');
+const exitAppToast = document.getElementById('exit-app-toast');
+const closeExitAppToastBtn = document.getElementById('close-exit-app-toast-btn');
+
+const BACK_STAGE_EXIT = 'exit';
+const BACK_STAGE_HOME = 'home';
+const BACK_STAGE_SUB = 'sub';
+const BACK_STAGE_OVERLAY = 'overlay';
+
+let hasMobileBackUserActivation = false;
+let isHandlingBackPopstate = false;
+let pendingHistoryCollapse = false;
+let pendingHistoryCollapseTimer = null;
+let pendingPostCollapseState = null;
+let isExitConfirmUnlocked = false;
+let exitToastHideTimer = null;
+let exitFallbackTimer = null;
+
+function replaceUrlPreservingHistoryState(nextUrl) {
+  const currentState =
+    window.history.state && typeof window.history.state === 'object' ? window.history.state : {};
+  window.history.replaceState(currentState, '', nextUrl);
+}
+
+function getBackHistoryState() {
+  const s = window.history.state && typeof window.history.state === 'object' ? window.history.state : {};
+  const stage = typeof s.mtBackStage === 'string' ? s.mtBackStage : null;
+  const depth = Number.isInteger(s.mtDepth) ? s.mtDepth : 0;
+  return { stage, depth };
+}
+
+function makeBackState(stage, depth, extra = {}) {
+  const base =
+    window.history.state && typeof window.history.state === 'object' ? { ...window.history.state } : {};
+  delete base.mtPage;
+  return { ...base, ...extra, mtBackStage: stage, mtDepth: depth };
+}
+
+function isBackUserActivated() {
+  return Boolean(hasMobileBackUserActivation || navigator.userActivation?.hasBeenActive);
+}
+
+function isExitAppModalOpen() {
+  return Boolean(exitAppModal && !exitAppModal.classList.contains('hidden'));
+}
+
+function isWorkspaceScreenVisible() {
+  return Boolean(adminWorkspace && !adminWorkspace.classList.contains('hidden'));
+}
+
+function isAuthSubModeVisible() {
+  return Boolean(
+    authScreen &&
+      !authScreen.classList.contains('hidden') &&
+      (currentAuthMode === 'signup' || currentAuthMode === 'forgot' || currentAuthMode === 'verify')
+  );
+}
+
+function isOnAppMainMenu() {
+  if (isWorkspaceScreenVisible()) return currentAppPage === 'orders';
+  if (authScreen && !authScreen.classList.contains('hidden')) return !isAuthSubModeVisible();
+  return true;
+}
+
+function hasAnyOpenAppOverlay() {
+  if (window.MendTrackSidebar?.isOpen?.()) return true;
+  if (document.querySelector('.mt-actions-menu:not(.hidden)')) return true;
+  const orderPicker = document.getElementById('order-date-picker');
+  if (orderPicker && !orderPicker.classList.contains('hidden')) return true;
+  const quotePicker = document.getElementById('quote-date-picker');
+  if (quotePicker && !quotePicker.classList.contains('hidden')) return true;
+  const openDialogs = document.querySelectorAll('[role="dialog"][aria-modal="true"]:not(.hidden)');
+  for (const dialog of openDialogs) {
+    if (dialog.id !== 'exit-app-modal') return true;
+  }
+  return false;
+}
+
+function closeTopAppOverlayForBack() {
+  if (window.MendTrackSidebar?.isOpen?.()) {
+    window.MendTrackSidebar.close(false);
+    return true;
+  }
+  return closeActiveDialogOnEscape({ skipExitModal: true });
+}
+
+function closeAllAppOverlaysForBack() {
+  let closedAny = false;
+  for (let i = 0; i < 12; i += 1) {
+    if (!hasAnyOpenAppOverlay()) break;
+    if (!closeTopAppOverlayForBack()) break;
+    closedAny = true;
+  }
+  return closedAny;
+}
+
+function hideExitAppToast() {
+  clearTimeout(exitToastHideTimer);
+  exitToastHideTimer = null;
+  exitAppToast?.classList.add('hidden');
+}
+
+function showExitAppToast() {
+  if (!exitAppToast) return;
+  clearTimeout(exitToastHideTimer);
+  exitAppToast.classList.remove('hidden');
+  exitToastHideTimer = setTimeout(() => {
+    exitAppToast.classList.add('hidden');
+  }, 4500);
+}
+
+function collapseHistoryToDepth(targetDepth, postState = null) {
+  const { depth } = getBackHistoryState();
+  const delta = targetDepth - depth;
+  if (delta >= 0) {
+    if (postState) window.history.replaceState(postState, '', window.location.href);
+    return;
+  }
+  pendingHistoryCollapse = true;
+  pendingPostCollapseState = postState;
+  clearTimeout(pendingHistoryCollapseTimer);
+  pendingHistoryCollapseTimer = setTimeout(() => {
+    pendingHistoryCollapse = false;
+    pendingPostCollapseState = null;
+  }, 450);
+  window.history.go(delta);
+}
+
+function armHomeBackGuard() {
+  if (isExitConfirmUnlocked || isExitAppModalOpen() || pendingHistoryCollapse) return;
+  const { stage, depth } = getBackHistoryState();
+  if (stage === BACK_STAGE_EXIT || depth < 1) {
+    window.history.pushState(makeBackState(BACK_STAGE_HOME, 1), '', window.location.href);
+  }
+}
+
+function syncHistoryForRootOrSub(isRoot, subKey, { fromPopstate = false } = {}) {
+  if (fromPopstate || isHandlingBackPopstate || !isBackUserActivated()) return;
+  isExitConfirmUnlocked = false;
+  hideExitAppToast();
+  const { stage, depth } = getBackHistoryState();
+
+  if (isRoot) {
+    if (depth > 1) {
+      collapseHistoryToDepth(1, makeBackState(BACK_STAGE_HOME, 1));
+    } else if (depth < 1) {
+      window.history.pushState(makeBackState(BACK_STAGE_HOME, 1), '', window.location.href);
+    } else if (stage !== BACK_STAGE_HOME) {
+      window.history.replaceState(makeBackState(BACK_STAGE_HOME, 1), '', window.location.href);
+    }
+    return;
+  }
+
+  if (depth < 1) {
+    window.history.pushState(makeBackState(BACK_STAGE_HOME, 1), '', window.location.href);
+    window.history.pushState(makeBackState(BACK_STAGE_SUB, 2, { mtPage: subKey }), '', window.location.href);
+  } else if (depth === 1) {
+    window.history.pushState(makeBackState(BACK_STAGE_SUB, 2, { mtPage: subKey }), '', window.location.href);
+  } else if (depth === 2) {
+    window.history.replaceState(makeBackState(BACK_STAGE_SUB, 2, { mtPage: subKey }), '', window.location.href);
+  } else {
+    collapseHistoryToDepth(2, makeBackState(BACK_STAGE_SUB, 2, { mtPage: subKey }));
+  }
+}
+
+function syncHistoryOnOverlayOpen() {
+  if (isHandlingBackPopstate || pendingHistoryCollapse || !isBackUserActivated()) return;
+  isExitConfirmUnlocked = false;
+  hideExitAppToast();
+  const { stage, depth } = getBackHistoryState();
+  if (stage === BACK_STAGE_OVERLAY) return;
+  const baseDepth = isOnAppMainMenu() ? 1 : 2;
+  if (depth < 1) {
+    window.history.pushState(makeBackState(BACK_STAGE_HOME, 1), '', window.location.href);
+  }
+  const currentDepth = getBackHistoryState().depth;
+  const targetDepth = Math.max(currentDepth, baseDepth) + 1;
+  window.history.pushState(makeBackState(BACK_STAGE_OVERLAY, targetDepth), '', window.location.href);
+}
+
+function syncHistoryOnOverlayClose() {
+  if (isHandlingBackPopstate || pendingHistoryCollapse) return;
+  if (hasAnyOpenAppOverlay()) return;
+  const { stage, depth } = getBackHistoryState();
+  if (stage !== BACK_STAGE_OVERLAY) return;
+  const onMain = isOnAppMainMenu();
+  const targetDepth = onMain ? 1 : 2;
+  const targetState = onMain
+    ? makeBackState(BACK_STAGE_HOME, 1)
+    : makeBackState(BACK_STAGE_SUB, 2, { mtPage: isWorkspaceScreenVisible() ? currentAppPage : currentAuthMode });
+  if (depth > targetDepth) {
+    collapseHistoryToDepth(targetDepth, targetState);
+  }
+}
+
+function openExitAppModal() {
+  if (!exitAppModal || isExitAppModalOpen()) return;
+  hideExitAppToast();
+  clearTimeout(exitFallbackTimer);
+  rememberTrigger();
+  exitAppModal.classList.remove('hidden');
+  if (window.lucide) window.lucide.createIcons();
+  exitAppCancelBtn?.focus();
+}
+
+function closeExitAppModal({ rearm = true } = {}) {
+  if (!exitAppModal) return;
+  const wasOpen = !exitAppModal.classList.contains('hidden');
+  exitAppModal.classList.add('hidden');
+  if (wasOpen) restoreTriggerFocus();
+  if (rearm) {
+    isExitConfirmUnlocked = false;
+    clearTimeout(exitFallbackTimer);
+    armHomeBackGuard();
+  }
+}
+
+function confirmExitApp() {
+  closeExitAppModal({ rearm: false });
+  isExitConfirmUnlocked = true;
+  clearTimeout(exitFallbackTimer);
+
+  try {
+    if (window.navigator?.app && typeof window.navigator.app.exitApp === 'function') {
+      window.navigator.app.exitApp();
+    }
+  } catch (_) {}
+  try {
+    if (window.Android && typeof window.Android.exitApp === 'function') {
+      window.Android.exitApp();
+    }
+  } catch (_) {}
+  try {
+    window.close();
+  } catch (_) {}
+  try {
+    window.history.back();
+  } catch (_) {}
+
+  exitFallbackTimer = setTimeout(() => {
+    if (document.visibilityState === 'visible' && isExitConfirmUnlocked) {
+      showExitAppToast();
+    }
+  }, 350);
+}
+
+function handleMobileBackPopstate(event) {
+  if (pendingHistoryCollapse) {
+    pendingHistoryCollapse = false;
+    clearTimeout(pendingHistoryCollapseTimer);
+    const nextState = pendingPostCollapseState;
+    pendingPostCollapseState = null;
+    if (nextState) {
+      window.history.replaceState(nextState, '', window.location.href);
+    }
+    return;
+  }
+
+  const state = event.state && typeof event.state === 'object' ? event.state : {};
+  const stage = state.mtBackStage || BACK_STAGE_EXIT;
+
+  isHandlingBackPopstate = true;
+  try {
+    if (isExitAppModalOpen()) {
+      closeExitAppModal({ rearm: false });
+      return;
+    }
+
+    if (stage === BACK_STAGE_SUB) {
+      if (hasAnyOpenAppOverlay()) {
+        closeTopAppOverlayForBack();
+      }
+      return;
+    }
+
+    if (stage === BACK_STAGE_HOME) {
+      const hadOverlay = hasAnyOpenAppOverlay();
+      if (hadOverlay) {
+        closeAllAppOverlaysForBack();
+      }
+      if (isWorkspaceScreenVisible() && currentAppPage !== 'orders') {
+        showAppPage('orders', { fromPopstate: true });
+        return;
+      }
+      if (isAuthSubModeVisible()) {
+        setAuthMode('login', { fromPopstate: true });
+        return;
+      }
+      if (!hadOverlay) {
+        openExitAppModal();
+      }
+      return;
+    }
+
+    // stage === BACK_STAGE_EXIT (depth 0)
+    if (hasAnyOpenAppOverlay()) {
+      closeAllAppOverlaysForBack();
+    }
+    if (isWorkspaceScreenVisible() && currentAppPage !== 'orders') {
+      showAppPage('orders', { fromPopstate: true });
+      return;
+    }
+    if (isAuthSubModeVisible()) {
+      setAuthMode('login', { fromPopstate: true });
+      return;
+    }
+
+    openExitAppModal();
+  } finally {
+    setTimeout(() => {
+      isHandlingBackPopstate = false;
+    }, 0);
+  }
+}
+
+function initMobileBackNavigation() {
+  const { stage } = getBackHistoryState();
+  if (!stage) {
+    window.history.replaceState(makeBackState(BACK_STAGE_EXIT, 0), '', window.location.href);
+  }
+
+  const handleUserActivation = (event) => {
+    if (
+      event.target instanceof Element &&
+      (event.target.closest('#exit-app-modal') || event.target.closest('#exit-app-toast'))
+    ) {
+      return;
+    }
+    hasMobileBackUserActivation = true;
+    if (isExitConfirmUnlocked) {
+      isExitConfirmUnlocked = false;
+      hideExitAppToast();
+    }
+    armHomeBackGuard();
+  };
+
+  window.addEventListener('pointerdown', handleUserActivation, { capture: true, passive: true });
+  window.addEventListener('keydown', handleUserActivation, { capture: true, passive: true });
+  window.addEventListener('popstate', handleMobileBackPopstate);
+  window.addEventListener('pageshow', (event) => {
+    if (!event.persisted) return;
+    pendingHistoryCollapse = false;
+    pendingPostCollapseState = null;
+    isExitConfirmUnlocked = false;
+    exitAppModal?.classList.add('hidden');
+    hideExitAppToast();
+  });
+
+  document.addEventListener('mendtrack:drawerchange', (event) => {
+    if (event.detail?.open) {
+      syncHistoryOnOverlayOpen();
+    } else {
+      syncHistoryOnOverlayClose();
+    }
+  });
+
+  const modalObserver = new MutationObserver((mutations) => {
+    let opened = false;
+    let closed = false;
+    for (const mutation of mutations) {
+      const target = mutation.target;
+      if (!(target instanceof HTMLElement) || target.id === 'exit-app-modal') continue;
+      if (target.classList.contains('hidden')) closed = true;
+      else opened = true;
+    }
+    if (opened) syncHistoryOnOverlayOpen();
+    else if (closed) syncHistoryOnOverlayClose();
+  });
+
+  document.querySelectorAll('[role="dialog"][aria-modal="true"]').forEach((dialog) => {
+    if (dialog.id === 'exit-app-modal') return;
+    modalObserver.observe(dialog, { attributes: true, attributeFilter: ['class'] });
+  });
+
+  exitAppCancelBtn?.addEventListener('click', () => closeExitAppModal({ rearm: true }));
+  closeExitAppModalBtn?.addEventListener('click', () => closeExitAppModal({ rearm: true }));
+  exitAppModal?.addEventListener('click', (event) => {
+    if (event.target === exitAppModal) closeExitAppModal({ rearm: true });
+  });
+  exitAppConfirmBtn?.addEventListener('click', confirmExitApp);
+  closeExitAppToastBtn?.addEventListener('click', hideExitAppToast);
+}
+
 function mountSeparatedManagementPages() {
   const workload = document.getElementById('daily-workload-section');
   const schedule = document.getElementById('schedule-page');
@@ -1137,7 +1523,7 @@ function mountSeparatedManagementPages() {
   document.querySelector('[data-store-save-btn]')?.classList.remove('hidden');
 }
 
-function showAppPage(page) {
+function showAppPage(page, options = {}) {
   let targetPage = page || 'orders';
   if (!canAccessPage(targetPage)) {
     targetPage = 'orders';
@@ -1206,6 +1592,7 @@ function showAppPage(page) {
   if (targetPage === 'reports') renderReports();
   if (targetPage === 'cash') renderCash();
   if (targetPage === 'archive') renderArchiveOrders();
+  syncHistoryForRootOrSub(targetPage === 'orders', targetPage, options);
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
@@ -2058,7 +2445,7 @@ function consumeAuthRedirectError() {
   if (!errCode && !errDesc) return null;
 
   const cleanUrl = `${window.location.origin}${window.location.pathname}`;
-  window.history.replaceState({}, '', cleanUrl);
+  replaceUrlPreservingHistoryState(cleanUrl);
 
   if (errCode === 'access_denied') {
     return t('admin.googleCancelled');
@@ -2104,7 +2491,7 @@ function clearPendingInviteToken(cleanUrlParam = true) {
       const cleanUrl = new URL(window.location.href);
       if (cleanUrl.searchParams.has('invite')) {
         cleanUrl.searchParams.delete('invite');
-        window.history.replaceState({}, '', cleanUrl.pathname + cleanUrl.search + cleanUrl.hash);
+        replaceUrlPreservingHistoryState(cleanUrl.pathname + cleanUrl.search + cleanUrl.hash);
       }
     }
   } catch (_) {}
@@ -2191,7 +2578,7 @@ function consumePendingDeepLinkTicket() {
     if (urlTicket) {
       const cleanUrl = new URL(window.location.href);
       cleanUrl.searchParams.delete('ticket');
-      window.history.replaceState({}, '', cleanUrl.pathname + cleanUrl.search + cleanUrl.hash);
+      replaceUrlPreservingHistoryState(cleanUrl.pathname + cleanUrl.search + cleanUrl.hash);
     }
   } catch (_) {
     return;
@@ -2223,6 +2610,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (window.lucide) window.lucide.createIcons();
   initConnectionMonitor('connection-badge');
   bindGlobalEvents();
+  initMobileBackNavigation();
 
   if (!isSupabaseConfigured) {
     showAuthScreen(getRequestedAuthModeFromUrl());
@@ -2275,7 +2663,7 @@ function syncVerifyEmailCopy() {
   suffixEl.textContent = t(key);
 }
 
-function setAuthMode(mode = 'login') {
+function setAuthMode(mode = 'login', options = {}) {
   currentAuthMode = mode;
   clearAuthNotices();
   const isLogin = mode === 'login';
@@ -2336,6 +2724,10 @@ function setAuthMode(mode = 'login') {
             : t('admin.docHeadingLogin');
   }
   if (window.lucide) window.lucide.createIcons();
+  if (authScreen && !authScreen.classList.contains('hidden')) {
+    const isAuthRoot = mode === 'login' || mode === 'recovery';
+    syncHistoryForRootOrSub(isAuthRoot, `auth:${mode}`, options);
+  }
 }
 
 function getRequestedAuthModeFromUrl() {
@@ -2478,6 +2870,8 @@ function resetTenantState({ clearMemberships = true } = {}) {
 
   draftBanner?.classList.add('hidden');
   waReadyToast?.classList.add('hidden');
+  exitAppModal?.classList.add('hidden');
+  hideExitAppToast();
   orderFormModal?.classList.add('hidden');
   paymentModal?.classList.add('hidden');
   receiptModal?.classList.add('hidden');
@@ -2665,7 +3059,7 @@ async function enterWorkspace(membershipOrTenant) {
   if (billingParam === 'success' && isOwnerRole()) {
     const cleanUrl = new URL(window.location.href);
     cleanUrl.searchParams.delete('billing');
-    window.history.replaceState({}, '', cleanUrl.pathname + cleanUrl.search + cleanUrl.hash);
+    replaceUrlPreservingHistoryState(cleanUrl.pathname + cleanUrl.search + cleanUrl.hash);
     showAppPage('billing');
     const retBox = document.getElementById('billing-return-notice');
     if (retBox) {
@@ -2972,97 +3366,103 @@ function closeAllOrderActionMenus(exceptMenuId = null) {
   });
 }
 
-function closeActiveDialogOnEscape() {
+function closeActiveDialogOnEscape({ skipExitModal = false } = {}) {
+  if (!skipExitModal && isExitAppModalOpen()) {
+    closeExitAppModal({ rearm: true });
+    return true;
+  }
   const openActionMenu = document.querySelector('.mt-actions-menu:not(.hidden)');
   if (openActionMenu) {
     const trigger = document.querySelector(`[aria-controls="${openActionMenu.id}"]`);
     closeAllOrderActionMenus();
     if (trigger instanceof HTMLElement) trigger.focus();
-    return;
+    return true;
   }
   const datePicker = document.getElementById('order-date-picker');
   if (datePicker && !datePicker.classList.contains('hidden')) {
     closeOrderDatePicker();
     document.getElementById('form-estimated-date')?.focus();
-    return;
+    return true;
   }
   const quoteDatePicker = document.getElementById('quote-date-picker');
   if (quoteDatePicker && !quoteDatePicker.classList.contains('hidden')) {
     closeQuoteDatePicker();
     document.getElementById('quote-est-date-input')?.focus();
-    return;
+    return true;
   }
   const serviceEditModal = document.getElementById('service-edit-modal');
   if (serviceEditModal && !serviceEditModal.classList.contains('hidden')) {
     closeServiceEditModal();
-    return;
+    return true;
   }
   const storeModal = document.getElementById('store-settings-modal');
   if (storeModal && !storeModal.classList.contains('hidden')) {
     closeStoreSettings();
-    return;
+    return true;
   }
   const customerFormModal = document.getElementById('customer-form-modal');
   if (customerFormModal && !customerFormModal.classList.contains('hidden')) {
     closeCustomerCreateForm();
-    return;
+    return true;
   }
   const customerDetailModal = document.getElementById('customer-detail-modal');
   if (customerDetailModal && !customerDetailModal.classList.contains('hidden')) {
     closeCustomerDetailModal();
-    return;
+    return true;
   }
   const cashModal = document.getElementById('cash-modal');
   if (cashModal && !cashModal.classList.contains('hidden')) {
     closeCashModal();
-    return;
+    return true;
   }
   const shipmentModal = document.getElementById('outbound-shipment-modal');
   if (shipmentModal && !shipmentModal.classList.contains('hidden')) {
     closeOutboundShipmentModal();
-    return;
+    return true;
   }
   const wsGateModal = document.getElementById('workstation-gate-modal');
   if (wsGateModal && !wsGateModal.classList.contains('hidden')) {
     closeWorkstationGateModal();
-    return;
+    return true;
   }
   const adminPhotoLightbox = document.getElementById('admin-photo-lightbox');
   if (adminPhotoLightbox && !adminPhotoLightbox.classList.contains('hidden')) {
     closeAdminPhotoLightbox();
-    return;
+    return true;
   }
   const voucherModal = document.getElementById('voucher-modal');
   if (voucherModal && !voucherModal.classList.contains('hidden')) {
     closeVoucherModal();
-    return;
+    return true;
   }
   const staffOrderDetailModal = document.getElementById('staff-order-detail-modal');
   if (staffOrderDetailModal && !staffOrderDetailModal.classList.contains('hidden')) {
     closeStaffOrderDetailModal();
-    return;
+    return true;
   }
   const quoteDetailModal = document.getElementById('quote-detail-modal');
   if (quoteDetailModal && !quoteDetailModal.classList.contains('hidden')) {
     closeQuoteDetailModal();
-    return;
+    return true;
   }
   const qrTagModal = document.getElementById('qr-tag-modal');
   if (qrTagModal && !qrTagModal.classList.contains('hidden')) {
     closeQrTagModal();
-    return;
+    return true;
   }
   if (receiptModal && !receiptModal.classList.contains('hidden')) {
     closeReceiptModal();
-    return;
+    return true;
   }
   if (paymentModal && !paymentModal.classList.contains('hidden')) {
     closePaymentModal();
-    return;
+    return true;
   }
   if (orderFormModal && !orderFormModal.classList.contains('hidden')) {
     closeOrderModal();
+    return true;
   }
+  return false;
 }
 
 function closeCashModal() {
@@ -3434,7 +3834,7 @@ function bindGlobalEvents() {
       isPasswordRecoveryActive = false;
       recoveryPasswordForm.reset();
       if (window.location.hash && window.location.hash.includes('recovery')) {
-        window.history.replaceState({}, '', `${window.location.pathname}${window.location.search}`);
+        replaceUrlPreservingHistoryState(`${window.location.pathname}${window.location.search}`);
       }
       showAuthInfo(t('admin.recoverySuccess'));
       const {

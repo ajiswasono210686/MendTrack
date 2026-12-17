@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mendtrack-shell-v51-editorial-dark-indigo-landing';
+const CACHE_NAME = 'mendtrack-shell-v52-mobile-back-exit-confirm';
 const APP_SHELL = [
   '/admin.html',
   '/index.html',

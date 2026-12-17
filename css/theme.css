@@ -2274,6 +2274,14 @@ html[data-theme="dark"] .mt-notice-ok {
   z-index: 75;
 }
 
+.mt-modal-layer-exit {
+  z-index: 90;
+}
+
+.mt-exit-modal-panel {
+  max-width: 24rem;
+}
+
 .mt-lightbox-viewport {
   max-height: 80vh;
 }
