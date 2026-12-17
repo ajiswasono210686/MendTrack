@@ -37,7 +37,7 @@
 
   const setDrawer = (open, restoreFocus = false) => {
     const sidebar = $('#admin-sidebar');
-    const wasOpen = sidebar?.classList.contains('is-open');
+    const wasOpen = Boolean(sidebar?.classList.contains('is-open'));
     sidebar?.classList.toggle('is-open', open);
     $('#sidebar-backdrop')?.classList.toggle('is-open', open);
     document.querySelectorAll('[data-sidebar-open]').forEach((btn) => {
@@ -49,6 +49,14 @@
       lastTrigger.focus();
       lastTrigger = null;
     }
+    if (wasOpen !== Boolean(open)) {
+      document.dispatchEvent(new CustomEvent('mendtrack:drawerchange', { detail: { open: Boolean(open) } }));
+    }
+  };
+
+  window.MendTrackSidebar = {
+    isOpen: () => Boolean($('#admin-sidebar')?.classList.contains('is-open')),
+    close: (restoreFocus = false) => setDrawer(false, restoreFocus),
   };
 
   document.addEventListener('click', (e) => {

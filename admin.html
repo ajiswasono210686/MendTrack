@@ -2509,6 +2509,41 @@
     </div>
   </div>
 
+  <div id="exit-app-modal" role="alertdialog" aria-modal="true" aria-labelledby="exit-app-modal-title" aria-describedby="exit-app-modal-desc" class="hidden fixed inset-0 mt-modal-layer-exit mt-modal-backdrop flex items-center justify-center p-4 no-print">
+    <div class="w-full mt-exit-modal-panel mx-auto mt-modal-panel overflow-hidden">
+      <div class="mt-modal-head px-5 py-4 flex items-center justify-between gap-2">
+        <h2 id="exit-app-modal-title" data-i18n="exitApp.title" class="font-bold text-base truncate">Keluar Aplikasi</h2>
+        <button type="button" id="close-exit-app-modal-btn" data-i18n-aria-label="exitApp.closeAria" aria-label="Tutup konfirmasi keluar aplikasi" class="mt-btn-icon mt-btn-on-dark shrink-0">
+          <i data-lucide="x" class="w-5 h-5" aria-hidden="true"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div class="flex items-start gap-3">
+          <div class="w-10 h-10 rounded-lg mt-card-muted flex items-center justify-center shrink-0" aria-hidden="true">
+            <i data-lucide="log-out" class="w-5 h-5 mt-accent"></i>
+          </div>
+          <div class="min-w-0">
+            <p id="exit-app-modal-desc" data-i18n="exitApp.question" class="text-sm font-semibold mt-text">Apakah yakin keluar aplikasi?</p>
+            <p data-i18n="exitApp.note" class="text-xs mt-muted mt-1 leading-relaxed">Data workshop yang sudah tersimpan tetap aman di akun Anda.</p>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5 pt-1">
+          <button type="button" id="exit-app-cancel-btn" data-i18n="exitApp.no" class="mt-btn mt-btn-secondary w-full">Tidak</button>
+          <button type="button" id="exit-app-confirm-btn" data-i18n="exitApp.yes" class="mt-btn mt-btn-primary w-full">Ya</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="exit-app-toast" role="status" aria-live="polite" class="hidden fixed bottom-4 right-4 left-4 sm:left-auto sm:w-96 mt-modal-layer-exit mt-toast p-4 no-print">
+    <div class="flex items-center justify-between gap-3">
+      <p id="exit-app-toast-text" data-i18n="exitApp.backAgainHint" class="text-xs leading-relaxed">Tekan tombol kembali HP sekali lagi untuk menutup aplikasi.</p>
+      <button type="button" id="close-exit-app-toast-btn" data-i18n-aria-label="common.close" aria-label="Tutup" class="mt-btn-icon mt-btn-on-dark shrink-0">
+        <i data-lucide="x" class="w-4 h-4" aria-hidden="true"></i>
+      </button>
+    </div>
+  </div>
+
   <script>
     if ("serviceWorker" in navigator) {
       const hadController = Boolean(navigator.serviceWorker.controller);

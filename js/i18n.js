@@ -87,6 +87,15 @@ const DICTIONARIES = {
     'common.orderCount': '{count} order',
     'common.byMendTrack': 'by MendTrack',
 
+    // Exit app confirmation
+    'exitApp.title': 'Keluar Aplikasi',
+    'exitApp.closeAria': 'Tutup konfirmasi keluar aplikasi',
+    'exitApp.question': 'Apakah yakin keluar aplikasi?',
+    'exitApp.note': 'Data workshop yang sudah tersimpan tetap aman di akun Anda.',
+    'exitApp.yes': 'Ya',
+    'exitApp.no': 'Tidak',
+    'exitApp.backAgainHint': 'Tekan tombol kembali HP sekali lagi untuk menutup aplikasi.',
+
     // Compression errors
     'image.invalidFile': 'File bukan gambar yang valid.',
     'image.readFailed': 'Gagal membaca file gambar.',
@@ -2162,6 +2171,15 @@ const DICTIONARIES = {
     'common.itemCount': '{count} items',
     'common.orderCount': '{count} orders',
     'common.byMendTrack': 'by MendTrack',
+
+    // Exit app confirmation
+    'exitApp.title': 'Exit Application',
+    'exitApp.closeAria': 'Close exit confirmation dialog',
+    'exitApp.question': 'Are you sure you want to exit the app?',
+    'exitApp.note': 'Your saved workshop data remains safe in your account.',
+    'exitApp.yes': 'Yes',
+    'exitApp.no': 'No',
+    'exitApp.backAgainHint': 'Press the phone back button once more to close the app.',
 
     // Compression errors
     'image.invalidFile': 'Selected file is not a valid image.',
