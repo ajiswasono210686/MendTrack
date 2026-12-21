@@ -42,7 +42,7 @@ export async function renderVoucherCardCanvas(payload) {
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('Canvas 2D context unavailable');
 
-  const workshopName = String(payload.workshopName || 'MendTrack').trim();
+  const workshopName = String(payload.workshopName || 'BRKH Denim').trim();
   const workshopLogo = payload.workshopLogo || '';
   const badgeText = String(payload.badgeText || 'LOYALTY VOUCHER').trim();
   const discountLabel = String(payload.discountLabel || '').trim();

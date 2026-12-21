@@ -1188,7 +1188,7 @@ html[data-theme="dark"] .mt-badge-offline .mt-badge-dot { background: #FDA4AF; }
     justify-content: center;
   }
   html[data-sidebar="collapsed"] .mt-sb-footer-logo-horizontal {
-    display: none;
+    display: none !important;
   }
   html[data-sidebar="collapsed"] .mt-sb-footer-logo-icon {
     display: block;

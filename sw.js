@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mendtrack-shell-v53-brkh-private-mode';
+const CACHE_NAME = 'mendtrack-shell-v54-brkh-denim-full-rebrand';
 const APP_SHELL = [
   '/admin.html',
   '/index.html',
@@ -30,7 +30,10 @@ const APP_SHELL = [
   '/icons/app-icon-32.png',
   '/icons/app-icon-180.png',
   '/icons/icon-192.png',
-  '/icons/icon-512.png'
+  '/icons/icon-512.png',
+  '/assets/brkh-logo-dark.png',
+  '/assets/brkh-logo-light.png',
+  '/assets/brkh-icon-64.png'
 ];
 
 self.addEventListener('install', (event) => {
