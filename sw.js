@@ -1,7 +1,8 @@
-const CACHE_NAME = 'mendtrack-shell-v55-brkh-icons-clean-sidebar';
+const CACHE_NAME = 'mendtrack-shell-v56-brkh-editorial-cms';
 const APP_SHELL = [
   '/admin.html',
   '/index.html',
+  '/blog.html',
   '/guide.html',
   '/terms.html',
   '/privacy.html',
@@ -9,10 +10,14 @@ const APP_SHELL = [
   '/track.html',
   '/css/tailwind.css',
   '/css/theme.css',
+  '/css/brkh-editorial.css',
   '/js/theme-toggle.js',
   '/js/sidebar.js',
   '/js/i18n.js',
   '/js/public-site.js',
+  '/js/brkh-home.js',
+  '/js/brkh-blog.js',
+  '/js/admin-cms.js',
   '/js/qr-svg.js',
   '/js/voucher-card.js',
   '/js/pin-canvas.js',
@@ -88,6 +93,7 @@ self.addEventListener('fetch', (event) => {
             if (cached) return cached;
             if (request.mode === 'navigate') {
               if (url.pathname.startsWith('/t/')) return caches.match('/track.html');
+              if (url.pathname === '/blog' || url.pathname.startsWith('/blog/')) return caches.match('/blog.html');
               if (url.pathname.startsWith('/admin')) return caches.match('/admin.html');
               if (url.pathname === '/guide' || url.pathname.startsWith('/guide/') || url.pathname === '/panduan') return caches.match('/guide.html');
               if (url.pathname === '/terms') return caches.match('/terms.html');

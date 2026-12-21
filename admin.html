@@ -433,9 +433,6 @@
           <button type="button" id="bottom-nav-orders" aria-current="page" data-i18n-title="nav.orders" data-i18n-aria-label="nav.orders" title="Order" aria-label="Order" class="mt-sb-item is-active">
             <i data-lucide="list-checks" aria-hidden="true"></i><span data-i18n="nav.orders" class="mt-sb-label">Order</span>
           </button>
-          <button type="button" id="sidebar-nav-quotes" class="mt-sb-item" data-app-page="quotes" data-i18n-title="nav.quotes" data-i18n-aria-label="nav.quotes" title="Permintaan Quote" aria-label="Permintaan Quote">
-            <i data-lucide="file-question" aria-hidden="true"></i><span data-i18n="nav.quotes" class="mt-sb-label">Permintaan Quote</span><span id="sidebar-quotes-badge" class="hidden mt-sb-count">0</span>
-          </button>
           <button type="button" id="bottom-nav-customers" data-i18n-title="nav.customers" data-i18n-aria-label="nav.customers" title="Pelanggan" aria-label="Pelanggan" class="mt-sb-item">
             <i data-lucide="contact-round" aria-hidden="true"></i><span data-i18n="nav.customers" class="mt-sb-label">Pelanggan</span>
           </button>
@@ -447,6 +444,14 @@
           </button>
           <button type="button" class="mt-sb-item" data-app-page="reports" data-i18n-title="nav.reports" data-i18n-aria-label="nav.reports" title="Laporan" aria-label="Laporan">
             <i data-lucide="chart-no-axes-combined" aria-hidden="true"></i><span data-i18n="nav.reports" class="mt-sb-label">Laporan</span>
+          </button>
+
+          <span id="sidebar-cms-group-label" data-i18n="sidebar.groupWebsite" class="mt-sb-group">Konten Website</span>
+          <button type="button" class="mt-sb-item" data-app-page="blog" data-i18n-title="nav.blog" data-i18n-aria-label="nav.blog" title="Edit Blog" aria-label="Edit Blog">
+            <i data-lucide="pen-line" aria-hidden="true"></i><span data-i18n="nav.blog" class="mt-sb-label">Edit Blog</span>
+          </button>
+          <button type="button" class="mt-sb-item" data-app-page="gallery" data-i18n-title="nav.gallery" data-i18n-aria-label="nav.gallery" title="Edit Galeri" aria-label="Edit Galeri">
+            <i data-lucide="images" aria-hidden="true"></i><span data-i18n="nav.gallery" class="mt-sb-label">Edit Galeri</span>
           </button>
 
           <span id="sidebar-settings-group-label" data-i18n="sidebar.groupSettings" class="mt-sb-group">Pengaturan</span>
@@ -471,9 +476,6 @@
         </nav>
 
         <div class="mt-sb-bottom">
-          <a href="/index.html#panduan" target="_blank" rel="noopener noreferrer" id="sidebar-guide-link" data-i18n-title="nav.guide" data-i18n-aria-label="nav.guide" title="Panduan" aria-label="Panduan" class="mt-sb-item">
-            <i data-lucide="book-open" aria-hidden="true"></i><span data-i18n="nav.guide" class="mt-sb-label">Panduan</span>
-          </a>
           <button type="button" id="logout-btn" data-i18n-title="common.logout" data-i18n-aria-label="common.logoutAria" title="Keluar" aria-label="Keluar dari akun" class="mt-sb-item mt-sb-logout">
             <i data-lucide="log-out" aria-hidden="true"></i><span data-i18n="common.logout" class="mt-sb-label">Keluar</span>
           </button>
@@ -786,30 +788,58 @@
         <div id="archive-orders-list" class="space-y-3"></div>
       </section>
 
-      <section id="quotes-page" class="hidden space-y-4">
-        <div class="mt-card p-4 space-y-3">
-          <div id="quotes-filter-pills" class="mt-filter-pills" role="group" data-i18n-aria-label="nav.quotes" aria-label="Filter status permintaan quote">
-            <button type="button" data-quote-status-filter="all" aria-pressed="true" class="mt-filter-pill is-active" data-i18n="quotes.filterAll">Semua</button>
-            <button type="button" data-quote-status-filter="new" aria-pressed="false" class="mt-filter-pill" data-i18n="quotes.filterNew">Baru</button>
-            <button type="button" data-quote-status-filter="quoted" aria-pressed="false" class="mt-filter-pill" data-i18n="quotes.filterQuoted">Menunggu Persetujuan</button>
-            <button type="button" data-quote-status-filter="revision_requested" aria-pressed="false" class="mt-filter-pill" data-i18n="quotes.filterRevision">Minta Revisi</button>
-            <button type="button" data-quote-status-filter="approved" aria-pressed="false" class="mt-filter-pill" data-i18n="quotes.filterApproved">Disetujui</button>
-            <button type="button" data-quote-status-filter="rejected" aria-pressed="false" class="mt-filter-pill" data-i18n="quotes.filterRejected">Ditolak</button>
+      <section id="blog-page" class="hidden space-y-4">
+        <div class="mt-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <label for="cms-blog-filter" class="sr-only" data-i18n="cms.filterStatus">Filter status</label>
+            <select id="cms-blog-filter" class="mt-select text-xs w-auto min-w-[160px]">
+              <option value="all" data-i18n="cms.filterAll">Semua status</option>
+              <option value="published" data-i18n="cms.statusPublished">Terbit</option>
+              <option value="draft" data-i18n="cms.statusDraft">Draf</option>
+            </select>
+            <span id="cms-blog-count" class="text-xs mt-muted font-mono-code"></span>
           </div>
-          <div class="flex flex-col sm:flex-row gap-2.5">
-            <div class="relative flex-1">
-              <label for="quotes-search-input" class="sr-only" data-i18n="quotes.searchPlaceholder">Cari permintaan quote</label>
-              <input id="quotes-search-input" type="search" data-i18n-placeholder="quotes.searchPlaceholder" placeholder="Cari kode quote, nama, WA, atau pakaian..." class="mt-input" />
-            </div>
-            <button type="button" id="refresh-quotes-btn" class="mt-btn mt-btn-secondary shrink-0">
-              <i data-lucide="refresh-cw" class="w-4 h-4" aria-hidden="true"></i>
-              <span data-i18n="quotes.refreshBtn">Muat Ulang</span>
+          <div class="flex items-center gap-2">
+            <a href="/blog" target="_blank" rel="noopener noreferrer" class="mt-btn mt-btn-secondary text-xs">
+              <i data-lucide="external-link" class="w-4 h-4" aria-hidden="true"></i>
+              <span data-i18n="cms.openBlogPage">Lihat Blog</span>
+            </a>
+            <button type="button" id="cms-new-blog-btn" class="mt-btn mt-btn-primary text-xs">
+              <i data-lucide="plus" class="w-4 h-4" aria-hidden="true"></i>
+              <span data-i18n="cms.newBlogBtn">Tulis Blog</span>
             </button>
           </div>
         </div>
-        <div id="quotes-list-container" class="space-y-3">
-          <p class="text-sm mt-muted" role="status" data-i18n="quotes.loading">Memuat permintaan quote...</p>
+        <div id="cms-blog-list" class="space-y-3"></div>
+      </section>
+
+      <section id="gallery-page" class="hidden space-y-4">
+        <div class="mt-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <label for="cms-gallery-filter" class="sr-only" data-i18n="cms.filterCategory">Filter kategori</label>
+            <select id="cms-gallery-filter" class="mt-select text-xs w-auto min-w-[180px]">
+              <option value="all" data-i18n="cms.allCategories">Semua kategori</option>
+              <option value="tambal" data-i18n="cms.galleryCat.tambal">Tambal / Darning</option>
+              <option value="hemming" data-i18n="cms.galleryCat.hemming">Jahit Rantai</option>
+              <option value="vermak" data-i18n="cms.galleryCat.vermak">Vermak</option>
+              <option value="hardware" data-i18n="cms.galleryCat.hardware">Resleting / Hardware</option>
+              <option value="custom" data-i18n="cms.galleryCat.custom">Custom</option>
+              <option value="aktivitas" data-i18n="cms.galleryCat.aktivitas">Aktivitas Bengkel</option>
+            </select>
+            <span id="cms-gallery-count" class="text-xs mt-muted font-mono-code"></span>
+          </div>
+          <div class="flex items-center gap-2">
+            <a href="/#galeri" target="_blank" rel="noopener noreferrer" class="mt-btn mt-btn-secondary text-xs">
+              <i data-lucide="external-link" class="w-4 h-4" aria-hidden="true"></i>
+              <span data-i18n="cms.openGalleryPage">Lihat Galeri</span>
+            </a>
+            <button type="button" id="cms-new-gallery-btn" class="mt-btn mt-btn-primary text-xs">
+              <i data-lucide="plus" class="w-4 h-4" aria-hidden="true"></i>
+              <span data-i18n="cms.newGalleryBtn">Tambah Foto Galeri</span>
+            </button>
+          </div>
         </div>
+        <div id="cms-gallery-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
       </section>
 
       <section id="workstations-page" class="hidden space-y-4">
@@ -1636,6 +1666,17 @@
           </button>
           <button
             type="button"
+            id="settings-tab-website"
+            role="tab"
+            aria-selected="false"
+            data-settings-tab="website"
+            class="mt-settings-tab"
+          >
+            <i data-lucide="globe" class="w-4 h-4" aria-hidden="true"></i>
+            <span data-i18n="settings.tabWebsite">Tampilan Website</span>
+          </button>
+          <button
+            type="button"
             id="settings-tab-embed"
             role="tab"
             aria-selected="false"
@@ -1668,13 +1709,6 @@
               <div class="flex items-center gap-2">
                 <input id="store-tracking-url-display" type="text" readonly class="mt-input mt-input-locked font-mono-code text-xs flex-1" />
                 <button type="button" id="copy-store-track-url-btn" data-i18n="common.copy" class="mt-btn mt-btn-secondary text-xs shrink-0">Salin</button>
-              </div>
-            </div>
-            <div class="space-y-1.5 pt-2 mt-seam-t">
-              <label for="store-quote-url-display" data-i18n="settings.quoteUrlLabel" class="block text-xs font-semibold mt-text">Tautan form minta estimasi</label>
-              <div class="flex items-center gap-2">
-                <input id="store-quote-url-display" type="text" readonly class="mt-input mt-input-locked font-mono-code text-xs flex-1" />
-                <button type="button" id="copy-store-quote-url-btn" data-i18n="common.copy" class="mt-btn mt-btn-secondary text-xs shrink-0">Salin</button>
               </div>
             </div>
           </div>
@@ -1749,6 +1783,48 @@
                 <label for="daily-capacity-minutes" data-i18n="settings.capacityMinutes" class="block text-xs font-semibold mt-text mb-1">Menit</label>
                 <input id="daily-capacity-minutes" type="number" min="0" max="59" step="1" placeholder="0" class="mt-input font-mono-code" />
               </div>
+            </div>
+          </div>
+        </div>
+
+        <div data-settings-panel="website" class="settings-panel hidden space-y-4">
+          <div class="space-y-2.5">
+            <div>
+              <h3 data-i18n="settings.heroBannerHeading" class="text-sm font-bold mt-text">Foto Banner Hero Halaman Depan</h3>
+              <p data-i18n="settings.heroBannerDesc" class="text-xs mt-muted mt-0.5">Tampil besar di bagian paling atas halaman utama. Disarankan foto horizontal bengkel atau detail denim.</p>
+            </div>
+            <div id="store-hero-banner-preview" class="w-full h-40 rounded-lg mt-card-muted flex items-center justify-center overflow-hidden"></div>
+            <div class="flex flex-wrap items-center gap-2">
+              <label for="store-hero-banner-input" class="mt-btn mt-btn-secondary text-xs">
+                <i data-lucide="upload" class="w-4 h-4" aria-hidden="true"></i>
+                <span data-i18n="settings.chooseHeroBanner">Pilih Foto Banner</span>
+              </label>
+              <input id="store-hero-banner-input" type="file" accept="image/*" class="sr-only" />
+              <button type="button" id="remove-hero-banner-btn" data-i18n="settings.removeHeroBanner" class="hidden mt-btn mt-btn-danger-ghost text-xs">Hapus banner</button>
+              <span id="store-hero-banner-status" class="text-xs mt-muted"></span>
+            </div>
+          </div>
+
+          <div class="pt-4 mt-seam-t space-y-3">
+            <h3 data-i18n="settings.socialHeading" class="text-sm font-bold mt-text">Media Sosial &amp; Google Maps</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="store-instagram-input" data-i18n="settings.instagramLabel" class="block text-xs font-semibold mt-text mb-1">Instagram (URL atau @username)</label>
+                <input id="store-instagram-input" type="text" maxlength="200" placeholder="https://www.instagram.com/brkhdenim" class="mt-input text-xs" />
+              </div>
+              <div>
+                <label for="store-tiktok-input" data-i18n="settings.tiktokLabel" class="block text-xs font-semibold mt-text mb-1">TikTok (URL atau @username)</label>
+                <input id="store-tiktok-input" type="text" maxlength="200" placeholder="https://www.tiktok.com/@brkhdenim" class="mt-input text-xs" />
+              </div>
+            </div>
+            <div>
+              <label for="store-maps-url-input" data-i18n="settings.mapsUrlLabel" class="block text-xs font-semibold mt-text mb-1">Tautan Google Maps / Google Business</label>
+              <input id="store-maps-url-input" type="url" maxlength="400" placeholder="https://share.google/..." class="mt-input text-xs" />
+            </div>
+            <div>
+              <label for="store-maps-embed-input" data-i18n="settings.mapsEmbedLabel" class="block text-xs font-semibold mt-text mb-1">Kode atau URL Embed Peta Google Maps (opsional)</label>
+              <textarea id="store-maps-embed-input" rows="2" maxlength="1000" placeholder="Tempel URL embed Google Maps atau kode iframe dari Bagikan -> Sematkan peta" class="mt-textarea font-mono-code text-xs"></textarea>
+              <p data-i18n="settings.mapsEmbedHint" class="mt-1 text-xs mt-muted">Jika dikosongkan, peta otomatis dibuat dari alamat workshop Anda.</p>
             </div>
           </div>
         </div>
@@ -2273,6 +2349,173 @@
           <button type="button" id="exit-app-confirm-btn" data-i18n="exitApp.yes" class="mt-btn mt-btn-primary w-full">Ya</button>
         </div>
       </div>
+    </div>
+  </div>
+
+  <div id="blog-editor-modal" role="dialog" aria-modal="true" aria-labelledby="blog-editor-modal-title" class="hidden fixed inset-0 z-[72] mt-modal-backdrop items-center justify-center p-4 no-print">
+    <div class="w-full max-w-2xl max-h-[92vh] overflow-y-auto mt-modal-panel">
+      <div class="sticky top-0 z-10 mt-modal-head px-5 py-4 flex items-center justify-between gap-2">
+        <h2 id="blog-editor-modal-title" data-i18n="cms.newBlogTitle" class="font-bold text-base">Tulis Blog Baru</h2>
+        <button type="button" id="close-blog-editor-btn" data-i18n-aria-label="common.close" aria-label="Tutup" class="mt-btn-icon mt-btn-on-dark">
+          <i data-lucide="x" class="w-5 h-5" aria-hidden="true"></i>
+        </button>
+      </div>
+      <form id="blog-editor-form" class="p-5 space-y-4">
+        <div id="blog-editor-error" role="alert" class="hidden mt-notice-error p-3 text-xs font-medium"></div>
+
+        <div>
+          <label for="blog-title-input" data-i18n="cms.blogTitleLabel" class="block text-xs font-semibold mt-text mb-1">Judul tulisan</label>
+          <input id="blog-title-input" type="text" maxlength="160" required placeholder="Contoh: Proses Darning Raw Denim 18oz Robek Lutut" class="mt-input" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="blog-category-input" data-i18n="cms.categoryLabel" class="block text-xs font-semibold mt-text mb-1">Kategori</label>
+            <select id="blog-category-input" class="mt-select">
+              <option value="aktivitas" data-i18n="cms.blogCat.aktivitas">Aktivitas Bengkel</option>
+              <option value="reparasi" data-i18n="cms.blogCat.reparasi">Cerita Reparasi</option>
+              <option value="tips" data-i18n="cms.blogCat.tips">Tips Denim</option>
+              <option value="custom" data-i18n="cms.blogCat.custom">Custom</option>
+            </select>
+          </div>
+          <div>
+            <label for="blog-slug-input" data-i18n="cms.slugLabel" class="block text-xs font-semibold mt-text mb-1">Tautan URL (/blog/...)</label>
+            <input id="blog-slug-input" type="text" maxlength="80" placeholder="otomatis-dari-judul" class="mt-input font-mono-code text-xs" />
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <span data-i18n="cms.coverPhotoLabel" class="block text-xs font-semibold mt-text">Foto cover</span>
+          <div class="flex flex-col sm:flex-row items-start sm:items-center gap-3">
+            <div id="blog-cover-preview" class="w-full sm:w-44 h-28 rounded-md mt-card-muted flex items-center justify-center overflow-hidden shrink-0"></div>
+            <div class="flex flex-wrap items-center gap-2">
+              <label for="blog-cover-input" class="mt-btn mt-btn-secondary text-xs">
+                <i data-lucide="upload" class="w-4 h-4" aria-hidden="true"></i>
+                <span data-i18n="cms.chooseCoverBtn">Pilih Foto Cover</span>
+              </label>
+              <input id="blog-cover-input" type="file" accept="image/*" class="sr-only" />
+              <button type="button" id="blog-remove-cover-btn" data-i18n="common.delete" class="hidden mt-btn mt-btn-danger-ghost text-xs">Hapus</button>
+              <span id="blog-cover-status" class="text-xs mt-muted"></span>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <label for="blog-excerpt-input" data-i18n="cms.excerptLabel" class="block text-xs font-semibold mt-text mb-1">Ringkasan singkat (opsional)</label>
+          <input id="blog-excerpt-input" type="text" maxlength="220" placeholder="Kosongkan untuk mengambil otomatis dari paragraf awal" class="mt-input text-xs" />
+        </div>
+
+        <div class="space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label for="blog-content-input" data-i18n="cms.contentLabel" class="block text-xs font-semibold mt-text">Isi tulisan</label>
+            <div class="flex flex-wrap items-center gap-1.5" role="toolbar" aria-label="Format teks">
+              <button type="button" data-blog-format="heading" class="mt-btn mt-btn-secondary text-xs px-2.5 py-1 min-h-8">
+                <span data-i18n="cms.formatHeading">Subjudul</span>
+              </button>
+              <button type="button" data-blog-format="bold" class="mt-btn mt-btn-secondary text-xs px-2.5 py-1 min-h-8 font-bold">
+                <span data-i18n="cms.formatBold">Tebal</span>
+              </button>
+              <button type="button" data-blog-format="bullet" class="mt-btn mt-btn-secondary text-xs px-2.5 py-1 min-h-8">
+                <span data-i18n="cms.formatBullet">Poin</span>
+              </button>
+            </div>
+          </div>
+          <textarea id="blog-content-input" rows="8" required placeholder="Tulis cerita pengerjaan, detail benang, atau tips perawatan denim di sini..." class="mt-textarea"></textarea>
+        </div>
+
+        <div class="space-y-2 pt-2 mt-seam-t">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-semibold mt-text">
+              <span data-i18n="cms.extraPhotosLabel">Foto tambahan dalam artikel (opsional)</span>
+              <span id="blog-extra-photos-count" class="font-mono-code mt-muted ml-1">0/6</span>
+            </span>
+            <div class="flex items-center gap-2">
+              <span id="blog-extra-status" class="text-xs mt-muted"></span>
+              <label for="blog-extra-photos-input" class="mt-btn mt-btn-secondary text-xs">
+                <i data-lucide="image-plus" class="w-4 h-4" aria-hidden="true"></i>
+                <span data-i18n="cms.addPhotosBtn">Tambah Foto</span>
+              </label>
+              <input id="blog-extra-photos-input" type="file" accept="image/*" multiple class="sr-only" />
+            </div>
+          </div>
+          <div id="blog-extra-photos-grid" class="grid grid-cols-3 sm:grid-cols-6 gap-2"></div>
+        </div>
+
+        <label for="blog-published-input" class="mt-card-muted p-3 flex items-center gap-2.5 min-h-11 cursor-pointer">
+          <input id="blog-published-input" type="checkbox" checked class="w-4 h-4 shrink-0" />
+          <span class="text-xs sm:text-sm font-semibold mt-text" data-i18n="cms.publishNowLabel">Terbitkan langsung di halaman website</span>
+        </label>
+
+        <div class="flex items-center justify-end gap-2 pt-3 mt-seam-t">
+          <button type="button" id="cancel-blog-editor-btn" data-i18n="common.cancel" class="mt-btn mt-btn-secondary">Batal</button>
+          <button type="submit" id="blog-save-btn" data-i18n="common.save" class="mt-btn mt-btn-primary">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="gallery-editor-modal" role="dialog" aria-modal="true" aria-labelledby="gallery-editor-modal-title" class="hidden fixed inset-0 z-[72] mt-modal-backdrop items-center justify-center p-4 no-print">
+    <div class="w-full max-w-xl max-h-[92vh] overflow-y-auto mt-modal-panel">
+      <div class="sticky top-0 z-10 mt-modal-head px-5 py-4 flex items-center justify-between gap-2">
+        <h2 id="gallery-editor-modal-title" data-i18n="cms.newGalleryTitle" class="font-bold text-base">Tambah Foto Galeri</h2>
+        <button type="button" id="close-gallery-editor-btn" data-i18n-aria-label="common.close" aria-label="Tutup" class="mt-btn-icon mt-btn-on-dark">
+          <i data-lucide="x" class="w-5 h-5" aria-hidden="true"></i>
+        </button>
+      </div>
+      <form id="gallery-editor-form" class="p-5 space-y-4">
+        <div id="gallery-editor-error" role="alert" class="hidden mt-notice-error p-3 text-xs font-medium"></div>
+
+        <div>
+          <label for="gallery-title-input" data-i18n="cms.galleryTitleLabel" class="block text-xs font-semibold mt-text mb-1">Judul singkat</label>
+          <input id="gallery-title-input" type="text" maxlength="120" required placeholder="Contoh: Darning Lutut Selvedge 16oz" class="mt-input" />
+        </div>
+
+        <div>
+          <label for="gallery-category-input" data-i18n="cms.categoryLabel" class="block text-xs font-semibold mt-text mb-1">Kategori</label>
+          <select id="gallery-category-input" class="mt-select">
+            <option value="tambal" data-i18n="cms.galleryCat.tambal">Tambal / Darning</option>
+            <option value="hemming" data-i18n="cms.galleryCat.hemming">Jahit Rantai</option>
+            <option value="vermak" data-i18n="cms.galleryCat.vermak">Vermak</option>
+            <option value="hardware" data-i18n="cms.galleryCat.hardware">Resleting / Hardware</option>
+            <option value="custom" data-i18n="cms.galleryCat.custom">Custom</option>
+            <option value="aktivitas" data-i18n="cms.galleryCat.aktivitas">Aktivitas Bengkel</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="gallery-caption-input" data-i18n="cms.captionLabel" class="block text-xs font-semibold mt-text mb-1">Keterangan singkat (opsional)</label>
+          <textarea id="gallery-caption-input" rows="2" maxlength="300" placeholder="Cerita singkat detail pengerjaan atau benang yang dipakai..." class="mt-textarea"></textarea>
+        </div>
+
+        <div class="space-y-2 pt-2 mt-seam-t">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-semibold mt-text">
+              <span data-i18n="cms.galleryPhotosLabel">Foto album (1-4 foto)</span>
+              <span id="gallery-photos-count" class="font-mono-code mt-muted ml-1">0/4</span>
+            </span>
+            <div class="flex items-center gap-2">
+              <span id="gallery-photos-status" class="text-xs mt-muted"></span>
+              <label for="gallery-photos-input" class="mt-btn mt-btn-secondary text-xs">
+                <i data-lucide="image-plus" class="w-4 h-4" aria-hidden="true"></i>
+                <span data-i18n="cms.addPhotosBtn">Tambah Foto</span>
+              </label>
+              <input id="gallery-photos-input" type="file" accept="image/*" multiple class="sr-only" />
+            </div>
+          </div>
+          <div id="gallery-photos-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+          <p data-i18n="cms.galleryCoverHint" class="text-xs mt-muted">Foto pertama tampil sebagai sampul di grid galeri. Gunakan tombol panah untuk menggeser urutan.</p>
+        </div>
+
+        <label for="gallery-visible-input" class="mt-card-muted p-3 flex items-center gap-2.5 min-h-11 cursor-pointer">
+          <input id="gallery-visible-input" type="checkbox" checked class="w-4 h-4 shrink-0" />
+          <span class="text-xs sm:text-sm font-semibold mt-text" data-i18n="cms.showGalleryLabel">Tampilkan di galeri halaman depan</span>
+        </label>
+
+        <div class="flex items-center justify-end gap-2 pt-3 mt-seam-t">
+          <button type="button" id="cancel-gallery-editor-btn" data-i18n="common.cancel" class="mt-btn mt-btn-secondary">Batal</button>
+          <button type="submit" id="gallery-save-btn" data-i18n="common.save" class="mt-btn mt-btn-primary">Simpan</button>
+        </div>
+      </form>
     </div>
   </div>
 

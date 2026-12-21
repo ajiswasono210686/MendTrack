@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#FAF9F6" />
+  <link rel="manifest" href="/manifest.webmanifest?v=brkh3" />
+  <link rel="icon" href="/icons/app-icon-32.png?v=brkh3" sizes="32x32" type="image/png" />
+  <link rel="icon" href="/icons/icon-192.png?v=brkh3" sizes="192x192" type="image/png" />
+  <link rel="apple-touch-icon" href="/icons/app-icon-180.png?v=brkh3" />
+
+  <title>Blog | BRKH Denim</title>
+  <meta name="description" content="Catatan aktivitas bengkel, cerita reparasi denim, dan tips perawatan raw denim dari BRKH Denim Malang." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="/css/brkh-editorial.css" />
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js" defer></script>
+</head>
+<body data-page-key="blog" data-default-theme="light" class="brkh-page">
+
+  <a href="#main-content" data-i18n="common.skipToMain" class="brkh-skip-link">Lewati ke konten utama</a>
+
+  <header class="brkh-header">
+    <div class="brkh-container brkh-header-inner">
+      <a href="/" class="brkh-brand" aria-label="BRKH Denim">
+        <img src="/assets/brkh-logo-dark.png" alt="BRKH Denim" width="160" height="52" fetchpriority="high" class="brkh-brand-img brkh-brand-img-light" />
+        <img src="/assets/brkh-logo-light.png" alt="BRKH Denim" width="160" height="52" fetchpriority="high" class="brkh-brand-img brkh-brand-img-dark" />
+      </a>
+
+      <nav class="brkh-nav" data-i18n-aria-label="home.navAria" aria-label="Navigasi utama">
+        <a href="/#galeri" data-i18n="home.navGallery" class="brkh-nav-link">Galeri</a>
+        <a href="/blog" data-i18n="home.navBlog" class="brkh-nav-link is-active">Blog</a>
+        <a href="/#cara-order" data-i18n="home.navHowToOrder" class="brkh-nav-link">Cara Order</a>
+        <a href="/#kontak" data-i18n="home.navContact" class="brkh-nav-link">Kontak</a>
+      </nav>
+
+      <div class="brkh-header-actions">
+        <button type="button" class="brkh-util-btn" data-mt-lang-toggle aria-label="Ganti bahasa ID / EN">
+          <span class="is-active">ID</span><span>/</span><span>EN</span>
+        </button>
+        <button type="button" class="brkh-util-btn" data-mt-theme-toggle aria-label="Ganti tema gelap atau terang">
+          <i data-lucide="moon" aria-hidden="true"></i><span class="mt-theme-label">Gelap</span>
+        </button>
+        <a href="/?cek-order=1" class="brkh-btn brkh-btn-primary brkh-btn-sm brkh-header-cta" data-i18n-aria-label="home.ctaTrackOrder" aria-label="Cek Status Order">
+          <i data-lucide="search" aria-hidden="true"></i>
+          <span class="brkh-header-cta-label" data-i18n="home.ctaTrackOrder">Cek Status Order</span>
+        </a>
+        <button type="button" id="mobile-menu-open-btn" class="brkh-menu-toggle" aria-label="Buka menu" aria-expanded="false" aria-controls="mobile-drawer">
+          <i data-lucide="menu" aria-hidden="true"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div id="mobile-drawer-backdrop" class="brkh-drawer-backdrop brkh-hidden" aria-hidden="true"></div>
+  <aside id="mobile-drawer" class="brkh-drawer brkh-hidden" aria-label="Menu navigasi seluler">
+    <div>
+      <div class="brkh-drawer-head">
+        <span style="font-family:var(--brkh-font-mono); font-size:0.75rem; letter-spacing:0.16em; text-transform:uppercase; color:var(--brkh-muted);">BRKH DENIM</span>
+        <button type="button" id="mobile-menu-close-btn" class="brkh-lightbox-close" aria-label="Tutup menu">
+          <i data-lucide="x" aria-hidden="true"></i>
+        </button>
+      </div>
+      <nav class="brkh-drawer-nav">
+        <a href="/#galeri" data-i18n="home.navGallery" class="brkh-drawer-link">Galeri</a>
+        <a href="/blog" data-i18n="home.navBlog" class="brkh-drawer-link">Blog</a>
+        <a href="/#cara-order" data-i18n="home.navHowToOrder" class="brkh-drawer-link">Cara Order</a>
+        <a href="/#kontak" data-i18n="home.navContact" class="brkh-drawer-link">Kontak</a>
+      </nav>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:0.65rem;">
+      <a href="/?cek-order=1" class="brkh-btn brkh-btn-primary brkh-btn-full">
+        <i data-lucide="search" aria-hidden="true"></i>
+        <span data-i18n="home.ctaTrackOrder">Cek Status Order</span>
+      </a>
+      <a href="https://wa.me/6285648492858" target="_blank" rel="noopener noreferrer" data-ws-wa-link class="brkh-btn brkh-btn-outline brkh-btn-full">
+        <i data-lucide="message-circle" aria-hidden="true"></i>
+        <span data-i18n="home.ctaWhatsapp">Chat WhatsApp</span>
+      </a>
+    </div>
+  </aside>
+
+  <main id="main-content" style="flex:1;">
+
+    <!-- BLOG ARCHIVE LIST VIEW (/blog) -->
+    <section id="blog-list-view" class="brkh-section" style="border-bottom:0;">
+      <div class="brkh-container">
+        <div class="brkh-section-head">
+          <div>
+            <p class="brkh-section-kicker" data-i18n="home.blogKicker">CATATAN BENGKEL</p>
+            <h1 class="brkh-section-title" data-i18n="home.blogHeading">Blog</h1>
+            <p class="brkh-section-sub" data-i18n="home.blogSub">Cerita aktivitas bengkel, proses reparasi khusus, dan panduan merawat raw denim.</p>
+          </div>
+        </div>
+
+        <div class="brkh-blog-controls">
+          <div id="blog-archive-filters" class="brkh-filter-bar" style="margin-bottom:0; flex:1;" role="group" aria-label="Filter kategori blog">
+            <button type="button" data-blog-filter="all" aria-pressed="true" class="brkh-filter-tab is-active" data-i18n="cms.filterAllShort">Semua</button>
+            <button type="button" data-blog-filter="aktivitas" aria-pressed="false" class="brkh-filter-tab" data-i18n="cms.blogCat.aktivitas">Aktivitas Bengkel</button>
+            <button type="button" data-blog-filter="reparasi" aria-pressed="false" class="brkh-filter-tab" data-i18n="cms.blogCat.reparasi">Cerita Reparasi</button>
+            <button type="button" data-blog-filter="tips" aria-pressed="false" class="brkh-filter-tab" data-i18n="cms.blogCat.tips">Tips Denim</button>
+            <button type="button" data-blog-filter="custom" aria-pressed="false" class="brkh-filter-tab" data-i18n="cms.blogCat.custom">Custom</button>
+          </div>
+          <div class="brkh-search-wrap">
+            <label for="blog-search-input" class="brkh-sr-only" data-i18n="blogPage.searchPlaceholder">Cari tulisan blog</label>
+            <input id="blog-search-input" type="search" data-i18n-placeholder="blogPage.searchPlaceholder" placeholder="Cari judul tulisan..." class="brkh-input" />
+          </div>
+        </div>
+
+        <div id="blog-archive-grid" class="brkh-blog-grid">
+          <div class="brkh-empty-state">
+            <p class="brkh-empty-desc" data-i18n="common.loading">Memuat...</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SINGLE ARTICLE DETAIL VIEW (/blog/<slug>) -->
+    <article id="blog-detail-view" class="brkh-hidden" style="padding-bottom: clamp(4rem, 7vw, 6rem);">
+      <div class="brkh-container-narrow">
+        <header class="brkh-article-header">
+          <a href="/blog" data-blog-back-link class="brkh-back-link">
+            <i data-lucide="arrow-left" class="w-4 h-4" aria-hidden="true"></i>
+            <span data-i18n="blogPage.backToBlog">Kembali ke Blog</span>
+          </a>
+          <span id="article-meta" class="brkh-meta-cat" style="display:block;"></span>
+          <h1 id="article-title" class="brkh-article-title"></h1>
+        </header>
+
+        <figure id="article-cover-wrap" class="brkh-article-cover brkh-hidden">
+          <img id="article-cover-img" alt="" />
+        </figure>
+
+        <div id="article-prose" class="brkh-prose"></div>
+
+        <div id="article-extra-gallery" class="brkh-article-gallery brkh-hidden"></div>
+
+        <div class="brkh-share-bar">
+          <span style="font-family:var(--brkh-font-mono); font-size:0.75rem; letter-spacing:0.12em; text-transform:uppercase; color:var(--brkh-muted);" data-i18n="blogPage.shareLabel">Bagikan tulisan</span>
+          <div style="display:flex; flex-wrap:wrap; gap:0.6rem;">
+            <button type="button" id="article-copy-link-btn" class="brkh-btn brkh-btn-outline brkh-btn-sm">
+              <i data-lucide="link" aria-hidden="true"></i>
+              <span data-i18n="blogPage.copyLinkBtn">Salin Tautan</span>
+            </button>
+            <a id="article-share-wa" href="#" target="_blank" rel="noopener noreferrer" class="brkh-btn brkh-btn-outline brkh-btn-sm">
+              <i data-lucide="share-2" aria-hidden="true"></i>
+              <span>WhatsApp</span>
+            </a>
+          </div>
+        </div>
+
+        <aside class="brkh-article-cta-box">
+          <div>
+            <p class="brkh-section-kicker" style="margin-bottom:0.25rem;">BRKH DENIM MALANG</p>
+            <p style="margin:0; font-size:1rem; font-weight:600; color:var(--brkh-ink);" data-i18n="blogPage.ctaHeading">Punya celana yang butuh reparasi atau vermak?</p>
+            <p style="margin:0.25rem 0 0; font-size:0.875rem; color:var(--brkh-muted);" data-i18n="blogPage.ctaSub">Konsultasikan langsung kondisi denim Anda via WhatsApp.</p>
+          </div>
+          <a id="article-cta-wa" href="https://wa.me/6285648492858" target="_blank" rel="noopener noreferrer" class="brkh-btn brkh-btn-primary">
+            <i data-lucide="message-circle" aria-hidden="true"></i>
+            <span data-i18n="home.ctaWhatsapp">Chat WhatsApp</span>
+          </a>
+        </aside>
+      </div>
+
+      <section id="article-related-section" class="brkh-hidden" style="margin-top: clamp(3.5rem, 6vw, 5rem); padding-top: clamp(3rem, 5vw, 4rem); border-top: 1px solid var(--brkh-line);">
+        <div class="brkh-container">
+          <div class="brkh-section-head">
+            <h2 class="brkh-section-title" style="font-size:1.35rem;" data-i18n="blogPage.relatedHeading">Tulisan Lainnya</h2>
+            <a href="/blog" data-blog-back-link class="brkh-text-link" data-i18n="home.viewAllBlog">Lihat Semua Blog</a>
+          </div>
+          <div id="article-related-grid" class="brkh-blog-grid"></div>
+        </div>
+      </section>
+    </article>
+
+    <!-- NOT FOUND STATE -->
+    <section id="blog-not-found" class="brkh-section brkh-hidden" style="border-bottom:0;">
+      <div class="brkh-container-narrow">
+        <div class="brkh-empty-state">
+          <h1 class="brkh-empty-title" data-i18n="blogPage.notFoundTitle">Tulisan tidak ditemukan</h1>
+          <p class="brkh-empty-desc" data-i18n="blogPage.notFoundDesc">Tautan mungkin sudah berubah atau tulisan belum diterbitkan.</p>
+          <a href="/blog" data-blog-back-link class="brkh-btn brkh-btn-outline brkh-btn-sm" data-i18n="blogPage.backToBlog">Kembali ke Blog</a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="brkh-footer">
+    <div class="brkh-container">
+      <div class="brkh-footer-bottom" style="padding-top:0;">
+        <span>&copy; 2026 <span data-ws-name>BRKH DENIM</span> · <span data-ws-tagline>RAW AUTHENTIC DURABLE</span></span>
+        <div style="display:flex; align-items:center; gap:1.25rem;">
+          <a href="/" class="brkh-staff-link" data-i18n="blogPage.homeLink">Beranda</a>
+          <a href="/?cek-order=1" class="brkh-staff-link" data-i18n="home.ctaTrackOrder">Cek Status Order</a>
+          <a href="/admin" class="brkh-staff-link" data-i18n="home.staffLoginLink">Login Staf</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- SIMPLE PHOTO LIGHTBOX FOR ARTICLE EXTRA GALLERY -->
+  <div id="article-photo-lightbox" role="dialog" aria-modal="true" aria-label="Foto artikel" class="brkh-lightbox brkh-hidden">
+    <div style="position:relative; max-width:960px; width:100%; display:flex; align-items:center; justify-content:center;">
+      <img id="article-lightbox-img" alt="Foto dokumentasi" style="max-height:85vh; max-width:100%; object-fit:contain; border:1px solid rgba(255,255,255,0.2);" />
+      <button type="button" id="article-lightbox-close" class="brkh-lightbox-arrow" style="top:0.75rem; right:0.75rem; transform:none;" aria-label="Tutup">
+        <i data-lucide="x" aria-hidden="true"></i>
+      </button>
+      <button type="button" id="article-lightbox-prev" class="brkh-lightbox-arrow brkh-lightbox-prev" aria-label="Foto sebelumnya">
+        <i data-lucide="chevron-left" aria-hidden="true"></i>
+      </button>
+      <button type="button" id="article-lightbox-next" class="brkh-lightbox-arrow brkh-lightbox-next" aria-label="Foto berikutnya">
+        <i data-lucide="chevron-right" aria-hidden="true"></i>
+      </button>
+    </div>
+  </div>
+
+  <script src="/js/theme-toggle.js" defer></script>
+  <script type="module" src="/js/brkh-blog.js"></script>
+</body>
+</html>

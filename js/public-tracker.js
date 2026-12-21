@@ -166,7 +166,8 @@ function resolveWorkshopSlug() {
   }
   const params = new URLSearchParams(window.location.search);
   const querySlug = String(params.get('store') || '').trim().toLowerCase();
-  return SLUG_REGEX.test(querySlug) ? querySlug : '';
+  if (SLUG_REGEX.test(querySlug)) return querySlug;
+  return 'brkh-denim';
 }
 
 async function callPublicTracker(payload) {
@@ -1196,38 +1197,21 @@ function applyVisualQuoteEntitlementUI() {
 }
 
 // Stage 4: Portal Tabs, Visual Repair Intake Form, & Customer Quote Approval
-function setPortalTab(tab, updateUrl = true) {
-  activePortalTab = tab === 'quote' ? 'quote' : 'track';
-  portalTabsBarEl?.classList.remove('hidden');
+function setPortalTab(_tab, updateUrl = true) {
+  activePortalTab = 'track';
+  portalTabsBarEl?.classList.add('hidden');
 
-  document.querySelectorAll('[data-portal-tab]').forEach((btn) => {
-    const isSelected = btn.getAttribute('data-portal-tab') === activePortalTab;
-    btn.classList.toggle('is-active', isSelected);
-    btn.setAttribute('aria-selected', isSelected ? 'true' : 'false');
-  });
-
-  if (activePortalTab === 'quote') {
-    if (trackerHeroHeadingEl) trackerHeroHeadingEl.textContent = t('intake.heroTitle');
-    heroTrackPanelEl?.classList.add('hidden');
-    heroQuoteDescEl?.classList.remove('hidden');
-    setViewState('quote_intake');
-  } else {
-    if (trackerHeroHeadingEl) trackerHeroHeadingEl.textContent = t('tracker.heroTitle');
-    heroTrackPanelEl?.classList.remove('hidden');
-    heroQuoteDescEl?.classList.add('hidden');
-    if (lastDetailPayload) setViewState('detail');
-    else if (lastTicketList.length) setViewState('list');
-    else setViewState('guide');
-  }
+  if (trackerHeroHeadingEl) trackerHeroHeadingEl.textContent = t('tracker.heroTitle');
+  heroTrackPanelEl?.classList.remove('hidden');
+  heroQuoteDescEl?.classList.add('hidden');
+  if (lastDetailPayload) setViewState('detail');
+  else if (lastTicketList.length) setViewState('list');
+  else setViewState('guide');
 
   if (updateUrl) {
     const nextUrl = new URL(window.location.href);
     nextUrl.searchParams.delete('quote');
-    if (activePortalTab === 'quote') {
-      nextUrl.searchParams.set('tab', 'quote');
-    } else {
-      nextUrl.searchParams.delete('tab');
-    }
+    nextUrl.searchParams.delete('tab');
     window.history.replaceState({}, '', nextUrl);
   }
   if (window.lucide) window.lucide.createIcons();

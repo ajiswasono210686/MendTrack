@@ -12,6 +12,10 @@
       "destination": "/track"
     },
     {
+      "source": "/blog/:slug",
+      "destination": "/blog"
+    },
+    {
       "source": "/embed",
       "destination": "/api/embed"
     },

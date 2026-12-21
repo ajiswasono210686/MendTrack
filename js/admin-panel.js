@@ -71,6 +71,7 @@ import {
   renderVoucherCardPngBase64,
   renderVoucherCardPngBlob,
 } from './voucher-card.js';
+import { createAdminCmsController } from './admin-cms.js';
 
 const PENDING_ADMIN_TICKET_KEY = 'mendtrack_pending_admin_ticket';
 const PENDING_ADMIN_INVITE_KEY = 'mendtrack_pending_admin_invite';
@@ -96,6 +97,7 @@ let lastReportsLoyalCustomers = [];
 let workshopVouchersCache = [];
 let voucherListFilter = 'all';
 let currentPausedMembership = null;
+let adminCms = null;
 
 const EMAIL_FORMAT_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -391,7 +393,7 @@ function canAccessPage(page) {
   const role = getActiveRole();
   if (page === 'orders' || page === 'schedule') return true;
   if (page === 'reports') return role === 'owner';
-  if (['quotes', 'customers', 'cash', 'services', 'measurements', 'workstations', 'archive', 'team'].includes(page)) {
+  if (['blog', 'gallery', 'customers', 'cash', 'services', 'measurements', 'workstations', 'archive', 'team'].includes(page)) {
     return role === 'owner' || role === 'admin';
   }
   return false;
@@ -462,6 +464,7 @@ function applyRoleNavigationGating() {
   setElementVisibility(document.getElementById('mobile-dock-new-order'), adminOrOwner);
   setElementVisibility(document.getElementById('mobile-dock-customers'), adminOrOwner);
   setElementVisibility(document.getElementById('open-store-settings-btn'), owner);
+  setElementVisibility(document.getElementById('sidebar-cms-group-label'), adminOrOwner);
   setElementVisibility(document.getElementById('sidebar-settings-group-label'), adminOrOwner);
 
   document.querySelectorAll('#admin-sidebar [data-app-page]').forEach((btn) => {
@@ -511,7 +514,8 @@ function renderWorkspaceSwitchers() {
 function getPageHeading(page) {
   const key = [
     'orders',
-    'quotes',
+    'blog',
+    'gallery',
     'customers',
     'schedule',
     'cash',
@@ -552,9 +556,9 @@ function applyWorkspaceLocalization() {
     renderArchiveOrders();
     if (isAdminOrOwnerRole()) {
       checkSavedDraftBanner();
-      updateQuotesSidebarBadge();
     }
-    if (currentAppPage === 'quotes' && isAdminOrOwnerRole()) renderQuoteRequestsList();
+    if (currentAppPage === 'blog' && isAdminOrOwnerRole()) adminCms?.renderBlogList();
+    if (currentAppPage === 'gallery' && isAdminOrOwnerRole()) adminCms?.renderGalleryList();
     const quoteModalEl = document.getElementById('quote-detail-modal');
     if (activeQuoteDetail && quoteModalEl && !quoteModalEl.classList.contains('hidden')) {
       renderPublishedQuoteBox(activeQuoteDetail);
@@ -656,7 +660,7 @@ function applyStoreSettings() {
 }
 
 function setStoreSettingsTab(tabName) {
-  const activeTab = tabName === 'embed' ? 'embed' : 'store';
+  const activeTab = ['website', 'embed'].includes(tabName) ? tabName : 'store';
   const modal = document.getElementById('store-settings-modal');
   if (!modal) return;
   modal.querySelectorAll('[data-settings-tab]').forEach((btn) => {
@@ -664,7 +668,7 @@ function setStoreSettingsTab(tabName) {
     btn.classList.toggle('is-active', isSelected);
     btn.setAttribute('aria-selected', String(isSelected));
   });
-  modal.querySelectorAll('[data-settings-panel="store"], [data-settings-panel="embed"]').forEach((panel) => {
+  modal.querySelectorAll('[data-settings-panel="store"], [data-settings-panel="website"], [data-settings-panel="embed"]').forEach((panel) => {
     const isPanel = panel.getAttribute('data-settings-panel') === activeTab;
     panel.classList.toggle('hidden', !isPanel);
   });
@@ -851,6 +855,7 @@ function openStoreSettings() {
   if (resizeToggle) resizeToggle.checked = false;
 
   setStoreSettingsTab('store');
+  adminCms?.hydrateWebsiteSettingsFields(workshopSettings);
   updateEmbedSettingsLiveUi({ refreshPreview: false });
 
   modal.classList.remove('hidden');
@@ -1523,7 +1528,8 @@ function showAppPage(page, options = {}) {
     'workstations-page',
     'cash-page',
     'archive-page',
-    'quotes-page',
+    'blog-page',
+    'gallery-page',
     'team-page',
   ];
   ids.forEach((id) => document.getElementById(id)?.classList.add('hidden'));
@@ -1535,7 +1541,8 @@ function showAppPage(page, options = {}) {
   document.getElementById('daily-workload-section')?.classList.toggle('hidden', targetPage !== 'schedule');
 
   const pageMap = {
-    quotes: 'quotes-page',
+    blog: 'blog-page',
+    gallery: 'gallery-page',
     reports: 'reports-page',
     schedule: 'schedule-page',
     services: 'services-page',
@@ -1556,7 +1563,8 @@ function showAppPage(page, options = {}) {
     else btn.removeAttribute('aria-current');
   });
 
-  if (targetPage === 'quotes') fetchQuoteRequests();
+  if (targetPage === 'blog') adminCms?.loadBlogPage();
+  if (targetPage === 'gallery') adminCms?.loadGalleryPage();
   if (targetPage === 'customers') fetchCustomers();
   if (targetPage === 'services') {
     syncCurrencyInputs(document.getElementById('services-page'));
@@ -2587,6 +2595,13 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (window.lucide) window.lucide.createIcons();
   initConnectionMonitor('connection-badge');
   bindGlobalEvents();
+  adminCms = createAdminCmsController({
+    getActiveTenantId,
+    getActiveUserId: () => activeSessionUser?.id || null,
+    isAdminOrOwnerRole,
+    rememberTrigger,
+    restoreTriggerFocus,
+  });
   initMobileBackNavigation();
 
   if (!isSupabaseConfigured) {
@@ -3335,6 +3350,9 @@ function closeActiveDialogOnEscape({ skipExitModal = false } = {}) {
   const serviceEditModal = document.getElementById('service-edit-modal');
   if (serviceEditModal && !serviceEditModal.classList.contains('hidden')) {
     closeServiceEditModal();
+    return true;
+  }
+  if (adminCms?.closeTopModal()) {
     return true;
   }
   const storeModal = document.getElementById('store-settings-modal');
@@ -4089,6 +4107,14 @@ function bindGlobalEvents() {
       alert(t(parsedDomains.errorKey, { value: parsedDomains.invalidValue }));
       return;
     }
+    let websiteSettings = {};
+    try {
+      websiteSettings = adminCms ? adminCms.collectWebsiteSettingsValues() : {};
+    } catch (webErr) {
+      setStoreSettingsTab('website');
+      alert(webErr.message || t('common.genericError'));
+      return;
+    }
     const settings = {
       NAME: document.getElementById('store-name-input').value.trim(),
       ADDRESS: document.getElementById('store-address-input').value.trim(),
@@ -4112,6 +4138,7 @@ function bindGlobalEvents() {
       EMBED_DEFAULT_MODE: document.getElementById('store-embed-mode-input')?.value || 'both',
       EMBED_DEFAULT_THEME: document.getElementById('store-embed-theme-input')?.value || 'auto',
       EMBED_DEFAULT_LOCALE: document.getElementById('store-embed-locale-input')?.value || '',
+      ...websiteSettings,
     };
     if (!settings.NAME) {
       alert(t('settings.nameRequired'));
@@ -4180,6 +4207,14 @@ function bindGlobalEvents() {
           embed_default_mode: workshopSettings.EMBED_DEFAULT_MODE,
           embed_default_theme: workshopSettings.EMBED_DEFAULT_THEME,
           embed_default_locale: workshopSettings.EMBED_DEFAULT_LOCALE || null,
+          hero_banner_url: workshopSettings.HERO_BANNER_URL || null,
+          instagram_url: workshopSettings.INSTAGRAM_URL || null,
+          tiktok_url: workshopSettings.TIKTOK_URL || null,
+          maps_url: workshopSettings.MAPS_URL || null,
+          maps_embed_url: workshopSettings.MAPS_EMBED_URL || null,
+          google_rating: workshopSettings.GOOGLE_RATING || null,
+          google_review_count: workshopSettings.GOOGLE_REVIEW_COUNT || null,
+          google_reviews: workshopSettings.GOOGLE_REVIEWS || [],
         };
       }
       setLocale(workshopSettings.LOCALE);
