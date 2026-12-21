@@ -2,8 +2,6 @@ User-agent: *
 Allow: /
 Disallow: /admin
 Disallow: /admin.html
-Disallow: /hq
-Disallow: /hq.html
 Disallow: /track
 Disallow: /track.html
 Disallow: /embed

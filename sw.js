@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mendtrack-shell-v52-mobile-back-exit-confirm';
+const CACHE_NAME = 'mendtrack-shell-v53-brkh-private-mode';
 const APP_SHELL = [
   '/admin.html',
   '/index.html',
@@ -54,9 +54,6 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (request.method !== 'GET' || url.origin !== self.location.origin) return;
   if (
-    url.pathname === '/hq' ||
-    url.pathname === '/hq.html' ||
-    url.pathname === '/js/super-admin.js' ||
     url.pathname === '/embed' ||
     url.pathname.startsWith('/embed/') ||
     url.pathname === '/embed.html' ||

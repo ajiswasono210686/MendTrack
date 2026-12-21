@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "MendTrack",
-  "short_name": "MendTrack",
-  "description": "Manajemen order dan pelacakan pengerjaan workshop pakaian",
+  "name": "BRKH Denim",
+  "short_name": "BRKH Denim",
+  "description": "Manajemen order dan pelacakan pengerjaan workshop BRKH Denim",
   "start_url": "/admin.html",
   "scope": "/",
   "display": "standalone",

@@ -83,8 +83,6 @@ let activeTenant = null;
 let activeRole = 'staff';
 let pendingVerifyEmail = '';
 let authResolutionSeq = 0;
-let onboardingSlugTouched = false;
-let onboardingHoursTouched = false;
 let currentAppPage = 'orders';
 let currentAuthMode = 'login';
 let isPasswordRecoveryActive = false;
@@ -97,7 +95,6 @@ let activeOrderWarrantySourceTicket = '';
 let lastReportsLoyalCustomers = [];
 let workshopVouchersCache = [];
 let voucherListFilter = 'all';
-let currentBillingSummary = null;
 let currentPausedMembership = null;
 
 const EMAIL_FORMAT_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -393,7 +390,7 @@ function isStaffRole() {
 function canAccessPage(page) {
   const role = getActiveRole();
   if (page === 'orders' || page === 'schedule') return true;
-  if (page === 'reports' || page === 'billing') return role === 'owner';
+  if (page === 'reports') return role === 'owner';
   if (['quotes', 'customers', 'cash', 'services', 'measurements', 'workstations', 'archive', 'team'].includes(page)) {
     return role === 'owner' || role === 'admin';
   }
@@ -466,10 +463,6 @@ function applyRoleNavigationGating() {
   setElementVisibility(document.getElementById('mobile-dock-customers'), adminOrOwner);
   setElementVisibility(document.getElementById('open-store-settings-btn'), owner);
   setElementVisibility(document.getElementById('sidebar-settings-group-label'), adminOrOwner);
-  setElementVisibility(document.getElementById('billing-status-banner-btn'), owner);
-  if (!owner) {
-    setElementVisibility(document.getElementById('billing-status-banner'), false);
-  }
 
   document.querySelectorAll('#admin-sidebar [data-app-page]').forEach((btn) => {
     const page = btn.dataset.appPage;
@@ -516,12 +509,6 @@ function renderWorkspaceSwitchers() {
 }
 
 function getPageHeading(page) {
-  if (page === 'billing') {
-    return {
-      title: t('billing.pageTitle'),
-      subtitle: t('billing.pageSubtitle'),
-    };
-  }
   const key = [
     'orders',
     'quotes',
@@ -586,10 +573,6 @@ function applyWorkspaceLocalization() {
     if (currentAppPage === 'team' && isAdminOrOwnerRole()) {
       renderTeamPage();
       renderEmailLogsList();
-    }
-    renderBillingBanner();
-    if (currentAppPage === 'billing' && isOwnerRole()) {
-      renderBillingPage();
     }
     const staffModalEl = document.getElementById('staff-order-detail-modal');
     if (activeStaffOrderDetailId && staffModalEl && !staffModalEl.classList.contains('hidden')) {
@@ -752,9 +735,7 @@ function updateEmbedSettingsLiveUi(options = {}) {
   const allowAll = Boolean(document.getElementById('store-embed-allow-all-input')?.checked);
   const domainsText = document.getElementById('store-embed-domains-input')?.value || '';
   const parsed = parseEmbedAllowedDomainsText(domainsText);
-  const isExpired = Boolean(
-    currentBillingSummary && currentBillingSummary.is_active_subscription === false
-  );
+  const isExpired = false;
 
   const errBox = document.getElementById('embed-domains-error');
   if (errBox) {
@@ -1067,7 +1048,6 @@ const googleSsoLabel = document.getElementById('google-sso-label');
 const authErrorBox = document.getElementById('auth-error-box');
 const authInfoBox = document.getElementById('auth-info-box');
 const onboardingErrorBox = document.getElementById('onboarding-error-box');
-const onboardingForm = document.getElementById('onboarding-form');
 const logoutBtn = document.getElementById('logout-btn');
 const openStoreSettingsBtn = document.getElementById('open-store-settings-btn');
 
@@ -1545,7 +1525,6 @@ function showAppPage(page, options = {}) {
     'archive-page',
     'quotes-page',
     'team-page',
-    'billing-page',
   ];
   ids.forEach((id) => document.getElementById(id)?.classList.add('hidden'));
 
@@ -1565,7 +1544,6 @@ function showAppPage(page, options = {}) {
     cash: 'cash-page',
     archive: 'archive-page',
     team: 'team-page',
-    billing: 'billing-page',
   };
   if (pageMap[targetPage]) document.getElementById(pageMap[targetPage])?.classList.remove('hidden');
 
@@ -1588,7 +1566,6 @@ function showAppPage(page, options = {}) {
   if (targetPage === 'measurements') renderMeasurementTemplateSettings();
   if (targetPage === 'workstations') loadWorkstationsPage();
   if (targetPage === 'team') loadTeamPage();
-  if (targetPage === 'billing') loadBillingPage();
   if (targetPage === 'reports') renderReports();
   if (targetPage === 'cash') renderCash();
   if (targetPage === 'archive') renderArchiveOrders();
@@ -2664,16 +2641,18 @@ function syncVerifyEmailCopy() {
 }
 
 function setAuthMode(mode = 'login', options = {}) {
-  currentAuthMode = mode;
+  const hasInvite = Boolean(getPendingInviteToken());
+  const resolvedMode = mode === 'signup' && !hasInvite ? 'login' : mode;
+  currentAuthMode = resolvedMode;
   clearAuthNotices();
-  const isLogin = mode === 'login';
-  const isSignup = mode === 'signup';
-  const isVerify = mode === 'verify';
-  const isForgot = mode === 'forgot';
-  const isRecovery = mode === 'recovery';
+  const isLogin = resolvedMode === 'login';
+  const isSignup = resolvedMode === 'signup';
+  const isVerify = resolvedMode === 'verify';
+  const isForgot = resolvedMode === 'forgot';
+  const isRecovery = resolvedMode === 'recovery';
   const hideStandardChrome = isVerify || isForgot || isRecovery;
 
-  authModeTabs?.classList.toggle('hidden', hideStandardChrome);
+  authModeTabs?.classList.toggle('hidden', hideStandardChrome || !hasInvite);
   loginForm?.classList.toggle('hidden', !isLogin);
   signupForm?.classList.toggle('hidden', !isSignup);
   authSsoSection?.classList.toggle('hidden', hideStandardChrome);
@@ -2725,12 +2704,13 @@ function setAuthMode(mode = 'login', options = {}) {
   }
   if (window.lucide) window.lucide.createIcons();
   if (authScreen && !authScreen.classList.contains('hidden')) {
-    const isAuthRoot = mode === 'login' || mode === 'recovery';
-    syncHistoryForRootOrSub(isAuthRoot, `auth:${mode}`, options);
+    const isAuthRoot = resolvedMode === 'login' || resolvedMode === 'recovery';
+    syncHistoryForRootOrSub(isAuthRoot, `auth:${resolvedMode}`, options);
   }
 }
 
 function getRequestedAuthModeFromUrl() {
+  if (!getPendingInviteToken()) return 'login';
   try {
     const mode = String(new URLSearchParams(window.location.search).get('mode') || '')
       .trim()
@@ -2760,42 +2740,18 @@ function showVerifyEmailPanel(email = '') {
   syncVerifyEmailCopy();
 }
 
-function updateOnboardingSlugPreview() {
-  const slugInput = document.getElementById('onboard-slug');
-  const previewEl = document.getElementById('onboard-slug-preview');
-  if (!slugInput || !previewEl) return;
-  const slug = slugInput.value.trim().toLowerCase();
-  previewEl.textContent = `${window.location.origin}/t/${slug || t('landing.slugPlaceholder')}`;
-}
-
 function showOnboardingScreen(userEmail = '') {
   authLoadingScreen?.classList.add('hidden');
   authScreen?.classList.add('hidden');
   adminWorkspace?.classList.add('hidden');
   onboardingScreen?.classList.remove('hidden');
   onboardingErrorBox?.classList.add('hidden');
-  onboardingSlugTouched = false;
-  onboardingHoursTouched = false;
-  populateRegionalSelects();
-
-  const activeLoc = getLocale();
-  const onboardLocale = document.getElementById('onboard-locale');
-  if (onboardLocale) onboardLocale.value = activeLoc;
-  const onboardCurrency = document.getElementById('onboard-currency');
-  if (onboardCurrency) onboardCurrency.value = activeLoc === 'en' ? 'USD' : 'IDR';
-  const onboardTimezone = document.getElementById('onboard-timezone');
-  if (onboardTimezone) onboardTimezone.value = detectBrowserTimezone();
-  const onboardPrefix = document.getElementById('onboard-ticket-prefix');
-  if (onboardPrefix && !onboardPrefix.value) onboardPrefix.value = 'MND';
-  const onboardHours = document.getElementById('onboard-hours');
-  if (onboardHours) onboardHours.value = t('common.defaultHours');
 
   if (adminDocHeading) adminDocHeading.textContent = t('admin.docHeadingOnboarding');
   document.title = t('admin.titleDefault');
   const emailEl = document.getElementById('onboarding-user-email');
   if (emailEl) emailEl.textContent = userEmail || '-';
   applyTranslations(document);
-  updateOnboardingSlugPreview();
   if (window.lucide) window.lucide.createIcons();
 }
 
@@ -2906,8 +2862,6 @@ function resetTenantState({ clearMemberships = true } = {}) {
   if (emailLogsEl) emailLogsEl.innerHTML = '';
   const wsListEl = document.getElementById('workstations-list');
   if (wsListEl) wsListEl.innerHTML = '';
-  currentBillingSummary = null;
-  document.getElementById('billing-status-banner')?.classList.add('hidden');
 }
 
 async function resolveAuthSession(session) {
@@ -3055,18 +3009,7 @@ async function enterWorkspace(membershipOrTenant) {
   adminWorkspace?.classList.remove('hidden');
   if (adminDocHeading) adminDocHeading.textContent = t('admin.docHeadingWorkspace', { name: workshopSettings.NAME });
 
-  const billingParam = new URLSearchParams(window.location.search).get('billing');
-  if (billingParam === 'success' && isOwnerRole()) {
-    const cleanUrl = new URL(window.location.href);
-    cleanUrl.searchParams.delete('billing');
-    replaceUrlPreservingHistoryState(cleanUrl.pathname + cleanUrl.search + cleanUrl.hash);
-    showAppPage('billing');
-    const retBox = document.getElementById('billing-return-notice');
-    if (retBox) {
-      retBox.textContent = t('billing.returnSuccessNotice');
-      retBox.classList.remove('hidden');
-    }
-  } else if (switchedTenant || !canAccessPage(currentAppPage)) {
+  if (switchedTenant || !canAccessPage(currentAppPage)) {
     showAppPage('orders');
   } else {
     applyWorkspaceLocalization();
@@ -3078,7 +3021,6 @@ async function enterWorkspace(membershipOrTenant) {
     draftBanner?.classList.add('hidden');
   }
 
-  await fetchTenantBillingSummary();
   await loadWorkstationCatalog();
   await loadWorkloadServices();
   await fetchOrders();
@@ -3696,12 +3638,7 @@ function bindGlobalEvents() {
       setAuthMode(currentAuthMode);
     }
     if (onboardingScreen && !onboardingScreen.classList.contains('hidden')) {
-      const onboardLocale = document.getElementById('onboard-locale');
-      if (onboardLocale) onboardLocale.value = next;
-      const onboardHours = document.getElementById('onboard-hours');
-      if (onboardHours && !onboardingHoursTouched) onboardHours.value = t('common.defaultHours');
       if (adminDocHeading) adminDocHeading.textContent = t('admin.docHeadingOnboarding');
-      updateOnboardingSlugPreview();
     }
   });
 
@@ -3945,6 +3882,11 @@ function bindGlobalEvents() {
   signupForm?.addEventListener('submit', async (e) => {
     e.preventDefault();
     clearAuthNotices();
+    if (!getPendingInviteToken()) {
+      showAuthError(t('admin.signupInviteOnly'));
+      setAuthMode('login');
+      return;
+    }
     const email = document.getElementById('signup-email')?.value.trim() || '';
     const password = document.getElementById('signup-password')?.value || '';
     const confirmPassword = document.getElementById('signup-password-confirm')?.value || '';
@@ -4006,38 +3948,6 @@ function bindGlobalEvents() {
     }
   });
 
-  document.getElementById('onboard-name')?.addEventListener('input', (event) => {
-    if (onboardingSlugTouched) return;
-    const slugInput = document.getElementById('onboard-slug');
-    if (slugInput) {
-      slugInput.value = slugifyWorkshopName(event.target.value);
-      updateOnboardingSlugPreview();
-    }
-  });
-
-  document.getElementById('onboard-slug')?.addEventListener('input', (event) => {
-    onboardingSlugTouched = true;
-    event.target.value = event.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '');
-    updateOnboardingSlugPreview();
-  });
-
-  document.getElementById('onboard-hours')?.addEventListener('input', () => {
-    onboardingHoursTouched = true;
-  });
-
-  document.getElementById('onboard-locale')?.addEventListener('change', (event) => {
-    const chosen = event.target.value === 'en' ? 'en' : 'id';
-    setLocale(chosen, { persist: true, storageKey: LOCALE_STORAGE_KEY });
-    applyTranslations(document);
-    const hoursEl = document.getElementById('onboard-hours');
-    if (hoursEl && !onboardingHoursTouched) hoursEl.value = t('common.defaultHours');
-    updateOnboardingSlugPreview();
-  });
-
-  document.getElementById('onboard-ticket-prefix')?.addEventListener('input', (event) => {
-    event.target.value = event.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
-  });
-
   document.getElementById('store-ticket-prefix-input')?.addEventListener('input', (event) => {
     event.target.value = event.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
   });
@@ -4046,66 +3956,6 @@ function bindGlobalEvents() {
     await supabase.auth.signOut();
     resetTenantState();
     showAuthScreen('login');
-  });
-
-  onboardingForm?.addEventListener('submit', async (event) => {
-    event.preventDefault();
-    onboardingErrorBox?.classList.add('hidden');
-    const name = document.getElementById('onboard-name')?.value.trim() || '';
-    const slug = (document.getElementById('onboard-slug')?.value || '').trim().toLowerCase();
-    const phone = normalizePhone(document.getElementById('onboard-phone')?.value || '');
-    const address = document.getElementById('onboard-address')?.value.trim() || '';
-    const openingHours = document.getElementById('onboard-hours')?.value.trim() || '';
-    const tagline = document.getElementById('onboard-tagline')?.value.trim() || '';
-    const locale = document.getElementById('onboard-locale')?.value === 'en' ? 'en' : 'id';
-    const currency = (document.getElementById('onboard-currency')?.value || 'IDR').trim().toUpperCase();
-    const timezone = (document.getElementById('onboard-timezone')?.value || 'Asia/Jakarta').trim();
-    const ticketPrefix = (document.getElementById('onboard-ticket-prefix')?.value || 'MND').trim().toUpperCase();
-    const submitBtn = document.getElementById('onboard-submit-btn');
-
-    if (!name) return showOnboardingError(t('admin.onboardNameRequired'));
-    if (!isValidWorkshopSlug(slug)) {
-      return showOnboardingError(t('admin.onboardSlugInvalid'));
-    }
-    if (!/^[A-Z0-9]{2,8}$/.test(ticketPrefix)) {
-      return showOnboardingError(t('admin.onboardPrefixInvalid'));
-    }
-
-    submitBtn.disabled = true;
-    submitBtn.innerHTML = `<span>${escapeHTML(t('admin.onboardSubmitting'))}</span>`;
-
-    try {
-      const { data: createdTenant, error } = await supabase.rpc('create_tenant_workspace', {
-        p_name: name,
-        p_slug: slug,
-        p_admin_phone: phone,
-        p_address: address,
-        p_opening_hours: openingHours,
-        p_tagline: tagline,
-        p_daily_capacity_minutes: 480,
-        p_locale: locale,
-        p_currency: currency,
-        p_timezone: timezone,
-        p_ticket_prefix: ticketPrefix,
-      });
-      if (error) throw error;
-      if (!createdTenant?.id) throw new Error(t('admin.onboardNoTenantReturned'));
-      onboardingForm.reset();
-      const newMembership = {
-        tenant_id: createdTenant.id,
-        role: 'owner',
-        is_active: true,
-        tenants: createdTenant,
-      };
-      activeMemberships = [newMembership];
-      await enterWorkspace(newMembership);
-    } catch (err) {
-      showOnboardingError(err.message || t('admin.onboardCreateFailed'));
-    } finally {
-      submitBtn.disabled = false;
-      submitBtn.innerHTML = `<i data-lucide="store" class="w-4 h-4" aria-hidden="true"></i><span>${escapeHTML(t('admin.onboardSubmitBtn'))}</span>`;
-      if (window.lucide) window.lucide.createIcons();
-    }
   });
 
   openStoreSettingsBtn?.addEventListener('click', openStoreSettings);
@@ -10428,17 +10278,7 @@ function bindStage5Events() {
   document.getElementById('voucher-share-wa-btn')?.addEventListener('click', handleVoucherShareWa);
   document.getElementById('voucher-send-email-btn')?.addEventListener('click', handleVoucherSendEmail);
 
-  // Stage 7 Billing & Paused Team listeners
-  document.getElementById('billing-status-banner-btn')?.addEventListener('click', () => {
-    if (isOwnerRole()) showAppPage('billing');
-  });
-  document.getElementById('billing-checkout-monthly-btn')?.addEventListener('click', () => {
-    handleBillingCheckout('monthly');
-  });
-  document.getElementById('billing-checkout-yearly-btn')?.addEventListener('click', () => {
-    handleBillingCheckout('yearly');
-  });
-  document.getElementById('billing-license-form')?.addEventListener('submit', handleRedeemGumroadLicense);
+  // Paused Team listeners
   document.getElementById('paused-team-refresh-btn')?.addEventListener('click', async () => {
     const btn = document.getElementById('paused-team-refresh-btn');
     if (btn) btn.disabled = true;
@@ -11246,21 +11086,14 @@ function formatBytesReadable(bytes) {
 function formatQuotaError(rawMessage) {
   const msg = String(rawMessage || '');
   const upper = msg.toUpperCase();
-  if (upper.includes('SUBSCRIPTION_EXPIRED') || upper.includes('ROW-LEVEL SECURITY POLICY')) {
-    if (
-      upper.includes('SUBSCRIPTION_EXPIRED') ||
-      (currentBillingSummary && currentBillingSummary.is_active_subscription === false)
-    ) {
-      return t('quota.subscriptionExpired');
-    }
+  if (upper.includes('SUBSCRIPTION_EXPIRED')) {
+    return t('quota.subscriptionExpired');
   }
   if (upper.includes('PLAN_LIMIT_TEAM_MEMBERS')) {
-    const maxSeats = Number(currentBillingSummary?.plan?.max_team_members || 10);
-    return t('quota.teamLimitReached', { max: maxSeats });
+    return t('quota.teamLimitReached', { max: 50 });
   }
   if (upper.includes('PLAN_LIMIT_STORAGE_BYTES')) {
-    const maxBytes = Number(currentBillingSummary?.plan?.max_storage_bytes || 5368709120);
-    return t('quota.storageLimitReached', { max: formatBytesReadable(maxBytes) });
+    return t('quota.storageLimitReached', { max: formatBytesReadable(53687091200) });
   }
   if (upper.includes('PLAN_LIMIT_ORDERS_MONTHLY')) {
     return t('quota.ordersLimitReached');
@@ -11291,391 +11124,4 @@ function showPausedTeamScreen(membership, email) {
   document.getElementById('paused-team-screen')?.classList.remove('hidden');
   renderPausedTeamCopy();
   if (window.lucide) window.lucide.createIcons();
-}
-
-async function fetchTenantBillingSummary() {
-  const tenantId = getActiveTenantId();
-  if (!tenantId) {
-    currentBillingSummary = null;
-    renderBillingBanner();
-    return null;
-  }
-  try {
-    const { data, error } = await supabase.rpc('get_tenant_billing_summary', {
-      p_tenant_id: tenantId,
-    });
-    if (error) throw error;
-    currentBillingSummary = data || null;
-  } catch (err) {
-    console.warn('Billing summary unavailable:', err?.message || err);
-    currentBillingSummary = null;
-  }
-  renderBillingBanner();
-  if (currentAppPage === 'billing' && isOwnerRole()) {
-    renderBillingPage();
-  }
-  return currentBillingSummary;
-}
-
-function renderBillingBanner() {
-  const banner = document.getElementById('billing-status-banner');
-  const textEl = document.getElementById('billing-status-banner-text');
-  const btnEl = document.getElementById('billing-status-banner-btn');
-  if (!banner || !textEl) return;
-
-  if (!currentBillingSummary || !isOwnerRole()) {
-    setElementVisibility(banner, false);
-    setElementVisibility(btnEl, false);
-    return;
-  }
-
-  const eff = String(currentBillingSummary.effective_status || '');
-  const days = Math.max(0, Number(currentBillingSummary.days_remaining || 0));
-  const sub = currentBillingSummary.subscription || {};
-
-  banner.classList.remove('mt-billing-banner-info', 'mt-billing-banner-warn', 'mt-billing-banner-danger');
-
-  if (eff === 'trialing') {
-    const endDate = sub.trial_ends_at ? formatDateID(sub.trial_ends_at) : '-';
-    textEl.textContent = t('billing.bannerTrial', { days, date: endDate });
-    banner.classList.add('mt-billing-banner-info');
-    setElementVisibility(banner, true);
-  } else if (eff === 'past_due') {
-    textEl.textContent = t('billing.bannerPastDue', { days });
-    banner.classList.add('mt-billing-banner-warn');
-    setElementVisibility(banner, true);
-  } else if (eff === 'expired') {
-    textEl.textContent = t('billing.bannerExpired');
-    banner.classList.add('mt-billing-banner-danger');
-    setElementVisibility(banner, true);
-  } else {
-    setElementVisibility(banner, false);
-  }
-
-  if (btnEl) {
-    setElementVisibility(btnEl, true);
-    btnEl.textContent = t('billing.bannerManageBtn');
-  }
-}
-
-function formatBillingCurrency(amount, currency) {
-  const curr = String(currency || 'USD').toUpperCase();
-  const num = Number(amount || 0);
-  try {
-    return new Intl.NumberFormat(getIntlLocale(), {
-      style: 'currency',
-      currency: curr,
-      maximumFractionDigits: curr === 'IDR' ? 0 : 2,
-    }).format(num);
-  } catch (_) {
-    return `${curr} ${num}`;
-  }
-}
-
-async function loadBillingPage() {
-  if (!isOwnerRole()) return;
-  await fetchTenantBillingSummary();
-  renderBillingPage();
-}
-
-function renderBillingPage() {
-  const summary = currentBillingSummary;
-  const planNameEl = document.getElementById('billing-plan-name');
-  const statusBadgeEl = document.getElementById('billing-status-badge');
-  const validUntilEl = document.getElementById('billing-valid-until');
-  const providerEl = document.getElementById('billing-provider-label');
-  const ordersValEl = document.getElementById('billing-usage-orders-val');
-  const ordersBarEl = document.getElementById('billing-usage-orders-bar');
-  const teamValEl = document.getElementById('billing-usage-team-val');
-  const teamBarEl = document.getElementById('billing-usage-team-bar');
-  const storageValEl = document.getElementById('billing-usage-storage-val');
-  const storageBarEl = document.getElementById('billing-usage-storage-bar');
-  const priceMonthlyEl = document.getElementById('billing-price-monthly');
-  const priceYearlyEl = document.getElementById('billing-price-yearly');
-  const invoicesWrap = document.getElementById('billing-invoices-list');
-
-  if (!summary) {
-    if (statusBadgeEl) statusBadgeEl.textContent = '-';
-    return;
-  }
-
-  const sub = summary.subscription || {};
-  const plan = summary.plan || {};
-  const usage = summary.usage || {};
-  const eff = String(summary.effective_status || 'expired');
-
-  if (planNameEl) {
-    planNameEl.textContent = getLocale() === 'en' ? plan.name_en || 'MendTrack Pro' : plan.name_id || 'MendTrack Pro';
-  }
-
-  if (statusBadgeEl) {
-    const statusKey = `billing.status.${eff}`;
-    statusBadgeEl.textContent = t(statusKey) === statusKey ? eff : t(statusKey);
-    statusBadgeEl.className = 'mt-badge';
-    if (eff === 'active') statusBadgeEl.classList.add('mt-badge-paid');
-    else if (eff === 'trialing') statusBadgeEl.classList.add('mt-badge-queued');
-    else if (eff === 'past_due' || eff === 'canceled') statusBadgeEl.classList.add('mt-badge-partial');
-    else statusBadgeEl.classList.add('mt-badge-unpaid');
-  }
-
-  if (validUntilEl) {
-    const endRaw =
-      eff === 'trialing'
-        ? sub.trial_ends_at
-        : eff === 'past_due'
-          ? sub.grace_ends_at || sub.current_period_end
-          : sub.current_period_end || sub.trial_ends_at;
-    validUntilEl.textContent = endRaw ? formatDateID(endRaw) : '-';
-  }
-
-  if (providerEl) {
-    const provKey = `billing.provider.${sub.provider || 'none'}`;
-    const cycleKey = `billing.cycle.${sub.billing_cycle || 'none'}`;
-    const provLabel = t(provKey) === provKey ? sub.provider || '-' : t(provKey);
-    const cycleLabel = t(cycleKey) === cycleKey ? sub.billing_cycle || '' : t(cycleKey);
-    providerEl.textContent = sub.billing_cycle && sub.billing_cycle !== 'none' ? `${provLabel} (${cycleLabel})` : provLabel;
-  }
-
-  // Monthly orders meter
-  const usedOrders = Number(usage.monthly_orders || 0);
-  const maxOrders = plan.max_orders_per_month !== null && plan.max_orders_per_month !== undefined
-    ? Number(plan.max_orders_per_month)
-    : null;
-  if (ordersValEl) {
-    ordersValEl.textContent =
-      maxOrders === null
-        ? t('billing.usageOrdersUnlimited', { used: usedOrders })
-        : t('billing.usageOrdersCapped', { used: usedOrders, max: maxOrders });
-  }
-  if (ordersBarEl) {
-    const pct = maxOrders && maxOrders > 0 ? Math.min(100, Math.round((usedOrders / maxOrders) * 100)) : 0;
-    ordersBarEl.style.width = `${pct}%`;
-    ordersBarEl.classList.toggle('mt-meter-fill-warn', pct >= 80 && pct < 100);
-    ordersBarEl.classList.toggle('mt-meter-fill-danger', pct >= 100);
-  }
-
-  // Team seats meter
-  const usedSeats = Number(usage.total_seats_used || 0);
-  const maxSeats = Math.max(1, Number(plan.max_team_members || 10));
-  const seatPct = Math.min(100, Math.round((usedSeats / maxSeats) * 100));
-  if (teamValEl) {
-    teamValEl.textContent = t('billing.usageTeamValue', { used: usedSeats, max: maxSeats });
-  }
-  if (teamBarEl) {
-    teamBarEl.style.width = `${seatPct}%`;
-    teamBarEl.classList.toggle('mt-meter-fill-warn', seatPct >= 80 && seatPct < 100);
-    teamBarEl.classList.toggle('mt-meter-fill-danger', seatPct >= 100);
-  }
-
-  // Storage meter
-  const usedBytes = Number(usage.storage_bytes || 0);
-  const maxBytes = Math.max(1, Number(plan.max_storage_bytes || 5368709120));
-  const storagePct = Math.min(100, Math.round((usedBytes / maxBytes) * 100));
-  if (storageValEl) {
-    storageValEl.textContent = t('billing.usageStorageValue', {
-      used: formatBytesReadable(usedBytes),
-      max: formatBytesReadable(maxBytes),
-    });
-  }
-  if (storageBarEl) {
-    storageBarEl.style.width = `${storagePct}%`;
-    storageBarEl.classList.toggle('mt-meter-fill-warn', storagePct >= 80 && storagePct < 100);
-    storageBarEl.classList.toggle('mt-meter-fill-danger', storagePct >= 100);
-  }
-
-  if (priceMonthlyEl) {
-    priceMonthlyEl.textContent = `$${Number(plan.price_usd_monthly ?? 9)}`;
-  }
-  if (priceYearlyEl) {
-    priceYearlyEl.textContent = `$${Number(plan.price_usd_yearly ?? 90)}`;
-  }
-
-  // Invoice history table
-  if (invoicesWrap) {
-    const invoices = Array.isArray(summary.invoices) ? summary.invoices : [];
-    if (!invoices.length) {
-      invoicesWrap.innerHTML = `<p class="text-xs mt-muted py-2">${escapeHTML(t('billing.invoicesEmpty'))}</p>`;
-    } else {
-      const rowsHtml = invoices
-        .map((inv) => {
-          const dt = inv.paid_at || inv.created_at;
-          const cycleKey = `billing.cycle.${inv.billing_cycle || 'none'}`;
-          const cycleText = t(cycleKey) === cycleKey ? inv.billing_cycle || '-' : t(cycleKey);
-          const provKey = `billing.provider.${inv.provider || 'manual'}`;
-          const provText = t(provKey) === provKey ? inv.provider || '-' : t(provKey);
-          const stKey = `billing.invoiceStatus.${inv.status || 'paid'}`;
-          const stText = t(stKey) === stKey ? inv.status || '-' : t(stKey);
-          const badgeClass =
-            inv.status === 'paid'
-              ? 'mt-badge-paid'
-              : inv.status === 'pending'
-                ? 'mt-badge-partial'
-                : 'mt-badge-unpaid';
-          return `
-            <tr>
-              <td class="font-mono-code text-xs">${escapeHTML(dt ? formatDateID(dt) : '-')}</td>
-              <td class="text-xs">${escapeHTML(cycleText)}</td>
-              <td class="text-xs">${escapeHTML(provText)}</td>
-              <td class="font-mono-code text-xs font-semibold">${escapeHTML(formatBillingCurrency(inv.amount, inv.currency))}</td>
-              <td><span class="mt-badge ${badgeClass}">${escapeHTML(stText)}</span></td>
-            </tr>
-          `;
-        })
-        .join('');
-
-      invoicesWrap.innerHTML = `
-        <table class="mt-hq-table">
-          <thead>
-            <tr>
-              <th>${escapeHTML(t('billing.invoiceColDate'))}</th>
-              <th>${escapeHTML(t('billing.invoiceColCycle'))}</th>
-              <th>${escapeHTML(t('billing.invoiceColProvider'))}</th>
-              <th>${escapeHTML(t('billing.invoiceColAmount'))}</th>
-              <th>${escapeHTML(t('billing.invoiceColStatus'))}</th>
-            </tr>
-          </thead>
-          <tbody>${rowsHtml}</tbody>
-        </table>
-      `;
-    }
-  }
-}
-
-async function handleBillingCheckout(cycle) {
-  const tenantId = getActiveTenantId();
-  if (!tenantId || !isOwnerRole()) return;
-
-  const monthlyBtn = document.getElementById('billing-checkout-monthly-btn');
-  const yearlyBtn = document.getElementById('billing-checkout-yearly-btn');
-  const feedbackEl = document.getElementById('billing-checkout-feedback');
-  const manualBox = document.getElementById('billing-manual-box');
-  const manualDesc = document.getElementById('billing-manual-desc');
-  const manualWaLink = document.getElementById('billing-manual-wa-link');
-
-  if (monthlyBtn) monthlyBtn.disabled = true;
-  if (yearlyBtn) yearlyBtn.disabled = true;
-  if (feedbackEl) {
-    feedbackEl.textContent = t('billing.checkoutLoading');
-    feedbackEl.className = 'p-3 text-xs font-medium mt-notice-warn';
-  }
-
-  try {
-    const {
-      data: { session },
-    } = await supabase.auth.getSession();
-    const token = session?.access_token || '';
-    if (!token) throw new Error(t('admin.retrySignIn'));
-
-    const endpoint = `${SUPABASE_CONFIG.URL.replace(/\/+$/, '')}/functions/v1/billing-checkout`;
-    const res = await fetch(endpoint, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${token}`,
-        apikey: SUPABASE_CONFIG.ANON_KEY,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ tenant_id: tenantId, billing_cycle: cycle }),
-    });
-    const data = await res.json().catch(() => null);
-    if (!res.ok || !data?.ok) {
-      throw new Error(data?.error || `HTTP ${res.status}`);
-    }
-
-    if (data.mode === 'gumroad_checkout' && data.checkout_url) {
-      if (feedbackEl) feedbackEl.classList.add('hidden');
-      const win = window.open(data.checkout_url, '_blank', 'noopener,noreferrer');
-      if (!win) {
-        window.location.href = data.checkout_url;
-      }
-      return;
-    }
-
-    // Manual transfer fallback when Gumroad URLs are not yet configured
-    if (feedbackEl) feedbackEl.classList.add('hidden');
-    if (manualBox && manualDesc) {
-      const formattedAmount = formatBillingCurrency(data.amount, data.currency);
-      manualDesc.textContent = t('billing.checkoutManualDesc', { amount: formattedAmount });
-      if (manualWaLink) {
-        if (data.manual_whatsapp) {
-          const cycleLabel = t(`billing.cycle.${cycle}`);
-          const msg = t('billing.checkoutManualWaMsg', {
-            cycle: cycleLabel,
-            name: activeTenant?.name || workshopSettings.NAME || 'Workshop',
-            slug: activeTenant?.slug || '',
-          });
-          manualWaLink.href = buildWhatsAppLink(data.manual_whatsapp, msg);
-          manualWaLink.classList.remove('hidden');
-        } else {
-          manualWaLink.classList.add('hidden');
-        }
-      }
-      manualBox.classList.remove('hidden');
-    }
-  } catch (err) {
-    if (feedbackEl) {
-      feedbackEl.textContent = err?.message || t('common.genericError');
-      feedbackEl.className = 'p-3 text-xs font-medium mt-notice-error';
-    }
-  } finally {
-    if (monthlyBtn) monthlyBtn.disabled = false;
-    if (yearlyBtn) yearlyBtn.disabled = false;
-  }
-}
-
-async function handleRedeemGumroadLicense(event) {
-  event.preventDefault();
-  const tenantId = getActiveTenantId();
-  if (!tenantId || !isOwnerRole()) return;
-
-  const input = document.getElementById('billing-license-input');
-  const submitBtn = document.getElementById('billing-license-submit-btn');
-  const feedbackEl = document.getElementById('billing-license-feedback');
-  const licenseKey = String(input?.value || '').trim();
-  if (!licenseKey) {
-    input?.focus();
-    return;
-  }
-
-  if (submitBtn) submitBtn.disabled = true;
-  if (feedbackEl) {
-    feedbackEl.textContent = t('billing.licenseActivating');
-    feedbackEl.className = 'p-3 text-xs font-medium mt-notice-warn';
-  }
-
-  try {
-    const {
-      data: { session },
-    } = await supabase.auth.getSession();
-    const token = session?.access_token || '';
-    if (!token) throw new Error(t('admin.retrySignIn'));
-
-    const endpoint = `${SUPABASE_CONFIG.URL.replace(/\/+$/, '')}/functions/v1/billing-redeem-license`;
-    const res = await fetch(endpoint, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${token}`,
-        apikey: SUPABASE_CONFIG.ANON_KEY,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ tenant_id: tenantId, license_key: licenseKey }),
-    });
-    const data = await res.json().catch(() => null);
-    if (!res.ok || !data?.ok) {
-      throw new Error(data?.error || `HTTP ${res.status}`);
-    }
-
-    if (input) input.value = '';
-    if (feedbackEl) {
-      feedbackEl.textContent = t('billing.licenseSuccess');
-      feedbackEl.className = 'p-3 text-xs font-medium mt-notice-ok';
-    }
-    await fetchTenantBillingSummary();
-  } catch (err) {
-    if (feedbackEl) {
-      feedbackEl.textContent = err?.message || t('common.genericError');
-      feedbackEl.className = 'p-3 text-xs font-medium mt-notice-error';
-    }
-  } finally {
-    if (submitBtn) submitBtn.disabled = false;
-  }
 }

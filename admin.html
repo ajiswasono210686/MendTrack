@@ -9,7 +9,7 @@
   <link rel="icon" href="/icons/icon-192.png" sizes="192x192" type="image/png" />
   <link rel="apple-touch-icon" href="/icons/app-icon-180.png" />
   <script>try{if(localStorage.getItem("mendtrack-sidebar")==="collapsed")document.documentElement.dataset.sidebar="collapsed"}catch(_){}</script>
-  <title>MendTrack Admin | Manajemen Order Workshop</title>
+  <title>BRKH Denim Admin | Manajemen Order Workshop</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -26,7 +26,7 @@
     Lewati ke konten utama
   </a>
 
-  <h1 id="admin-doc-heading" class="sr-only">MendTrack Admin</h1>
+  <h1 id="admin-doc-heading" class="sr-only">BRKH Denim Admin</h1>
 
   <section id="auth-loading-screen" role="status" aria-live="polite" class="mt-auth min-h-screen flex items-center justify-center p-4">
     <div class="w-full max-w-md mt-modal-panel p-6 sm:p-8 text-center space-y-3">
@@ -42,15 +42,15 @@
     <div class="w-full max-w-md mt-modal-panel p-6 sm:p-8">
       <div class="flex items-center gap-3 mb-5 pb-4 mt-seam-b">
         <div data-store-logo class="mt-store-logo mt-brand-tile w-11 h-11">
-          <img src="/icons/icon-192.png" alt="MendTrack" width="44" height="44" class="w-full h-full object-contain" />
+          <img src="/icons/icon-192.png" alt="BRKH Denim" width="44" height="44" class="w-full h-full object-contain" />
         </div>
         <div class="min-w-0">
-          <h2 id="auth-heading" data-i18n="admin.authHeading" class="text-xl font-extrabold tracking-tight mt-text">MendTrack Admin</h2>
+          <h2 id="auth-heading" data-i18n="admin.authHeading" class="text-xl font-extrabold tracking-tight mt-text">BRKH Denim Admin</h2>
           <p id="auth-subheading" data-i18n="admin.authSubLogin" class="text-xs mt-muted">Masuk ke ruang kerja admin workshop</p>
         </div>
       </div>
 
-      <div id="auth-mode-tabs" role="tablist" data-i18n-aria-label="admin.authTabsAria" aria-label="Mode autentikasi" class="grid grid-cols-2 gap-2 mb-5">
+      <div id="auth-mode-tabs" role="tablist" data-i18n-aria-label="admin.authTabsAria" aria-label="Mode autentikasi" class="hidden grid grid-cols-2 gap-2 mb-5">
         <button
           type="button"
           id="auth-tab-login"
@@ -73,7 +73,7 @@
           data-i18n="admin.tabSignup"
           class="mt-btn mt-btn-secondary text-xs"
         >
-          Daftar Workshop
+          Daftar Akun Tim
         </button>
       </div>
 
@@ -311,8 +311,7 @@
 
       <div class="mt-4 pt-4 mt-seam-t flex flex-wrap items-center justify-between gap-2 text-xs mt-muted">
         <div class="flex items-center gap-1">
-          <a href="/" data-i18n="admin.homeLink" class="inline-flex items-center min-h-11 px-2 hover:underline mt-text font-medium">Beranda MendTrack</a>
-          <a href="/guide" target="_blank" rel="noopener noreferrer" data-i18n="nav.guide" class="inline-flex items-center min-h-11 px-2 hover:underline mt-text font-medium">Panduan</a>
+          <a href="/" data-i18n="admin.homeLink" class="inline-flex items-center min-h-11 px-2 hover:underline mt-text font-medium">Beranda BRKH Denim</a>
         </div>
         <div class="flex items-center gap-2">
           <button type="button" class="mt-lang-toggle" data-mt-lang-toggle aria-label="Bahasa saat ini: Indonesia. Ganti ke English" title="Bahasa: Indonesia (klik untuk English)">
@@ -327,154 +326,38 @@
   </section>
 
   <section id="onboarding-screen" aria-labelledby="onboarding-heading" class="hidden mt-auth min-h-screen flex items-center justify-center p-4">
-    <div class="w-full max-w-lg mt-modal-panel p-6 sm:p-8">
-      <div class="flex items-start justify-between gap-3 mb-5 pb-4 mt-seam-b">
-        <div>
-          <h2 id="onboarding-heading" data-i18n="admin.onboardHeading" class="text-xl font-extrabold tracking-tight mt-text">Buat ruang kerja workshop</h2>
-          <p class="text-xs mt-muted mt-1">
-            <span data-i18n="admin.onboardVerifiedPrefix">Email terverifikasi (</span><span id="onboarding-user-email" class="font-mono-code mt-text">-</span><span data-i18n="admin.onboardVerifiedSuffix">). Lengkapi profil workshop untuk mulai mencatat order.</span>
-          </p>
+    <div class="w-full max-w-md mt-modal-panel p-6 sm:p-8 space-y-5">
+      <div class="flex items-start gap-3 pb-4 mt-seam-b">
+        <div class="w-11 h-11 rounded-lg mt-card-muted flex items-center justify-center shrink-0" aria-hidden="true">
+          <i data-lucide="shield-alert" class="w-6 h-6 mt-accent"></i>
         </div>
-        <button type="button" id="onboarding-logout-btn" data-i18n="common.logout" class="mt-btn mt-btn-secondary text-xs shrink-0">
-          Keluar
-        </button>
+        <div class="min-w-0">
+          <h2 id="onboarding-heading" data-i18n="admin.onboardHeading" class="text-lg font-extrabold tracking-tight mt-text">Akses khusus tim BRKH Denim</h2>
+          <p id="onboarding-user-email" class="text-xs font-mono-code mt-muted mt-0.5 truncate">-</p>
+        </div>
       </div>
 
-      <div id="onboarding-error-box" role="alert" class="hidden mb-4 p-3 mt-notice-error text-xs font-medium"></div>
+      <div id="onboarding-error-box" role="alert" class="hidden p-3 mt-notice-error text-xs font-medium"></div>
 
-      <form id="onboarding-form" class="space-y-4">
-        <div>
-          <label for="onboard-name" data-i18n="admin.onboardNameLabel" class="block text-xs font-semibold mt-text mb-1">Nama workshop *</label>
-          <input
-            type="text"
-            id="onboard-name"
-            required
-            maxlength="100"
-            data-i18n-placeholder="admin.onboardNamePlaceholder"
-            placeholder="Contoh: Studio Jahit Nusantara"
-            class="mt-input"
-          />
-        </div>
+      <p data-i18n="admin.restrictedDesc" class="text-sm mt-muted leading-relaxed">
+        Akun ini belum terdaftar sebagai anggota tim BRKH Denim. Pendaftaran workshop publik telah dinonaktifkan. Minta Owner BRKH Denim mengirim tautan undangan tim atau masuk dengan akun yang sudah terdaftar.
+      </p>
 
-        <div>
-          <label for="onboard-slug" data-i18n="admin.onboardSlugLabel" class="block text-xs font-semibold mt-text mb-1">Slug URL pelacakan publik *</label>
-          <input
-            type="text"
-            id="onboard-slug"
-            required
-            minlength="3"
-            maxlength="48"
-            pattern="[a-z0-9](?:[a-z0-9-]{1,46}[a-z0-9])?"
-            autocomplete="off"
-            data-i18n-placeholder="admin.onboardSlugPlaceholder"
-            placeholder="contoh: studio-jahit-nusantara"
-            class="mt-input font-mono-code"
-          />
-          <p class="mt-1 text-xs mt-muted">
-            <span data-i18n="admin.onboardSlugPreviewLabel">Tautan pelanggan:</span> <span id="onboard-slug-preview" class="font-mono-code mt-text">/t/...</span>
-          </p>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label for="onboard-locale" data-i18n="admin.onboardLocaleLabel" class="block text-xs font-semibold mt-text mb-1">Bahasa workshop *</label>
-            <select id="onboard-locale" class="mt-select">
-              <option value="id">Bahasa Indonesia (ID)</option>
-              <option value="en">English (EN)</option>
-            </select>
-          </div>
-          <div>
-            <label for="onboard-currency" data-i18n="admin.onboardCurrencyLabel" class="block text-xs font-semibold mt-text mb-1">Mata uang *</label>
-            <select id="onboard-currency" class="mt-select"></select>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label for="onboard-timezone" data-i18n="admin.onboardTimezoneLabel" class="block text-xs font-semibold mt-text mb-1">Zona waktu</label>
-            <select id="onboard-timezone" class="mt-select"></select>
-          </div>
-          <div>
-            <label for="onboard-ticket-prefix" data-i18n="admin.onboardPrefixLabel" class="block text-xs font-semibold mt-text mb-1">Prefix kode tiket</label>
-            <input
-              type="text"
-              id="onboard-ticket-prefix"
-              minlength="2"
-              maxlength="8"
-              pattern="[A-Za-z0-9]{2,8}"
-              value="MND"
-              data-i18n-placeholder="admin.onboardPrefixPlaceholder"
-              placeholder="MND"
-              class="mt-input font-mono-code uppercase"
-            />
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label for="onboard-phone" data-i18n="admin.onboardPhoneLabel" class="block text-xs font-semibold mt-text mb-1">Nomor WhatsApp admin</label>
-            <input
-              type="tel"
-              id="onboard-phone"
-              inputmode="tel"
-              maxlength="20"
-              data-i18n-placeholder="admin.onboardPhonePlaceholder"
-              placeholder="08xxxxxxxxxx"
-              class="mt-input font-mono-code"
-            />
-          </div>
-          <div>
-            <label for="onboard-hours" data-i18n="admin.onboardHoursLabel" class="block text-xs font-semibold mt-text mb-1">Jam operasional</label>
-            <input
-              type="text"
-              id="onboard-hours"
-              maxlength="160"
-              value="Senin - Sabtu, 09.00 - 17.00"
-              class="mt-input"
-            />
-          </div>
-        </div>
-
-        <div>
-          <label for="onboard-address" data-i18n="admin.onboardAddressLabel" class="block text-xs font-semibold mt-text mb-1">Alamat workshop</label>
-          <textarea
-            id="onboard-address"
-            rows="2"
-            maxlength="300"
-            data-i18n-placeholder="admin.onboardAddressPlaceholder"
-            placeholder="Jalan, kota, dan patokan lokasi workshop"
-            class="mt-textarea"
-          ></textarea>
-        </div>
-
-        <div>
-          <label for="onboard-tagline" data-i18n="admin.onboardTaglineLabel" class="block text-xs font-semibold mt-text mb-1">Tagline (opsional)</label>
-          <input
-            type="text"
-            id="onboard-tagline"
-            maxlength="160"
-            data-i18n-placeholder="admin.onboardTaglinePlaceholder"
-            placeholder="Contoh: Reparasi, Vermak & Custom Pakaian"
-            class="mt-input"
-          />
-        </div>
-
-        <button type="submit" id="onboard-submit-btn" class="mt-btn mt-btn-primary w-full mt-2">
-          <i data-lucide="store" class="w-4 h-4" aria-hidden="true"></i>
-          <span data-i18n="admin.onboardSubmitBtn">Buat Workshop &amp; Masuk Ruang Kerja</span>
+      <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
+        <button type="button" id="onboarding-logout-btn" class="mt-btn mt-btn-primary w-full text-xs sm:text-sm">
+          <i data-lucide="log-out" class="w-4 h-4" aria-hidden="true"></i>
+          <span data-i18n="admin.restrictedLogoutBtn">Keluar &amp; Ganti Akun</span>
         </button>
-      </form>
+        <a href="/" data-i18n="admin.homeLink" class="mt-btn mt-btn-secondary w-full text-xs sm:text-sm">Beranda BRKH Denim</a>
+      </div>
 
-      <div class="mt-6 pt-4 mt-seam-t flex flex-wrap items-center justify-between gap-2 text-xs mt-muted">
-        <span data-i18n="admin.onboardFooterNote">Template ukuran awal akan dibuat otomatis</span>
-        <div class="flex items-center gap-2 shrink-0">
-          <button type="button" class="mt-lang-toggle" data-mt-lang-toggle aria-label="Bahasa saat ini: Indonesia. Ganti ke English" title="Bahasa: Indonesia (klik untuk English)">
-            <span class="is-active">ID</span><span class="mt-lang-sep" aria-hidden="true">/</span><span>EN</span>
-          </button>
-          <button type="button" class="mt-theme-toggle" data-mt-theme-toggle aria-label="Aktifkan mode gelap" title="Mode gelap">
-            <i data-lucide="moon" aria-hidden="true"></i><span class="mt-theme-label">Gelap</span>
-          </button>
-        </div>
+      <div class="pt-4 mt-seam-t flex items-center justify-end gap-2">
+        <button type="button" class="mt-lang-toggle" data-mt-lang-toggle aria-label="Bahasa saat ini: Indonesia. Ganti ke English" title="Bahasa: Indonesia (klik untuk English)">
+          <span class="is-active">ID</span><span class="mt-lang-sep" aria-hidden="true">/</span><span>EN</span>
+        </button>
+        <button type="button" class="mt-theme-toggle" data-mt-theme-toggle aria-label="Aktifkan mode gelap" title="Mode gelap">
+          <i data-lucide="moon" aria-hidden="true"></i><span class="mt-theme-label">Gelap</span>
+        </button>
       </div>
     </div>
   </section>
@@ -582,9 +465,6 @@
           <button type="button" class="mt-sb-item" data-app-page="team" data-i18n-title="nav.team" data-i18n-aria-label="nav.team" title="Tim &amp; Peran" aria-label="Tim dan Peran">
             <i data-lucide="users" aria-hidden="true"></i><span data-i18n="nav.team" class="mt-sb-label">Tim &amp; Peran</span>
           </button>
-          <button type="button" class="mt-sb-item" data-app-page="billing" data-i18n-title="nav.billing" data-i18n-aria-label="nav.billing" title="Langganan" aria-label="Langganan">
-            <i data-lucide="credit-card" aria-hidden="true"></i><span data-i18n="nav.billing" class="mt-sb-label">Langganan</span>
-          </button>
           <button type="button" id="open-store-settings-btn" data-i18n-title="nav.storeSettings" data-i18n-aria-label="nav.storeSettings" title="Pengaturan Toko" aria-label="Pengaturan Toko" class="mt-sb-item">
             <i data-lucide="settings-2" aria-hidden="true"></i><span data-i18n="nav.storeSettings" class="mt-sb-label">Pengaturan Toko</span>
           </button>
@@ -638,11 +518,6 @@
       <div id="workspace-invite-ok-banner" role="status" aria-live="polite" class="hidden p-4 mt-notice-ok flex items-center justify-between gap-3 text-xs">
         <p id="workspace-invite-ok-text" class="font-semibold"></p>
         <button type="button" id="workspace-invite-ok-dismiss-btn" data-i18n="invite.dismissBtn" class="mt-btn mt-btn-secondary text-xs shrink-0">Tutup Pemberitahuan</button>
-      </div>
-
-      <div id="billing-status-banner" role="status" aria-live="polite" class="hidden mt-billing-banner">
-        <p id="billing-status-banner-text" class="font-medium"></p>
-        <button type="button" id="billing-status-banner-btn" data-i18n="billing.bannerManageBtn" class="mt-btn mt-btn-primary text-xs shrink-0">Kelola Langganan</button>
       </div>
 
       <div class="pb-3 mt-seam-b">
@@ -1093,140 +968,10 @@
         </section>
       </section>
 
-      <section id="billing-page" class="hidden space-y-5">
-        <div id="billing-return-notice" role="status" aria-live="polite" class="hidden p-4 mt-notice-ok text-xs font-medium"></div>
-
-        <div class="mt-billing-grid">
-          <section class="mt-card p-5 space-y-4" aria-labelledby="billing-status-heading">
-            <div class="flex flex-wrap items-start justify-between gap-2">
-              <div>
-                <h3 id="billing-status-heading" data-i18n="billing.currentPlanHeading" class="text-sm font-bold mt-text">Status Langganan Saat Ini</h3>
-                <p id="billing-plan-name" class="text-lg font-extrabold mt-text mt-1">MendTrack Pro</p>
-              </div>
-              <span id="billing-status-badge" class="mt-badge">-</span>
-            </div>
-            <dl class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs pt-3 mt-seam-t">
-              <div>
-                <dt data-i18n="billing.validUntil" class="mt-muted">Berlaku hingga</dt>
-                <dd id="billing-valid-until" class="font-mono-code font-bold mt-text mt-0.5">-</dd>
-              </div>
-              <div>
-                <dt data-i18n="billing.providerLabel" class="mt-muted">Jalur pembayaran</dt>
-                <dd id="billing-provider-label" class="font-semibold mt-text mt-0.5">-</dd>
-              </div>
-            </dl>
-          </section>
-
-          <section class="mt-card p-5 space-y-4" aria-labelledby="billing-usage-heading">
-            <h3 id="billing-usage-heading" data-i18n="billing.usageHeading" class="text-sm font-bold mt-text">Pemakaian Fair-Use Workshop</h3>
-            <div class="space-y-3 text-xs">
-              <div class="space-y-1.5">
-                <div class="flex items-center justify-between gap-2">
-                  <span data-i18n="billing.usageOrders" class="mt-muted">Order bulan ini</span>
-                  <span id="billing-usage-orders-val" class="font-mono-code font-semibold mt-text">-</span>
-                </div>
-                <div class="mt-meter-track"><div id="billing-usage-orders-bar" class="mt-meter-fill" style="width: 0%;"></div></div>
-              </div>
-              <div class="space-y-1.5">
-                <div class="flex items-center justify-between gap-2">
-                  <span data-i18n="billing.usageTeam" class="mt-muted">Anggota tim &amp; undangan aktif</span>
-                  <span id="billing-usage-team-val" class="font-mono-code font-semibold mt-text">-</span>
-                </div>
-                <div class="mt-meter-track"><div id="billing-usage-team-bar" class="mt-meter-fill" style="width: 0%;"></div></div>
-              </div>
-              <div class="space-y-1.5">
-                <div class="flex items-center justify-between gap-2">
-                  <span data-i18n="billing.usageStorage" class="mt-muted">Penyimpanan foto pakaian</span>
-                  <span id="billing-usage-storage-val" class="font-mono-code font-semibold mt-text">-</span>
-                </div>
-                <div class="mt-meter-track"><div id="billing-usage-storage-bar" class="mt-meter-fill" style="width: 0%;"></div></div>
-              </div>
-            </div>
-          </section>
-        </div>
-
-        <section class="mt-card p-5 space-y-4" aria-labelledby="billing-plan-card-heading">
-          <div>
-            <h3 id="billing-plan-card-heading" data-i18n="billing.planCardTitle" class="text-base font-extrabold mt-text">MendTrack Pro (Satu Paket Lengkap)</h3>
-            <p data-i18n="billing.planCardDesc" class="text-xs mt-muted mt-1 leading-relaxed">Seluruh fitur operasional bengkel tanpa batasan tier: Order tidak terbatas, Visual Quote Intake, Email Transaksional Otomatis, Voucher Loyalitas, hingga 10 anggota tim, dan 5 GB storage foto.</p>
-          </div>
-
-          <div class="mt-plan-price-grid">
-            <div class="mt-plan-price-box">
-              <div>
-                <p data-i18n="billing.priceMonthlyLabel" class="text-xs font-semibold mt-muted">Bulanan</p>
-                <p class="mt-1">
-                  <span id="billing-price-monthly" class="text-2xl font-extrabold font-mono-code mt-text">$9</span>
-                  <span data-i18n="billing.perMonth" class="text-xs mt-muted">/ bulan</span>
-                </p>
-              </div>
-              <button type="button" id="billing-checkout-monthly-btn" class="mt-btn mt-btn-secondary w-full text-xs sm:text-sm">
-                <i data-lucide="external-link" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
-                <span data-i18n="billing.checkoutMonthlyBtn">Langganan Bulanan via Gumroad</span>
-              </button>
-            </div>
-            <div class="mt-plan-price-box is-featured">
-              <div>
-                <p data-i18n="billing.priceYearlyLabel" class="text-xs font-semibold mt-accent">Tahunan (Hemat 2 bulan)</p>
-                <p class="mt-1">
-                  <span id="billing-price-yearly" class="text-2xl font-extrabold font-mono-code mt-text">$90</span>
-                  <span data-i18n="billing.perYear" class="text-xs mt-muted">/ tahun</span>
-                </p>
-              </div>
-              <button type="button" id="billing-checkout-yearly-btn" class="mt-btn mt-btn-primary w-full text-xs sm:text-sm">
-                <i data-lucide="external-link" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
-                <span data-i18n="billing.checkoutYearlyBtn">Langganan Tahunan via Gumroad</span>
-              </button>
-            </div>
-          </div>
-
-          <div id="billing-checkout-feedback" role="status" aria-live="polite" class="hidden p-3 text-xs font-medium"></div>
-
-          <div id="billing-manual-box" class="hidden mt-card-muted p-4 space-y-2.5">
-            <p data-i18n="billing.checkoutManualTitle" class="text-xs font-bold mt-text">Pembayaran Transfer Bank / QRIS Lokal</p>
-            <p id="billing-manual-desc" class="text-xs mt-muted leading-relaxed"></p>
-            <a id="billing-manual-wa-link" href="#" target="_blank" rel="noopener noreferrer" class="hidden mt-btn mt-btn-success text-xs inline-flex">
-              <i data-lucide="message-circle" class="w-4 h-4" aria-hidden="true"></i>
-              <span data-i18n="billing.checkoutManualWaBtn">Konfirmasi Pembayaran Manual via WhatsApp</span>
-            </a>
-          </div>
-
-          <p id="billing-global-help-note" class="text-xs mt-muted pt-3 mt-seam-t">
-            <span data-i18n="billing.globalHelpPrefix">Butuh invoice khusus atau bantuan langsung? </span>
-            <a href="/index.html#kontak" target="_blank" rel="noopener noreferrer" data-i18n="billing.globalHelpLink" class="mt-text font-semibold underline">Hubungi tim dukungan</a>
-          </p>
-        </section>
-
-        <section class="mt-card p-5 space-y-3" aria-labelledby="billing-license-heading">
-          <div>
-            <h3 id="billing-license-heading" data-i18n="billing.licenseHeading" class="text-sm font-bold mt-text">Sudah beli di Gumroad? Masukkan License Key</h3>
-            <p data-i18n="billing.licenseDesc" class="text-xs mt-muted mt-0.5">Tempel License Key dari email bukti pembelian Gumroad untuk mengaktifkan MendTrack Pro pada workshop ini secara instan.</p>
-          </div>
-          <div id="billing-license-feedback" role="status" aria-live="polite" class="hidden p-3 text-xs font-medium"></div>
-          <form id="billing-license-form" class="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-end">
-            <div class="flex-1">
-              <label for="billing-license-input" data-i18n="billing.licenseLabel" class="block text-xs font-semibold mt-text mb-1">Gumroad License Key</label>
-              <input id="billing-license-input" type="text" required autocomplete="off" maxlength="120" data-i18n-placeholder="billing.licensePlaceholder" placeholder="Contoh: A1B2C3D4-E5F67890-12345678-90ABCDEF" class="mt-input font-mono-code" />
-            </div>
-            <button type="submit" id="billing-license-submit-btn" class="mt-btn mt-btn-primary text-xs sm:text-sm shrink-0">
-              <i data-lucide="key-round" class="w-4 h-4" aria-hidden="true"></i>
-              <span data-i18n="billing.licenseSubmitBtn">Aktifkan License Key</span>
-            </button>
-          </form>
-        </section>
-
-        <section class="mt-card p-5 space-y-3" aria-labelledby="billing-invoices-heading">
-          <h3 id="billing-invoices-heading" data-i18n="billing.invoicesHeading" class="text-sm font-bold mt-text">Riwayat Pembayaran &amp; Invoice</h3>
-          <div id="billing-invoices-list" class="mt-hq-table-wrap">
-            <p class="text-xs mt-muted" data-i18n="billing.invoicesEmpty">Belum ada riwayat invoice pembayaran.</p>
-          </div>
-        </section>
-      </section>
-
     </main>
 
     <footer class="no-print mt-seam-t text-center text-xs mt-muted py-5" style="background-color: var(--mt-surface);">
-      by MendTrack
+      BRKH Denim Workshop
     </footer>
 
     <nav id="mobile-floating-dock" class="mt-mobile-dock lg:hidden no-print" aria-label="Navigasi cepat mobile">
