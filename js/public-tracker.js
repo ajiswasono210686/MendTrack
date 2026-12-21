@@ -913,7 +913,7 @@ function renderOrderDetail(payload) {
     qrItemLines.push(t('qrTag.moreItems', { count: extraQrItemCount }));
   }
   const trackerQrPayload = {
-    workshopName: publicStoreSettings.NAME || 'MendTrack',
+    workshopName: publicStoreSettings.NAME || 'BRKH Denim',
     workshopLogo: publicStoreSettings.LOGO || '',
     badgeText: t('qrTag.cardBadge'),
     orderTypeLabel: typeInfo.label,

@@ -337,7 +337,7 @@ interface CraftLedgerLayoutInput {
 
 function renderCraftLedgerHtml(input: CraftLedgerLayoutInput): string {
   const lang = input.locale;
-  const safeWorkshop = escapeHtml(input.workshopName || "MendTrack");
+  const safeWorkshop = escapeHtml(input.workshopName || "BRKH Denim");
   const safeTitle = escapeHtml(input.title);
   const badgeHtml = input.badgeText
     ? `<p style="margin:0 0 10px 0;"><span style="display:inline-block;padding:4px 10px;border-radius:4px;background-color:#ECE7DC;color:#18253E;font-size:12px;font-weight:700;letter-spacing:0.2px;">${escapeHtml(
@@ -400,8 +400,8 @@ function renderCraftLedgerHtml(input: CraftLedgerLayoutInput): string {
   const footerText =
     input.footerNote ||
     (lang === "en"
-      ? `Sent automatically via MendTrack on behalf of ${input.workshopName}.`
-      : `Dikirim otomatis melalui MendTrack atas nama ${input.workshopName}.`);
+      ? `Sent automatically by ${input.workshopName || "BRKH Denim"}.`
+      : `Dikirim otomatis oleh ${input.workshopName || "BRKH Denim"}.`);
 
   return `<!DOCTYPE html>
 <html lang="${lang}">
@@ -418,7 +418,7 @@ function renderCraftLedgerHtml(input: CraftLedgerLayoutInput): string {
           <tr>
             <td style="background-color:#18253E;padding:22px 26px;border-bottom:2px dashed #9E4316;">
               <p style="margin:0;font-size:17px;font-weight:700;color:#FFFDF9;">${safeWorkshop}</p>
-              <p style="margin:4px 0 0 0;font-size:12px;color:#ECE7DC;">MendTrack Craft Ledger</p>
+              <p style="margin:4px 0 0 0;font-size:12px;color:#ECE7DC;">BRKH Denim Workshop</p>
             </td>
           </tr>
           <tr>
@@ -472,8 +472,8 @@ export function buildTeamInviteEmail(input: {
 
   const subject =
     locale === "en"
-      ? `You are invited to join ${workshopName} on MendTrack`
-      : `Undangan bergabung ke tim ${workshopName} di MendTrack`;
+      ? `You are invited to join ${workshopName} team`
+      : `Undangan bergabung ke tim ${workshopName}`;
 
   const html = renderCraftLedgerHtml({
     locale,
@@ -486,11 +486,11 @@ export function buildTeamInviteEmail(input: {
     introParagraphs:
       locale === "en"
         ? [
-            `You have been invited to join the ${workshopName} workspace on MendTrack with the ${roleLabel} role.`,
+            `You have been invited to join the ${workshopName} team workspace with the ${roleLabel} role.`,
             "Click the button below to accept the invitation using this exact email address (Email sign-in/sign-up or Google SSO).",
           ]
         : [
-            `Anda diundang untuk bergabung ke workspace ${workshopName} di MendTrack dengan peran ${roleLabel}.`,
+            `Anda diundang untuk bergabung ke workspace tim ${workshopName} dengan peran ${roleLabel}.`,
             "Klik tombol di bawah ini untuk menerima undangan menggunakan alamat email yang sama (via Email atau Google SSO).",
           ],
     details: [
@@ -680,11 +680,11 @@ export function buildQuoteReceivedWorkshopEmail(input: {
       locale === "en"
         ? [
             `A customer submitted a ${isWarrantyClaim ? "brand warranty claim" : "visual repair intake request"} (${quoteCode}) for ${workshopName}.`,
-            "Open Quote Requests in your MendTrack Admin dashboard to inspect the annotated photo, set pricing, and publish the approval link.",
+            "Open Quote Requests in your BRKH Denim Admin dashboard to inspect the annotated photo, set pricing, and publish the approval link.",
           ]
         : [
             `Pelanggan baru saja mengirim ${isWarrantyClaim ? "klaim garansi brand" : "permintaan estimasi visual"} (${quoteCode}) ke ${workshopName}.`,
-            "Buka menu Permintaan Quote di dashboard Admin MendTrack untuk meninjau foto pin kerusakan, menyusun rincian biaya, dan menerbitkan tautan persetujuan.",
+            "Buka menu Permintaan Quote di dashboard Admin BRKH Denim untuk meninjau foto pin kerusakan, menyusun rincian biaya, dan menerbitkan tautan persetujuan.",
           ],
     details,
     ctaLabel: locale === "en" ? "Open Admin Dashboard" : "Buka Dashboard Admin",

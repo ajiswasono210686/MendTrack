@@ -649,7 +649,7 @@ function applyStoreSettings() {
     logoWrap.classList.toggle('mt-brand-tile', !workshopSettings.LOGO);
     logoWrap.innerHTML = workshopSettings.LOGO
       ? `<img src="${workshopSettings.LOGO}" width="40" height="40" alt="${escapeHTML(t('common.logoAlt', { name: workshopSettings.NAME }))}" class="w-full h-full object-contain">`
-      : '<img src="/icons/icon-192.png" alt="MendTrack" width="36" height="36" class="w-full h-full object-contain" />';
+      : '<img src="/icons/icon-192.png" alt="BRKH Denim" width="36" height="36" class="w-full h-full object-contain" />';
   }
   applyStoreIdentity(document, workshopSettings);
   if (window.lucide) window.lucide.createIcons();
@@ -704,7 +704,7 @@ function buildEmbedPortalUrl(opts, forLocalStaticPreview = false) {
 function buildEmbedIframeHtml(opts) {
   const src = buildEmbedPortalUrl(opts, false);
   const height = opts.mode === 'track' ? 560 : 780;
-  const safeName = (workshopSettings.NAME || 'MendTrack').replace(/"/g, '&quot;');
+  const safeName = (workshopSettings.NAME || 'BRKH Denim').replace(/"/g, '&quot;');
   const frameId = `mendtrack-embed-${(opts.slug || 'workshop').replace(/[^a-z0-9-]/gi, '')}`;
   return `<iframe\n  id="${frameId}"\n  src="${src}"\n  title="${safeName} After-Sales Portal"\n  width="100%"\n  height="${height}"\n  loading="lazy"\n  style="width:100%;border:0;border-radius:12px;overflow:hidden;"\n></iframe>`;
 }
@@ -6165,7 +6165,7 @@ function buildQrTagCardPayload(order) {
   const trackingUrl = getPublicTrackingUrl();
   const deepLinkUrl = `${window.location.origin}/admin?ticket=${encodeURIComponent(order.ticket_code)}`;
   return {
-    workshopName: workshopSettings.NAME || 'MendTrack',
+    workshopName: workshopSettings.NAME || 'BRKH Denim',
     workshopLogo: workshopSettings.LOGO || '',
     badgeText: t('qrTag.cardBadge'),
     orderTypeLabel: typeMeta.label,
@@ -10387,7 +10387,7 @@ function buildVoucherCardPayload() {
     : t('voucher.cardNoExpiry');
   const trackingUrl = getPublicTrackingUrl();
   return {
-    workshopName: workshopSettings.NAME || 'MendTrack',
+    workshopName: workshopSettings.NAME || 'BRKH Denim',
     workshopLogo: workshopSettings.LOGO || '',
     badgeText: t('voucher.cardBadge'),
     discountLabel: getFormattedVoucherDiscount(data.discount_type, data.discount_value, true),

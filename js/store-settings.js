@@ -3,7 +3,7 @@ import { supabase } from './supabase-client.js';
 import { t, normalizeLocale, normalizeCurrency } from './i18n.js';
 
 export const DEFAULT_STORE_SETTINGS = {
-  NAME: 'MendTrack',
+  NAME: 'BRKH Denim',
   SLUG: '',
   ADDRESS: '',
   ADMIN_PHONE: '',
@@ -220,7 +220,7 @@ export function applyStoreIdentity(doc, settings) {
       el.appendChild(img);
     } else {
       el.classList.add('mt-brand-tile');
-      el.innerHTML = '<img src="/icons/icon-192.png" alt="MendTrack" width="40" height="40" class="w-full h-full object-contain" />';
+      el.innerHTML = '<img src="/icons/icon-192.png" alt="BRKH Denim" width="40" height="40" class="w-full h-full object-contain" />';
     }
   });
   doc.title = t('tracker.titleStore', { name: settings.NAME });

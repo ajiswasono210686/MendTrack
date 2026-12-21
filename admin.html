@@ -31,7 +31,7 @@
   <section id="auth-loading-screen" role="status" aria-live="polite" class="mt-auth min-h-screen flex items-center justify-center p-4">
     <div class="w-full max-w-md mt-modal-panel p-6 sm:p-8 text-center space-y-3">
       <div class="mt-store-logo mt-brand-tile w-11 h-11 mx-auto">
-        <img src="/icons/icon-192.png" alt="MendTrack" width="44" height="44" class="w-full h-full object-contain" />
+        <img src="/icons/icon-192.png" alt="BRKH Denim" width="44" height="44" class="w-full h-full object-contain" />
       </div>
       <h2 data-i18n="admin.authCheckingTitle" class="text-base font-bold mt-text">Memeriksa sesi akun workshop...</h2>
       <p data-i18n="admin.authCheckingDesc" class="text-xs mt-muted">Mohon tunggu sebentar, sedang memuat ruang kerja Anda.</p>
@@ -306,7 +306,7 @@
       </form>
 
       <p class="mt-auth-legal-row">
-        <span data-i18n="admin.authLegalPrefix">Dengan masuk atau mendaftar, Anda menyetujui </span><a href="/terms" data-i18n="site.footerTerms">Syarat &amp; Ketentuan</a><span data-i18n="admin.authLegalAnd"> dan </span><a href="/privacy" data-i18n="site.footerPrivacy">Kebijakan Privasi</a><span data-i18n="admin.authLegalSuffix"> MendTrack.</span>
+        <span data-i18n="admin.authLegalPrefix">Dengan masuk atau mendaftar, Anda menyetujui </span><a href="/terms" data-i18n="site.footerTerms">Syarat &amp; Ketentuan</a><span data-i18n="admin.authLegalAnd"> dan </span><a href="/privacy" data-i18n="site.footerPrivacy">Kebijakan Privasi</a><span data-i18n="admin.authLegalSuffix"> BRKH Denim.</span>
       </p>
 
       <div class="mt-4 pt-4 mt-seam-t flex flex-wrap items-center justify-between gap-2 text-xs mt-muted">
@@ -405,10 +405,10 @@
         <div class="mt-sb-top">
           <div class="mt-sb-brand">
             <div data-store-logo id="header-store-logo-wrap" class="mt-store-logo mt-brand-tile mt-sb-logo">
-              <img src="/icons/icon-192.png" alt="MendTrack" width="36" height="36" class="w-full h-full object-contain" />
+              <img src="/icons/icon-192.png" alt="BRKH Denim" width="36" height="36" class="w-full h-full object-contain" />
             </div>
             <div class="mt-sb-brandtext">
-              <span data-store-name id="header-store-name" class="mt-sb-name">MendTrack</span>
+              <span data-store-name id="header-store-name" class="mt-sb-name">BRKH Denim</span>
               <div class="mt-sb-meta-row">
                 <span id="connection-badge" class="mt-badge mt-badge-online">
                   <span class="mt-badge-dot" aria-hidden="true"></span>
@@ -479,8 +479,9 @@
           </button>
           <div class="mt-sb-foot">
             <div class="mt-sb-footer-brand">
-              <img class="mt-sb-footer-logo-horizontal" src="/assets/mendtrack-logo-horizontal.png" width="136" height="28" alt="MendTrack" />
-              <img class="mt-sb-footer-logo-icon" src="/assets/mendtrack-icon-64.png" width="36" height="36" alt="MendTrack" />
+              <img class="mt-sb-footer-logo-horizontal mt-logo-light" src="/assets/brkh-logo-dark.png" width="48" height="32" alt="BRKH Denim" />
+              <img class="mt-sb-footer-logo-horizontal mt-logo-dark" src="/assets/brkh-logo-light.png" width="48" height="32" alt="BRKH Denim" />
+              <img class="mt-sb-footer-logo-icon" src="/assets/brkh-icon-64.png" width="36" height="36" alt="BRKH Denim" />
             </div>
             <button type="button" class="mt-theme-toggle" data-mt-theme-toggle aria-label="Aktifkan mode gelap" title="Mode gelap">
               <i data-lucide="moon" aria-hidden="true"></i><span class="mt-theme-label">Gelap</span>
@@ -497,7 +498,7 @@
           <i data-lucide="menu" class="w-5 h-5" aria-hidden="true"></i>
           <span data-i18n="common.menu">Menu</span>
         </button>
-        <span id="mobile-topbar-store-name" data-store-name class="mt-sb-name truncate">MendTrack</span>
+        <span id="mobile-topbar-store-name" data-store-name class="mt-sb-name truncate">BRKH Denim</span>
         <div id="mobile-workspace-switcher" class="mt-ws-switcher-mobile hidden">
           <label for="mobile-workspace-select" class="sr-only" data-i18n="workspace.switchLabel">Pindah workshop aktif</label>
           <select id="mobile-workspace-select" class="mt-ws-select" data-i18n-aria-label="workspace.switchAria" aria-label="Pilih workshop aktif"></select>
@@ -1771,7 +1772,7 @@
               <input id="store-embed-enabled-input" type="checkbox" class="w-4 h-4 mt-1 shrink-0" />
               <span class="min-w-0">
                 <span id="store-embed-enabled-label" data-i18n="settings.embedEnableLabel" class="block text-xs sm:text-sm font-semibold mt-text">Izinkan formulir ini dipasang di website lain</span>
-                <span data-i18n="settings.embedEnableHint" class="block text-xs mt-muted mt-0.5">Sudah termasuk di MendTrack Pro &amp; Trial 14 hari. Biarkan mati jika Anda belum punya website sendiri atau partner.</span>
+                <span data-i18n="settings.embedEnableHint" class="block text-xs mt-muted mt-0.5">Aktifkan jika ingin menanamkan formulir pelacakan atau estimasi di website lain. Biarkan mati jika hanya menggunakan halaman utama BRKH Denim.</span>
               </span>
             </label>
           </div>
@@ -1880,7 +1881,7 @@
             <p data-i18n="settings.embedPreviewNote" class="text-xs mt-muted">Klik "Simpan Pengaturan" di bawah terlebih dahulu agar perubahan saklar aktif atau tampilan terlihat di pratinjau ini.</p>
             <iframe
               id="embed-live-preview-iframe"
-              title="Contoh tampilan formulir website MendTrack"
+              title="Contoh tampilan formulir website BRKH Denim"
               width="600"
               height="460"
               loading="lazy"
