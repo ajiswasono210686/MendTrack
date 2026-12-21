@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mendtrack-shell-v54-brkh-denim-full-rebrand';
+const CACHE_NAME = 'mendtrack-shell-v55-brkh-icons-clean-sidebar';
 const APP_SHELL = [
   '/admin.html',
   '/index.html',

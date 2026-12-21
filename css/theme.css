@@ -1008,9 +1008,13 @@ html[data-theme="dark"] .mt-badge-offline .mt-badge-dot { background: #FDA4AF; }
 .mt-sb-foot {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   gap: 8px;
   padding: 6px 2px 0;
+}
+.mt-sb-foot .mt-theme-toggle {
+  width: 100%;
+  justify-content: center;
 }
 
 .mt-sb-collapse {
