@@ -5,17 +5,17 @@ export const SUPABASE_CONFIG = {
 };
 
 export const WORKSHOP_INFO = {
-  NAME: 'MendTrack',
+  NAME: 'BRKH Denim',
   SUBTITLE: 'Reparasi, Vermak & Custom Pakaian',
   ADDRESS: '',
   ADMIN_PHONE: '',
-  TICKET_PREFIX: 'MND',
+  TICKET_PREFIX: 'BRKH',
 };
 
 export const SITE_CONFIG = {
   CANONICAL_ORIGIN: 'https://mendtrack.vercel.app',
-  BRAND_NAME: 'MendTrack',
-  OPERATOR_NAME: 'MendTrack',
+  BRAND_NAME: 'BRKH Denim',
+  OPERATOR_NAME: 'BRKH Denim',
   // TODO: Confirm active inbox or Hostinger email forwarding for SUPPORT_EMAIL before Google OAuth submission.
   SUPPORT_EMAIL: 'support@brkhdenim.com',
   SUPPORT_WHATSAPP: '',
