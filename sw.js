@@ -34,7 +34,7 @@ const APP_SHELL = [
   '/icons/04-symbol-only-transparent.png',
   '/icons/app-icon-32.png',
   '/icons/app-icon-180.png',
-  '/icons/icon-192.png',
+  '/icons/app-icon-192.png',
   '/icons/icon-512.png',
   '/assets/brkh-logo-dark.png',
   '/assets/brkh-logo-light.png',
