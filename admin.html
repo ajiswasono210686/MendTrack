@@ -447,6 +447,14 @@
           </button>
 
           <span id="sidebar-cms-group-label" data-i18n="sidebar.groupWebsite" class="mt-sb-group">Konten Website</span>
+          <button type="button" class="mt-sb-item" data-app-page="shop_orders" data-i18n-title="nav.shopOrders" data-i18n-aria-label="nav.shopOrders" title="Pesanan Toko" aria-label="Pesanan Toko">
+            <i data-lucide="shopping-bag" aria-hidden="true"></i>
+            <span data-i18n="nav.shopOrders" class="mt-sb-label">Pesanan Toko</span>
+            <span id="sidebar-shop-orders-badge" class="mt-sb-badge hidden">0</span>
+          </button>
+          <button type="button" class="mt-sb-item" data-app-page="shop_products" data-i18n-title="nav.shopProducts" data-i18n-aria-label="nav.shopProducts" title="Edit Produk" aria-label="Edit Produk">
+            <i data-lucide="tag" aria-hidden="true"></i><span data-i18n="nav.shopProducts" class="mt-sb-label">Edit Produk</span>
+          </button>
           <button type="button" class="mt-sb-item" data-app-page="blog" data-i18n-title="nav.blog" data-i18n-aria-label="nav.blog" title="Edit Blog" aria-label="Edit Blog">
             <i data-lucide="pen-line" aria-hidden="true"></i><span data-i18n="nav.blog" class="mt-sb-label">Edit Blog</span>
           </button>
@@ -786,6 +794,69 @@
           <input id="archive-search-input" type="search" data-i18n-placeholder="archive.searchPlaceholder" placeholder="Kode tiket, nama pelanggan, atau nomor WhatsApp..." class="mt-input" />
         </div>
         <div id="archive-orders-list" class="space-y-3"></div>
+      </section>
+
+      <section id="shop-orders-page" class="hidden space-y-4">
+        <div class="mt-card p-4 mt-cms-toolbar">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <label for="cms-shop-orders-filter" class="sr-only">Filter status pesanan</label>
+            <select id="cms-shop-orders-filter" class="mt-select text-xs mt-cms-filter-select">
+              <option value="all" data-i18n="cms.filterAll">Semua status</option>
+              <option value="pending_payment" data-i18n="shopAdmin.status.pending_payment">Menunggu Bayar</option>
+              <option value="processing" data-i18n="shopAdmin.status.processing">Diproses</option>
+              <option value="shipped" data-i18n="shopAdmin.status.shipped">Dikirim</option>
+              <option value="completed" data-i18n="shopAdmin.status.completed">Selesai</option>
+              <option value="cancelled" data-i18n="shopAdmin.status.cancelled">Dibatalkan</option>
+            </select>
+            <span id="cms-shop-orders-count" class="text-xs mt-muted font-mono-code"></span>
+          </div>
+          <div class="flex items-center gap-2">
+            <a href="/shop" target="_blank" rel="noopener noreferrer" class="mt-btn mt-btn-secondary text-xs">
+              <i data-lucide="external-link" class="w-4 h-4" aria-hidden="true"></i>
+              <span data-i18n="shopAdmin.openStoreBtn">Lihat Toko</span>
+            </a>
+            <button type="button" id="cms-shop-orders-refresh-btn" class="mt-btn mt-btn-secondary text-xs">
+              <i data-lucide="refresh-cw" class="w-4 h-4" aria-hidden="true"></i>
+              <span data-i18n="common.reload">Muat Ulang</span>
+            </button>
+          </div>
+        </div>
+        <div id="cms-shop-orders-list" class="space-y-3"></div>
+      </section>
+
+      <section id="shop-products-page" class="hidden space-y-4">
+        <div class="mt-card p-4 mt-cms-toolbar">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <label for="cms-shop-prod-cat-filter" class="sr-only">Filter kategori produk</label>
+            <select id="cms-shop-prod-cat-filter" class="mt-select text-xs mt-cms-filter-select">
+              <option value="all" data-i18n="cms.allCategories">Semua kategori</option>
+              <option value="raw_denim" data-i18n="shop.cat.raw_denim">Raw Denim</option>
+              <option value="reworked" data-i18n="shop.cat.reworked">Reworked / Sashiko</option>
+              <option value="custom" data-i18n="shop.cat.custom">Custom</option>
+              <option value="jacket" data-i18n="shop.cat.jacket">Jaket</option>
+              <option value="accessories" data-i18n="shop.cat.accessories">Aksesoris</option>
+            </select>
+            <label for="cms-shop-prod-stock-filter" class="sr-only">Filter stok produk</label>
+            <select id="cms-shop-prod-stock-filter" class="mt-select text-xs mt-cms-filter-select">
+              <option value="all" data-i18n="cms.filterAll">Semua status</option>
+              <option value="ready" data-i18n="shop.stock.ready">Ready Stock</option>
+              <option value="preorder" data-i18n="shop.stock.preorder">Pre-Order</option>
+              <option value="sold_out" data-i18n="shop.stock.sold_out">Sold Out</option>
+            </select>
+            <span id="cms-shop-products-count" class="text-xs mt-muted font-mono-code"></span>
+          </div>
+          <div class="flex items-center gap-2">
+            <a href="/shop" target="_blank" rel="noopener noreferrer" class="mt-btn mt-btn-secondary text-xs">
+              <i data-lucide="external-link" class="w-4 h-4" aria-hidden="true"></i>
+              <span data-i18n="shopAdmin.openStoreBtn">Lihat Toko</span>
+            </a>
+            <button type="button" id="cms-new-shop-product-btn" class="mt-btn mt-btn-primary text-xs">
+              <i data-lucide="plus" class="w-4 h-4" aria-hidden="true"></i>
+              <span data-i18n="shopAdmin.newProductBtn">Tambah Produk</span>
+            </button>
+          </div>
+        </div>
+        <div id="cms-shop-products-list" class="mt-cms-gallery-grid"></div>
       </section>
 
       <section id="blog-page" class="hidden space-y-4">
@@ -1832,6 +1903,42 @@
               <p data-i18n="settings.mapsEmbedHint" class="mt-1 text-xs mt-muted">Jika dikosongkan, peta otomatis dibuat dari alamat workshop Anda.</p>
             </div>
           </div>
+
+          <div class="pt-4 mt-seam-t space-y-3">
+            <div>
+              <h3 data-i18n="shopAdmin.paymentHeading" class="text-sm font-bold mt-text">Pembayaran Toko Online (QRIS &amp; Transfer Bank)</h3>
+              <p data-i18n="shopAdmin.paymentDesc" class="text-xs mt-muted mt-0.5">Tampil di halaman konfirmasi checkout toko online agar pembeli bisa langsung bayar.</p>
+            </div>
+            <div class="space-y-2">
+              <span data-i18n="shopAdmin.qrisLabel" class="block text-xs font-semibold mt-text">Gambar QRIS Workshop</span>
+              <div class="mt-cms-cover-row">
+                <div id="store-shop-qris-preview" class="mt-cms-qris-preview mt-card-muted"></div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <label for="store-shop-qris-input" class="mt-btn mt-btn-secondary text-xs">
+                    <i data-lucide="upload" class="w-4 h-4" aria-hidden="true"></i>
+                    <span data-i18n="shopAdmin.chooseQrisBtn">Pilih Gambar QRIS</span>
+                  </label>
+                  <input id="store-shop-qris-input" type="file" accept="image/*" class="sr-only" />
+                  <button type="button" id="remove-shop-qris-btn" data-i18n="common.delete" class="hidden mt-btn mt-btn-danger-ghost text-xs">Hapus</button>
+                  <span id="store-shop-qris-status" class="text-xs mt-muted"></span>
+                </div>
+              </div>
+            </div>
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span data-i18n="shopAdmin.banksLabel" class="text-xs font-semibold mt-text">Rekening Bank</span>
+                <button type="button" id="add-shop-bank-btn" class="mt-btn mt-btn-secondary text-xs">
+                  <i data-lucide="plus" class="w-4 h-4" aria-hidden="true"></i>
+                  <span data-i18n="shopAdmin.addBankBtn">Tambah Rekening</span>
+                </button>
+              </div>
+              <div id="store-shop-banks-list" class="space-y-2"></div>
+            </div>
+            <div>
+              <label for="store-shop-payment-note-input" data-i18n="shopAdmin.paymentNoteLabel" class="block text-xs font-semibold mt-text mb-1">Catatan Pembayaran (opsional)</label>
+              <input id="store-shop-payment-note-input" type="text" maxlength="250" placeholder="Contoh: Kirim bukti transfer ke WhatsApp kami setelah membayar." class="mt-input text-xs" />
+            </div>
+          </div>
         </div>
 
         <div data-settings-panel="embed" class="settings-panel hidden space-y-4">
@@ -2519,6 +2626,172 @@
         <div class="flex items-center justify-end gap-2 pt-3 mt-seam-t">
           <button type="button" id="cancel-gallery-editor-btn" data-i18n="common.cancel" class="mt-btn mt-btn-secondary">Batal</button>
           <button type="submit" id="gallery-save-btn" data-i18n="common.save" class="mt-btn mt-btn-primary">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="shop-product-editor-modal" role="dialog" aria-modal="true" aria-labelledby="shop-product-modal-title" class="hidden fixed inset-0 mt-cms-modal mt-modal-backdrop items-center justify-center p-4 no-print">
+    <div class="w-full max-w-2xl mt-cms-modal-panel mt-modal-panel">
+      <div class="sticky top-0 z-10 mt-modal-head px-5 py-4 flex items-center justify-between gap-2">
+        <h2 id="shop-product-modal-title" data-i18n="shopAdmin.newProductTitle" class="font-bold text-base">Tambah Produk Baru</h2>
+        <button type="button" id="close-shop-product-modal-btn" data-i18n-aria-label="common.close" aria-label="Tutup" class="mt-btn-icon mt-btn-on-dark">
+          <i data-lucide="x" class="w-5 h-5" aria-hidden="true"></i>
+        </button>
+      </div>
+      <form id="shop-product-editor-form" class="p-5 space-y-4">
+        <div id="shop-product-editor-error" role="alert" class="hidden mt-notice-error p-3 text-xs font-medium"></div>
+
+        <div>
+          <label for="shop-prod-name-input" class="block text-xs font-semibold mt-text mb-1">Nama produk *</label>
+          <input id="shop-prod-name-input" type="text" maxlength="140" required placeholder="Contoh: BRKH 16oz Raw Selvedge Straight" class="mt-input" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="shop-prod-category-input" class="block text-xs font-semibold mt-text mb-1">Kategori</label>
+            <select id="shop-prod-category-input" class="mt-select">
+              <option value="raw_denim" data-i18n="shop.cat.raw_denim">Raw Denim</option>
+              <option value="reworked" data-i18n="shop.cat.reworked">Reworked / Sashiko</option>
+              <option value="custom" data-i18n="shop.cat.custom">Custom</option>
+              <option value="jacket" data-i18n="shop.cat.jacket">Jaket</option>
+              <option value="accessories" data-i18n="shop.cat.accessories">Aksesoris</option>
+            </select>
+          </div>
+          <div>
+            <label for="shop-prod-stock-input" class="block text-xs font-semibold mt-text mb-1">Status stok</label>
+            <select id="shop-prod-stock-input" class="mt-select">
+              <option value="ready" data-i18n="shop.stock.ready">Ready Stock</option>
+              <option value="preorder" data-i18n="shop.stock.preorder">Pre-Order</option>
+              <option value="sold_out" data-i18n="shop.stock.sold_out">Sold Out</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="shop-prod-price-input" class="block text-xs font-semibold mt-text mb-1">Harga (Rp) *</label>
+            <input id="shop-prod-price-input" type="number" min="0" step="1000" required placeholder="650000" class="mt-input font-mono-code" />
+          </div>
+          <div>
+            <label for="shop-prod-slug-input" class="block text-xs font-semibold mt-text mb-1">Tautan URL (/shop/...)</label>
+            <input id="shop-prod-slug-input" type="text" maxlength="80" placeholder="otomatis-dari-nama" class="mt-input font-mono-code text-xs" />
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label for="shop-prod-sizes-input" class="block text-xs font-semibold mt-text">Pilihan ukuran (pisahkan dengan koma)</label>
+            <div class="flex flex-wrap items-center gap-1">
+              <button type="button" data-size-preset="28, 29, 30, 31, 32, 34, 36" class="mt-btn mt-btn-secondary text-xs mt-cms-format-btn">28-36</button>
+              <button type="button" data-size-preset="S, M, L, XL" class="mt-btn mt-btn-secondary text-xs mt-cms-format-btn">S-XL</button>
+              <button type="button" data-size-preset="Custom Size" class="mt-btn mt-btn-secondary text-xs mt-cms-format-btn">Custom</button>
+            </div>
+          </div>
+          <input id="shop-prod-sizes-input" type="text" maxlength="200" placeholder="Contoh: 28, 30, 32, 34, Custom Size (kosongkan jika 1 ukuran)" class="mt-input text-xs" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div>
+            <label for="shop-prod-oz-input" class="block text-xs font-semibold mt-text mb-1">Berat kain (opsional)</label>
+            <input id="shop-prod-oz-input" type="text" maxlength="40" placeholder="Contoh: 16 oz" class="mt-input text-xs" />
+          </div>
+          <div>
+            <label for="shop-prod-material-input" class="block text-xs font-semibold mt-text mb-1">Bahan / Tenun (opsional)</label>
+            <input id="shop-prod-material-input" type="text" maxlength="80" placeholder="Red-line Selvedge Sanforized" class="mt-input text-xs" />
+          </div>
+          <div>
+            <label for="shop-prod-fit-input" class="block text-xs font-semibold mt-text mb-1">Potongan / Fit (opsional)</label>
+            <input id="shop-prod-fit-input" type="text" maxlength="60" placeholder="Slim Straight / Regular" class="mt-input text-xs" />
+          </div>
+        </div>
+
+        <div>
+          <label for="shop-prod-desc-input" class="block text-xs font-semibold mt-text mb-1">Deskripsi produk</label>
+          <textarea id="shop-prod-desc-input" rows="4" placeholder="Jelaskan karakter kain, jahitan rantai, detail kancing/rivet, atau cerita pengerjaannya..." class="mt-textarea"></textarea>
+        </div>
+
+        <div>
+          <label for="shop-prod-sizechart-input" class="block text-xs font-semibold mt-text mb-1">Panduan Ukuran / Size Chart (opsional)</label>
+          <textarea id="shop-prod-sizechart-input" rows="3" placeholder="Size 28: Pinggang 74 cm | Paha 28 cm | Leg Opening 18 cm&#10;Size 30: Pinggang 79 cm | Paha 29 cm | Leg Opening 19 cm" class="mt-textarea font-mono-code text-xs"></textarea>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="shop-prod-shopee-input" class="block text-xs font-semibold mt-text mb-1">Link Shopee (opsional)</label>
+            <input id="shop-prod-shopee-input" type="url" maxlength="300" placeholder="https://shopee.co.id/..." class="mt-input text-xs" />
+          </div>
+          <div>
+            <label for="shop-prod-tokopedia-input" class="block text-xs font-semibold mt-text mb-1">Link Tokopedia (opsional)</label>
+            <input id="shop-prod-tokopedia-input" type="url" maxlength="300" placeholder="https://www.tokopedia.com/..." class="mt-input text-xs" />
+          </div>
+        </div>
+
+        <div class="space-y-2 pt-2 mt-seam-t">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-semibold mt-text">
+              Foto produk (1-6 foto)
+              <span id="shop-product-photos-count" class="font-mono-code mt-muted ml-1">0/6</span>
+            </span>
+            <div class="flex items-center gap-2">
+              <span id="shop-prod-photos-status" class="text-xs mt-muted"></span>
+              <label for="shop-prod-photos-input" class="mt-btn mt-btn-secondary text-xs">
+                <i data-lucide="image-plus" class="w-4 h-4" aria-hidden="true"></i>
+                <span data-i18n="cms.addPhotosBtn">Tambah Foto</span>
+              </label>
+              <input id="shop-prod-photos-input" type="file" accept="image/*" multiple class="sr-only" />
+            </div>
+          </div>
+          <div id="shop-product-photos-grid" class="mt-cms-extra-grid"></div>
+          <p class="text-xs mt-muted">Foto ke-1 jadi sampul utama, foto ke-2 tampil saat kursor diarahkan ke produk.</p>
+        </div>
+
+        <div class="space-y-2">
+          <label for="shop-prod-hemming-input" class="mt-card-muted p-3 flex items-center gap-2.5 min-h-11 cursor-pointer">
+            <input id="shop-prod-hemming-input" type="checkbox" checked class="w-4 h-4 shrink-0" />
+            <span class="text-xs sm:text-sm font-semibold mt-text">Sediakan opsi request Hemming Jahit Rantai saat beli</span>
+          </label>
+          <label for="shop-prod-featured-input" class="mt-card-muted p-3 flex items-center gap-2.5 min-h-11 cursor-pointer">
+            <input id="shop-prod-featured-input" type="checkbox" class="w-4 h-4 shrink-0" />
+            <span class="text-xs sm:text-sm font-semibold mt-text">Tampilkan sebagai Produk Unggulan di halaman depan</span>
+          </label>
+          <label for="shop-prod-visible-input" class="mt-card-muted p-3 flex items-center gap-2.5 min-h-11 cursor-pointer">
+            <input id="shop-prod-visible-input" type="checkbox" checked class="w-4 h-4 shrink-0" />
+            <span class="text-xs sm:text-sm font-semibold mt-text">Tampilkan di katalog Toko Online</span>
+          </label>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-3 mt-seam-t">
+          <button type="button" id="cancel-shop-product-modal-btn" data-i18n="common.cancel" class="mt-btn mt-btn-secondary">Batal</button>
+          <button type="submit" id="shop-prod-save-btn" data-i18n="common.save" class="mt-btn mt-btn-primary">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="shop-order-ship-modal" role="dialog" aria-modal="true" aria-labelledby="shop-ship-modal-title" class="hidden fixed inset-0 mt-cms-modal mt-modal-backdrop items-center justify-center p-4 no-print">
+    <div class="w-full max-w-md mt-modal-panel overflow-hidden">
+      <div class="mt-modal-head px-5 py-4 flex items-center justify-between gap-2">
+        <div>
+          <h2 id="shop-ship-modal-title" class="font-bold text-base">Input Resi Pengiriman Toko</h2>
+          <p id="shop-ship-modal-subtitle" class="font-mono-code text-xs" style="color: var(--mt-hero-accent);">-</p>
+        </div>
+        <button type="button" id="close-shop-ship-modal-btn" aria-label="Tutup" class="mt-btn-icon mt-btn-on-dark">
+          <i data-lucide="x" class="w-5 h-5" aria-hidden="true"></i>
+        </button>
+      </div>
+      <form id="shop-order-ship-form" class="p-5 space-y-3">
+        <div>
+          <label for="shop-ship-courier-input" class="block text-xs font-semibold mt-text mb-1">Nama Ekspedisi / Kurir *</label>
+          <input id="shop-ship-courier-input" type="text" required maxlength="80" placeholder="Contoh: JNE Reguler, J&amp;T, Paxel" class="mt-input" />
+        </div>
+        <div>
+          <label for="shop-ship-tracking-input" class="block text-xs font-semibold mt-text mb-1">Nomor Resi *</label>
+          <input id="shop-ship-tracking-input" type="text" required maxlength="100" placeholder="Masukkan nomor resi pengiriman" class="mt-input font-mono-code" />
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" id="cancel-shop-ship-modal-btn" data-i18n="common.cancel" class="mt-btn mt-btn-secondary">Batal</button>
+          <button type="submit" id="shop-ship-submit-btn" class="mt-btn mt-btn-primary">Simpan &amp; Tandai Dikirim</button>
         </div>
       </form>
     </div>

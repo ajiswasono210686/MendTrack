@@ -47,6 +47,7 @@ let workshopData = { ...DEFAULT_FALLBACK_WORKSHOP };
 let servicesData = [];
 let galleryData = [];
 let postsData = [];
+let featuredProductsData = [];
 
 let activeGalleryCategory = 'all';
 let lightboxItem = null;
@@ -75,11 +76,19 @@ function getBlogPostHref(slug) {
   return `/blog/${encodeURIComponent(slug)}`;
 }
 
+function getShopProductHref(slug) {
+  if (isLocalHtmlMode()) {
+    return `/shop.html?slug=${encodeURIComponent(slug)}`;
+  }
+  return `/shop/${encodeURIComponent(slug)}`;
+}
+
 function normalizeLocalLinks() {
   if (!isLocalHtmlMode()) return;
   const map = {
     '/': '/index.html',
     '/blog': '/blog.html',
+    '/shop': '/shop.html',
     '/admin': '/admin.html',
     '/t/brkh-denim': '/track.html?store=brkh-denim',
   };
@@ -312,6 +321,57 @@ function renderBlogPreviewGrid() {
           <span class="brkh-meta-cat">${escapeHTML(catLabel)} · ${escapeHTML(dateStr)}</span>
           <h3 class="brkh-blog-title">${escapeHTML(post.title)}</h3>
           ${post.excerpt ? `<p class="brkh-blog-excerpt">${escapeHTML(post.excerpt)}</p>` : ''}
+        </div>
+      </a>`;
+    })
+    .join('');
+}
+
+function renderFeaturedProductsSection() {
+  const section = document.getElementById('toko');
+  const grid = document.getElementById('home-shop-grid');
+  if (!section || !grid) return;
+  if (!featuredProductsData.length) {
+    section.classList.add('brkh-hidden');
+    return;
+  }
+  const currencyOpts = { currency: workshopData.currency || 'IDR' };
+  section.classList.remove('brkh-hidden');
+  grid.innerHTML = featuredProductsData
+    .slice(0, 4)
+    .map((prod) => {
+      const imgs = Array.isArray(prod.images) ? prod.images.filter(Boolean) : [];
+      const primaryImg = imgs[0] || '';
+      const hoverImg = imgs[1] || '';
+      const isSoldOut = prod.stock_status === 'sold_out';
+      const statusClass =
+        prod.stock_status === 'sold_out'
+          ? 'is-sold'
+          : prod.stock_status === 'preorder'
+            ? 'is-preorder'
+            : 'is-ready';
+      return `
+      <a href="${escapeHTML(getShopProductHref(prod.slug))}" class="brkh-product-card${isSoldOut ? ' is-sold-out' : ''}">
+        <div class="brkh-product-frame">
+          ${
+            primaryImg
+              ? `<img src="${escapeHTML(primaryImg)}" alt="${escapeHTML(prod.name)}" class="brkh-product-img-primary" loading="lazy" />`
+              : `<span class="brkh-blog-cover-placeholder">BRKH DENIM</span>`
+          }
+          ${
+            hoverImg
+              ? `<img src="${escapeHTML(hoverImg)}" alt="" aria-hidden="true" class="brkh-product-img-hover" loading="lazy" />`
+              : ''
+          }
+          <span class="brkh-stock-pill ${statusClass}">${escapeHTML(t(`shop.stock.${prod.stock_status}`) || prod.stock_status)}</span>
+        </div>
+        <div class="brkh-product-meta">
+          <span class="brkh-meta-cat">${escapeHTML(t(`shop.cat.${prod.category}`) || prod.category)}</span>
+          <h3 class="brkh-product-title">${escapeHTML(prod.name)}</h3>
+          <div class="brkh-product-price-row">
+            <span class="brkh-product-price">${escapeHTML(formatCurrency(prod.price || 0, currencyOpts))}</span>
+            ${prod.specs?.fabric_oz ? `<span class="brkh-product-oz">${escapeHTML(prod.specs.fabric_oz)}</span>` : ''}
+          </div>
         </div>
       </a>`;
     })
@@ -926,6 +986,7 @@ function syncAllTextAndRenders() {
 
   renderWorkshopIdentity();
   renderQuickEstimateServices();
+  renderFeaturedProductsSection();
   renderGalleryGrid();
   renderBlogPreviewGrid();
   if (trackerModalOpen) renderInlineTrackerOutput();
@@ -945,6 +1006,7 @@ async function fetchPublicSiteData() {
       servicesData = Array.isArray(data.services) ? data.services : [];
       galleryData = Array.isArray(data.gallery) ? data.gallery : [];
       postsData = Array.isArray(data.posts) ? data.posts : [];
+      featuredProductsData = Array.isArray(data.featured_products) ? data.featured_products : [];
       if (workshopData.currency) setCurrency(workshopData.currency);
     }
   } catch (err) {

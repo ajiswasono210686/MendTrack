@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#FAF9F6" />
+  <link rel="manifest" href="/manifest.webmanifest?v=brkh4" />
+  <link rel="icon" href="/icons/app-icon-32.png?v=brkh4" sizes="32x32" type="image/png" />
+  <link rel="icon" href="/icons/icon-192.png?v=brkh4" sizes="192x192" type="image/png" />
+  <link rel="apple-touch-icon" href="/icons/app-icon-180.png?v=brkh4" />
+
+  <title>Toko | BRKH Denim</title>
+  <meta name="description" content="Katalog resmi BRKH Denim Malang: raw denim, reworked sashiko, jahit custom, jaket denim, dan aksesoris. Bisa pilih hemming jahit rantai langsung dari workshop." />
+  <link rel="canonical" href="https://www.brkhdenim.com/shop" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="BRKH Denim" />
+  <meta property="og:title" content="Toko | BRKH Denim" />
+  <meta property="og:description" content="Katalog raw denim, reworked sashiko, custom denim, jaket, dan aksesoris dari workshop BRKH Denim Malang." />
+  <meta property="og:url" content="https://www.brkhdenim.com/shop" />
+  <meta property="og:image" content="https://www.brkhdenim.com/icons/01-primary-horizontal-cream-background.jpg" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="/css/brkh-editorial.css" />
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js" defer></script>
+</head>
+<body data-page-key="shop" data-default-theme="light" class="brkh-page">
+
+  <a href="#main-content" data-i18n="common.skipToMain" class="brkh-skip-link">Lewati ke konten utama</a>
+
+  <header class="brkh-header">
+    <div class="brkh-container brkh-header-inner">
+      <a href="/" class="brkh-brand" aria-label="BRKH Denim">
+        <img src="/assets/brkh-logo-dark.png" alt="BRKH Denim" width="160" height="52" fetchpriority="high" class="brkh-brand-img brkh-brand-img-light" />
+        <img src="/assets/brkh-logo-light.png" alt="BRKH Denim" width="160" height="52" fetchpriority="high" class="brkh-brand-img brkh-brand-img-dark" />
+      </a>
+
+      <nav class="brkh-nav" data-i18n-aria-label="home.navAria" aria-label="Navigasi utama">
+        <a href="/shop" data-i18n="home.navShop" class="brkh-nav-link is-active">Toko</a>
+        <a href="/#galeri" data-i18n="home.navGallery" class="brkh-nav-link">Galeri</a>
+        <a href="/blog" data-i18n="home.navBlog" class="brkh-nav-link">Blog</a>
+        <a href="/#cara-order" data-i18n="home.navHowToOrder" class="brkh-nav-link">Cara Order</a>
+        <a href="/#kontak" data-i18n="home.navContact" class="brkh-nav-link">Kontak</a>
+      </nav>
+
+      <div class="brkh-header-actions">
+        <button type="button" class="brkh-util-btn" data-mt-lang-toggle aria-label="Ganti bahasa ID / EN">
+          <span class="is-active">ID</span><span>/</span><span>EN</span>
+        </button>
+        <button type="button" class="brkh-util-btn" data-mt-theme-toggle aria-label="Ganti tema gelap atau terang">
+          <i data-lucide="moon" aria-hidden="true"></i><span class="mt-theme-label">Gelap</span>
+        </button>
+        <button type="button" id="shop-cart-open-btn" class="brkh-btn brkh-btn-primary brkh-btn-sm brkh-header-cta brkh-cart-trigger" data-i18n-aria-label="shop.openCartAria" aria-label="Buka keranjang belanja">
+          <i data-lucide="shopping-bag" aria-hidden="true"></i>
+          <span class="brkh-header-cta-label" data-i18n="shop.cartLabel">Keranjang</span>
+          <span id="shop-cart-badge" class="brkh-cart-badge">0</span>
+        </button>
+        <button type="button" id="mobile-menu-open-btn" class="brkh-menu-toggle" aria-label="Buka menu" aria-expanded="false" aria-controls="mobile-drawer">
+          <i data-lucide="menu" aria-hidden="true"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div id="mobile-drawer-backdrop" class="brkh-drawer-backdrop brkh-hidden" aria-hidden="true"></div>
+  <aside id="mobile-drawer" class="brkh-drawer brkh-hidden" aria-label="Menu navigasi seluler">
+    <div>
+      <div class="brkh-drawer-head">
+        <span style="font-family:var(--brkh-font-mono); font-size:0.75rem; letter-spacing:0.16em; text-transform:uppercase; color:var(--brkh-muted);">BRKH DENIM</span>
+        <button type="button" id="mobile-menu-close-btn" class="brkh-lightbox-close" aria-label="Tutup menu">
+          <i data-lucide="x" aria-hidden="true"></i>
+        </button>
+      </div>
+      <nav class="brkh-drawer-nav">
+        <a href="/shop" data-i18n="home.navShop" class="brkh-drawer-link">Toko</a>
+        <a href="/#galeri" data-i18n="home.navGallery" class="brkh-drawer-link">Galeri</a>
+        <a href="/blog" data-i18n="home.navBlog" class="brkh-drawer-link">Blog</a>
+        <a href="/#cara-order" data-i18n="home.navHowToOrder" class="brkh-drawer-link">Cara Order</a>
+        <a href="/#kontak" data-i18n="home.navContact" class="brkh-drawer-link">Kontak</a>
+      </nav>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:0.65rem;">
+      <a href="/#cek-order" class="brkh-btn brkh-btn-primary brkh-btn-full">
+        <i data-lucide="search" aria-hidden="true"></i>
+        <span data-i18n="home.ctaTrackOrder">Cek Status Order</span>
+      </a>
+      <a href="https://wa.me/6285648492858" target="_blank" rel="noopener noreferrer" data-ws-wa-link class="brkh-btn brkh-btn-outline brkh-btn-full">
+        <i data-lucide="message-circle" aria-hidden="true"></i>
+        <span data-i18n="home.ctaWhatsapp">Chat WhatsApp</span>
+      </a>
+    </div>
+  </aside>
+
+  <main id="main-content" style="flex:1;">
+
+    <!-- CATALOG LIST VIEW (/shop) -->
+    <section id="shop-list-view" class="brkh-section" style="border-bottom:0;">
+      <div class="brkh-container">
+        <div class="brkh-section-head">
+          <div>
+            <p class="brkh-section-kicker" data-i18n="shop.kicker">KATALOG WORKSHOP</p>
+            <h1 class="brkh-section-title" data-i18n="shop.heading">Toko BRKH Denim</h1>
+            <p class="brkh-section-sub" data-i18n="shop.subheading">Koleksi raw denim, reworked sashiko, jahit custom, jaket, dan aksesoris langsung dari meja kerja kami di Malang.</p>
+          </div>
+          <a href="/#cek-order" class="brkh-text-link">
+            <span data-i18n="home.ctaTrackOrder">Cek Status Order</span>
+            <i data-lucide="arrow-up-right" class="w-4 h-4" aria-hidden="true"></i>
+          </a>
+        </div>
+
+        <div class="brkh-blog-controls">
+          <div id="shop-category-filters" class="brkh-filter-bar" style="margin-bottom:0; flex:1;" role="group" aria-label="Filter kategori produk">
+            <button type="button" data-shop-filter="all" aria-pressed="true" class="brkh-filter-tab is-active" data-i18n="cms.filterAllShort">Semua</button>
+            <button type="button" data-shop-filter="raw_denim" aria-pressed="false" class="brkh-filter-tab" data-i18n="shop.cat.raw_denim">Raw Denim</button>
+            <button type="button" data-shop-filter="reworked" aria-pressed="false" class="brkh-filter-tab" data-i18n="shop.cat.reworked">Reworked / Sashiko</button>
+            <button type="button" data-shop-filter="custom" aria-pressed="false" class="brkh-filter-tab" data-i18n="shop.cat.custom">Custom</button>
+            <button type="button" data-shop-filter="jacket" aria-pressed="false" class="brkh-filter-tab" data-i18n="shop.cat.jacket">Jaket</button>
+            <button type="button" data-shop-filter="accessories" aria-pressed="false" class="brkh-filter-tab" data-i18n="shop.cat.accessories">Aksesoris</button>
+          </div>
+          <div class="brkh-search-wrap">
+            <label for="shop-search-input" class="brkh-sr-only" data-i18n="shop.searchPlaceholder">Cari produk</label>
+            <input id="shop-search-input" type="search" data-i18n-placeholder="shop.searchPlaceholder" placeholder="Cari produk denim..." class="brkh-input" />
+          </div>
+        </div>
+
+        <div id="shop-catalog-grid" class="brkh-shop-grid">
+          <div class="brkh-empty-state">
+            <p class="brkh-empty-desc" data-i18n="common.loading">Memuat...</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PRODUCT DETAIL VIEW (/shop/<slug>) -->
+    <section id="shop-detail-view" class="brkh-section brkh-hidden" style="border-bottom:0;">
+      <div class="brkh-container">
+        <a href="/shop" data-shop-back-link class="brkh-back-link" style="margin-bottom:2rem;">
+          <i data-lucide="arrow-left" class="w-4 h-4" aria-hidden="true"></i>
+          <span data-i18n="shop.backToShop">Kembali ke Katalog</span>
+        </a>
+
+        <div id="shop-product-detail-body"></div>
+
+        <section id="shop-related-section" class="brkh-hidden" style="margin-top:clamp(3.5rem, 6vw, 5.5rem); padding-top:clamp(2.5rem, 5vw, 4rem); border-top:1px solid var(--brkh-line);">
+          <div class="brkh-section-head" style="margin-bottom:2rem;">
+            <div>
+              <p class="brkh-section-kicker" data-i18n="shop.relatedKicker">PRODUK LAINNYA</p>
+              <h2 class="brkh-section-title" style="font-size:clamp(1.25rem, 2.2vw, 1.75rem);" data-i18n="shop.relatedHeading">Mungkin Anda Suka</h2>
+            </div>
+          </div>
+          <div id="shop-related-grid" class="brkh-shop-grid"></div>
+        </section>
+      </div>
+    </section>
+
+    <!-- NOT FOUND VIEW -->
+    <section id="shop-not-found" class="brkh-section brkh-hidden" style="border-bottom:0;">
+      <div class="brkh-container-narrow">
+        <div class="brkh-empty-state">
+          <p class="brkh-empty-title" data-i18n="shop.notFoundTitle">Produk tidak ditemukan</p>
+          <p class="brkh-empty-desc" data-i18n="shop.notFoundDesc">Produk mungkin sudah tidak tersedia atau tautan telah berubah.</p>
+          <a href="/shop" data-shop-back-link class="brkh-btn brkh-btn-outline brkh-btn-sm" data-i18n="shop.backToShop">Kembali ke Katalog</a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="brkh-footer">
+    <div class="brkh-container">
+      <div class="brkh-footer-grid">
+        <div>
+          <a href="/" class="brkh-brand" aria-label="BRKH Denim">
+            <img src="/assets/brkh-logo-dark.png" alt="BRKH Denim" width="160" height="52" loading="lazy" class="brkh-brand-img brkh-brand-img-light" />
+            <img src="/assets/brkh-logo-light.png" alt="BRKH Denim" width="160" height="52" loading="lazy" class="brkh-brand-img brkh-brand-img-dark" />
+          </a>
+          <p data-ws-tagline style="margin:1rem 0 0; font-family:var(--brkh-font-mono); font-size:0.75rem; letter-spacing:0.18em; text-transform:uppercase; color:var(--brkh-muted);">RAW AUTHENTIC DURABLE</p>
+          <p data-ws-address style="margin:0.75rem 0 0; font-size:0.875rem; color:var(--brkh-muted);">Jl. Gajayana 21B Malang</p>
+          <p data-ws-hours style="margin:0.25rem 0 0; font-size:0.875rem; color:var(--brkh-muted);">Senin - Sabtu, 09.00 - 17.00</p>
+        </div>
+
+        <div>
+          <p class="brkh-footer-col-title" data-i18n="home.footerNavTitle">Navigasi</p>
+          <ul class="brkh-footer-links">
+            <li><a href="/" data-i18n="home.footerHome">Halaman Utama</a></li>
+            <li><a href="/shop" data-i18n="home.navShop">Toko</a></li>
+            <li><a href="/#galeri" data-i18n="home.navGallery">Galeri</a></li>
+            <li><a href="/blog" data-i18n="home.navBlog">Blog</a></li>
+            <li><a href="/#cek-order" data-i18n="home.ctaTrackOrder">Cek Status Order</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <p class="brkh-footer-col-title" data-i18n="home.footerConnectTitle">Terhubung</p>
+          <ul class="brkh-footer-links">
+            <li><a href="https://wa.me/6285648492858" target="_blank" rel="noopener noreferrer" data-ws-wa-link>WhatsApp</a></li>
+            <li><a href="https://www.instagram.com/brkhdenim" target="_blank" rel="noopener noreferrer" data-ws-ig-link>Instagram</a></li>
+            <li><a href="https://www.tiktok.com/@brkhdenim" target="_blank" rel="noopener noreferrer" data-ws-tiktok-link>TikTok</a></li>
+            <li><a href="https://share.google/qkyIM2FzEHHHE0ifW" target="_blank" rel="noopener noreferrer" data-ws-maps-link>Google Maps</a></li>
+            <li><a href="/admin" data-i18n="home.staffLoginLink">Login Staf</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="brkh-footer-bottom">
+        <span>&copy; 2026 BRKH DENIM &middot; MALANG</span>
+        <span data-i18n="home.footerCredit">by BRKH Denim</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- SHOPPING CART SLIDE-OVER DRAWER -->
+  <div id="shop-cart-backdrop" class="brkh-drawer-backdrop brkh-hidden" aria-hidden="true"></div>
+  <aside id="shop-cart-drawer" role="dialog" aria-modal="true" aria-labelledby="shop-cart-title" class="brkh-cart-drawer brkh-hidden">
+    <div class="brkh-tracker-head">
+      <div>
+        <p class="brkh-section-kicker" style="margin:0 0 0.2rem;">BRKH DENIM</p>
+        <h2 id="shop-cart-title" style="margin:0; font-size:1.05rem; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; color:var(--brkh-ink);" data-i18n="shop.cartTitle">Keranjang Belanja</h2>
+      </div>
+      <button type="button" id="shop-cart-close-btn" class="brkh-lightbox-close" aria-label="Tutup keranjang">
+        <i data-lucide="x" aria-hidden="true"></i>
+      </button>
+    </div>
+
+    <div id="shop-cart-items" class="brkh-cart-body"></div>
+
+    <div id="shop-cart-footer" class="brkh-cart-footer brkh-hidden">
+      <div class="brkh-tracker-kv" style="border-bottom:0; padding-block:0;">
+        <span data-i18n="shop.subtotalLabel">Subtotal</span>
+        <strong id="shop-cart-subtotal" style="font-family:var(--brkh-font-mono); font-size:1.05rem; color:var(--brkh-ink);">Rp 0</strong>
+      </div>
+      <p style="margin:0; font-size:0.75rem; color:var(--brkh-muted);" data-i18n="shop.shippingHint">Ongkos kirim (jika dikirim ekspedisi) dikonfirmasi via WhatsApp sebelum pembayaran.</p>
+      <button type="button" id="shop-checkout-open-btn" class="brkh-btn brkh-btn-primary brkh-btn-full">
+        <span data-i18n="shop.checkoutBtn">Lanjut Checkout</span>
+        <i data-lucide="arrow-right" aria-hidden="true"></i>
+      </button>
+    </div>
+  </aside>
+
+  <!-- CHECKOUT & PAYMENT MODAL -->
+  <div id="shop-checkout-modal" role="dialog" aria-modal="true" aria-labelledby="shop-checkout-title" class="brkh-lightbox brkh-hidden">
+    <div class="brkh-tracker-panel">
+      <div class="brkh-tracker-head">
+        <div>
+          <p class="brkh-section-kicker" style="margin:0 0 0.2rem;">BRKH DENIM SHOP</p>
+          <h2 id="shop-checkout-title" style="margin:0; font-size:1.1rem; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; color:var(--brkh-ink);" data-i18n="shop.checkoutHeading">Checkout Pesanan</h2>
+        </div>
+        <button type="button" id="shop-checkout-close-btn" class="brkh-lightbox-close" aria-label="Tutup checkout">
+          <i data-lucide="x" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <div id="shop-checkout-body" class="brkh-tracker-body">
+        <form id="shop-checkout-form" class="brkh-shop-checkout-form" novalidate>
+          <div id="shop-checkout-error" role="alert" class="brkh-shop-alert brkh-hidden"></div>
+
+          <div class="brkh-tracker-box">
+            <p class="brkh-field-label" style="margin:0;" data-i18n="shop.orderSummaryTitle">Ringkasan Pesanan</p>
+            <div id="shop-checkout-summary"></div>
+          </div>
+
+          <div class="brkh-shop-form-grid">
+            <div>
+              <label for="checkout-name" class="brkh-field-label" data-i18n="shop.nameLabel">Nama Lengkap *</label>
+              <input id="checkout-name" type="text" required maxlength="120" autocomplete="name" class="brkh-input" placeholder="Nama penerima" />
+            </div>
+            <div>
+              <label for="checkout-phone" class="brkh-field-label" data-i18n="shop.phoneLabel">Nomor WhatsApp *</label>
+              <input id="checkout-phone" type="tel" inputmode="tel" required maxlength="20" autocomplete="tel" class="brkh-input" placeholder="08xxxxxxxxxx" />
+            </div>
+          </div>
+
+          <div>
+            <span class="brkh-field-label" data-i18n="shop.deliveryLabel">Metode Pengiriman *</span>
+            <div class="brkh-shop-choice-grid">
+              <label class="brkh-shop-choice-card">
+                <input type="radio" name="checkout-delivery" value="shipping" checked />
+                <span>
+                  <strong data-i18n="shop.deliveryShipping">Kirim Ekspedisi</strong>
+                  <small data-i18n="shop.deliveryShippingSub">Ongkir dikonfirmasi via WA sebelum bayar</small>
+                </span>
+              </label>
+              <label class="brkh-shop-choice-card">
+                <input type="radio" name="checkout-delivery" value="pickup" />
+                <span>
+                  <strong data-i18n="shop.deliveryPickup">Ambil di Workshop</strong>
+                  <small data-i18n="shop.deliveryPickupSub">Gratis ongkir, ambil di Jl. Gajayana 21B Malang</small>
+                </span>
+              </label>
+            </div>
+          </div>
+
+          <div id="checkout-address-wrap">
+            <label for="checkout-address" class="brkh-field-label" data-i18n="shop.addressLabel">Alamat Lengkap Pengiriman *</label>
+            <textarea id="checkout-address" rows="3" maxlength="500" class="brkh-input" style="min-height:84px; padding-block:0.65rem;" placeholder="Nama jalan, nomor rumah, kecamatan, kota, dan kode pos..."></textarea>
+          </div>
+
+          <div>
+            <span class="brkh-field-label" data-i18n="shop.paymentMethodLabel">Metode Pembayaran *</span>
+            <div class="brkh-shop-choice-grid">
+              <label class="brkh-shop-choice-card">
+                <input type="radio" name="checkout-payment" value="qris" checked />
+                <span>
+                  <strong>QRIS</strong>
+                  <small data-i18n="shop.paymentQrisSub">Scan QRIS BRKH Denim (semua bank &amp; e-wallet)</small>
+                </span>
+              </label>
+              <label class="brkh-shop-choice-card">
+                <input type="radio" name="checkout-payment" value="transfer" />
+                <span>
+                  <strong data-i18n="shop.paymentTransfer">Transfer Bank</strong>
+                  <small data-i18n="shop.paymentTransferSub">Transfer ke rekening resmi BRKH Denim</small>
+                </span>
+              </label>
+            </div>
+          </div>
+
+          <div>
+            <label for="checkout-notes" class="brkh-field-label" data-i18n="shop.notesLabel">Catatan Tambahan (Opsional)</label>
+            <input id="checkout-notes" type="text" maxlength="400" class="brkh-input" placeholder="Misal: preferensi kurir atau detail custom" />
+          </div>
+
+          <button type="submit" id="shop-checkout-submit-btn" class="brkh-btn brkh-btn-primary brkh-btn-full">
+            <span data-i18n="shop.placeOrderBtn">Buat Pesanan &amp; Lihat Info Pembayaran</span>
+          </button>
+        </form>
+
+        <div id="shop-checkout-success" class="brkh-hidden" style="display:flex; flex-direction:column; gap:1rem;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- IMAGE LIGHTBOX FOR PRODUCT PHOTOS & QRIS -->
+  <div id="shop-lightbox" role="dialog" aria-modal="true" aria-label="Pratinjau foto produk" class="brkh-lightbox brkh-hidden">
+    <div style="position:relative; max-width:920px; width:100%; display:flex; align-items:center; justify-content:center;">
+      <button type="button" id="shop-lightbox-close" class="brkh-lightbox-close" style="position:fixed; top:1rem; right:1rem; background:var(--brkh-surface);" aria-label="Tutup">
+        <i data-lucide="x" aria-hidden="true"></i>
+      </button>
+      <img id="shop-lightbox-img" alt="Pratinjau" style="max-width:100%; max-height:86vh; object-fit:contain; background:#0d1117; border:1px solid var(--brkh-line-strong);" />
+    </div>
+  </div>
+
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("/sw.js", { updateViaCache: "none" }).then((reg) => reg.update()).catch(console.warn);
+      });
+    }
+  </script>
+  <script src="/js/theme-toggle.js" defer></script>
+  <script type="module" src="/js/brkh-shop.js"></script>
+</body>
+</html>

@@ -5916,6 +5916,33 @@ html[data-theme="dark"] .mt-order-step-btn.is-complete .mt-order-step-num {
   justify-content: center;
 }
 
+.mt-cms-qris-preview {
+  width: 140px;
+  height: 140px;
+  border-radius: 8px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.mt-sb-badge {
+  margin-left: auto;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background-color: var(--mt-accent);
+  color: var(--mt-accent-ink);
+  font-family: var(--mt-font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .mt-cms-extra-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

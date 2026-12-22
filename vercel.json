@@ -16,6 +16,10 @@
       "destination": "/blog"
     },
     {
+      "source": "/shop/:slug",
+      "destination": "/shop"
+    },
+    {
       "source": "/embed",
       "destination": "/api/embed"
     },

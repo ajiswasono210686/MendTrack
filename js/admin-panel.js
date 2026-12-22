@@ -72,6 +72,7 @@ import {
   renderVoucherCardPngBlob,
 } from './voucher-card.js';
 import { createAdminCmsController } from './admin-cms.js';
+import { createAdminShopController } from './admin-shop.js';
 
 const PENDING_ADMIN_TICKET_KEY = 'mendtrack_pending_admin_ticket';
 const PENDING_ADMIN_INVITE_KEY = 'mendtrack_pending_admin_invite';
@@ -98,6 +99,7 @@ let workshopVouchersCache = [];
 let voucherListFilter = 'all';
 let currentPausedMembership = null;
 let adminCms = null;
+let adminShop = null;
 
 const EMAIL_FORMAT_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -393,7 +395,7 @@ function canAccessPage(page) {
   const role = getActiveRole();
   if (page === 'orders' || page === 'schedule') return true;
   if (page === 'reports') return role === 'owner';
-  if (['blog', 'gallery', 'customers', 'cash', 'services', 'measurements', 'workstations', 'archive', 'team'].includes(page)) {
+  if (['shop_products', 'shop_orders', 'blog', 'gallery', 'customers', 'cash', 'services', 'measurements', 'workstations', 'archive', 'team'].includes(page)) {
     return role === 'owner' || role === 'admin';
   }
   return false;
@@ -471,6 +473,7 @@ function applyRoleNavigationGating() {
     const page = btn.dataset.appPage;
     setElementVisibility(btn, canAccessPage(page));
   });
+  if (adminOrOwner) adminShop?.refreshPendingOrdersBadgeQuiet();
 
   setElementVisibility(document.getElementById('metric-unpaid-card'), !staff);
   const activeCard = document.getElementById('metric-active-card');
@@ -514,6 +517,8 @@ function renderWorkspaceSwitchers() {
 function getPageHeading(page) {
   const key = [
     'orders',
+    'shop_orders',
+    'shop_products',
     'blog',
     'gallery',
     'customers',
@@ -860,6 +865,7 @@ function openStoreSettings() {
 
   setStoreSettingsTab('store');
   adminCms?.hydrateWebsiteSettingsFields(workshopSettings);
+  adminShop?.hydrateShopPaymentSettings(workshopSettings);
   updateEmbedSettingsLiveUi({ refreshPreview: false });
 
   modal.classList.remove('hidden');
@@ -1536,6 +1542,8 @@ function showAppPage(page, options = {}) {
     'workstations-page',
     'cash-page',
     'archive-page',
+    'shop-orders-page',
+    'shop-products-page',
     'blog-page',
     'gallery-page',
     'team-page',
@@ -1549,6 +1557,8 @@ function showAppPage(page, options = {}) {
   document.getElementById('daily-workload-section')?.classList.toggle('hidden', targetPage !== 'schedule');
 
   const pageMap = {
+    shop_orders: 'shop-orders-page',
+    shop_products: 'shop-products-page',
     blog: 'blog-page',
     gallery: 'gallery-page',
     reports: 'reports-page',
@@ -1571,6 +1581,8 @@ function showAppPage(page, options = {}) {
     else btn.removeAttribute('aria-current');
   });
 
+  if (targetPage === 'shop_orders') adminShop?.loadShopOrdersPage();
+  if (targetPage === 'shop_products') adminShop?.loadShopProductsPage();
   if (targetPage === 'blog') adminCms?.loadBlogPage();
   if (targetPage === 'gallery') adminCms?.loadGalleryPage();
   if (targetPage === 'customers') fetchCustomers();
@@ -2668,6 +2680,19 @@ document.addEventListener('DOMContentLoaded', async () => {
     rememberTrigger,
     restoreTriggerFocus,
   });
+  adminShop = createAdminShopController({
+    getActiveTenantId,
+    getActiveUserId: () => activeSessionUser?.id || null,
+    getWorkshopSettings: () => workshopSettings,
+    isAdminOrOwnerRole,
+    isOwnerRole,
+    rememberTrigger,
+    restoreTriggerFocus,
+    onCashUpdated: () => {
+      if (currentAppPage === 'cash') renderCash();
+      if (currentAppPage === 'reports' && isOwnerRole()) renderReports();
+    },
+  });
   initMobileBackNavigation();
 
   if (!isSupabaseConfigured) {
@@ -3416,6 +3441,9 @@ function closeActiveDialogOnEscape({ skipExitModal = false } = {}) {
   const serviceEditModal = document.getElementById('service-edit-modal');
   if (serviceEditModal && !serviceEditModal.classList.contains('hidden')) {
     closeServiceEditModal();
+    return true;
+  }
+  if (adminShop?.closeTopModal()) {
     return true;
   }
   if (adminCms?.closeTopModal()) {
@@ -4176,7 +4204,10 @@ function bindGlobalEvents() {
     }
     let websiteSettings = {};
     try {
-      websiteSettings = adminCms ? adminCms.collectWebsiteSettingsValues() : {};
+      websiteSettings = {
+        ...(adminCms ? adminCms.collectWebsiteSettingsValues() : {}),
+        ...(adminShop ? adminShop.collectShopPaymentSettingsValues() : {}),
+      };
     } catch (webErr) {
       setStoreSettingsTab('website');
       alert(webErr.message || t('common.genericError'));
@@ -8330,7 +8361,7 @@ async function renderCash() {
             return `<div class="flex items-center justify-between gap-3 py-3 border-b last:border-0" style="border-color: var(--mt-border);">
               <div class="min-w-0">
                 <p class="text-sm font-semibold mt-text">${escapeHTML(label)}</p>
-                <p class="text-xs mt-muted">${escapeHTML(formatDateID(x.occurred_at, true))} · ${escapeHTML(getCashCategoryLabel(x.category))} · ${escapeHTML(getPaymentMethodLabel(x.payment_method || 'Tunai'))} · ${escapeHTML(x.order_id ? t('cash.sourceOrder') : t('cash.sourceManual'))}</p>
+                <p class="text-xs mt-muted">${escapeHTML(formatDateID(x.occurred_at, true))} · ${escapeHTML(getCashCategoryLabel(x.category))} · ${escapeHTML(getPaymentMethodLabel(x.payment_method || 'Tunai'))} · ${escapeHTML(x.source_type === 'shop_order' ? t('cash.sourceShop') : x.order_id ? t('cash.sourceOrder') : t('cash.sourceManual'))}</p>
               </div>
               <div class="mt-cash-row-right">
                 <b class="text-sm font-mono-code whitespace-nowrap ${x.transaction_type === 'income' ? 'mt-success-text' : 'mt-danger-text'}">${x.transaction_type === 'income' ? '+' : '-'}${escapeHTML(formatCurrency(x.amount))}</b>

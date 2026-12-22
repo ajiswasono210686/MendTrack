@@ -1,8 +1,9 @@
-const CACHE_NAME = 'mendtrack-shell-v71-cash-edit-icons-order-name';
+const CACHE_NAME = 'mendtrack-shell-v72-brkh-online-shop';
 const APP_SHELL = [
   '/admin.html',
   '/index.html',
   '/blog.html',
+  '/shop.html',
   '/guide.html',
   '/terms.html',
   '/privacy.html',
@@ -17,7 +18,9 @@ const APP_SHELL = [
   '/js/public-site.js',
   '/js/brkh-home.js',
   '/js/brkh-blog.js',
+  '/js/brkh-shop.js',
   '/js/admin-cms.js',
+  '/js/admin-shop.js',
   '/js/qr-svg.js',
   '/js/voucher-card.js',
   '/js/pin-canvas.js',

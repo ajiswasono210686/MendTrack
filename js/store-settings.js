@@ -31,10 +31,13 @@ export const DEFAULT_STORE_SETTINGS = {
   GOOGLE_RATING: '',
   GOOGLE_REVIEW_COUNT: '',
   GOOGLE_REVIEWS: [],
+  SHOP_QRIS_IMAGE_URL: '',
+  SHOP_BANK_ACCOUNTS: [],
+  SHOP_PAYMENT_NOTE: '',
 };
 
 const TENANT_COLUMNS =
-  'id,slug,name,address,admin_phone,notification_email,tagline,opening_hours,logo_data_url,daily_capacity_minutes,locale,currency,timezone,ticket_prefix,embed_enabled,embed_allow_all_https,embed_allowed_domains,embed_default_mode,embed_default_theme,embed_default_locale,hero_banner_url,instagram_url,tiktok_url,maps_url,maps_embed_url,google_review_url,google_rating,google_review_count,google_reviews';
+  'id,slug,name,address,admin_phone,notification_email,tagline,opening_hours,logo_data_url,daily_capacity_minutes,locale,currency,timezone,ticket_prefix,embed_enabled,embed_allow_all_https,embed_allowed_domains,embed_default_mode,embed_default_theme,embed_default_locale,hero_banner_url,instagram_url,tiktok_url,maps_url,maps_embed_url,google_review_url,google_rating,google_review_count,google_reviews,shop_qris_image_url,shop_bank_accounts,shop_payment_note';
 
 const VALID_HOSTNAME_RE = /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/;
 const VALID_WILDCARD_HOST_RE = /^\*\.(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/;
@@ -140,6 +143,21 @@ export function extractMapsEmbedUrl(raw) {
   return '';
 }
 
+export function sanitizeShopBankAccounts(raw) {
+  if (!Array.isArray(raw)) return [];
+  const clean = [];
+  for (const item of raw) {
+    if (!item || typeof item !== 'object') continue;
+    const bank_name = String(item.bank_name || '').trim().slice(0, 50);
+    const account_number = String(item.account_number || '').trim().slice(0, 40);
+    const account_holder = String(item.account_holder || '').trim().slice(0, 80);
+    if (!bank_name || !account_number) continue;
+    clean.push({ bank_name, account_number, account_holder });
+    if (clean.length >= 5) break;
+  }
+  return clean;
+}
+
 export function sanitizeGoogleReviewsList(raw) {
   if (!Array.isArray(raw)) return [];
   const clean = [];
@@ -213,6 +231,9 @@ export function mapTenantToSettings(data) {
         ? String(data.google_review_count)
         : '',
     GOOGLE_REVIEWS: sanitizeGoogleReviewsList(data.google_reviews),
+    SHOP_QRIS_IMAGE_URL: sanitizeOptionalHttpUrl(data.shop_qris_image_url || ''),
+    SHOP_BANK_ACCOUNTS: sanitizeShopBankAccounts(data.shop_bank_accounts),
+    SHOP_PAYMENT_NOTE: String(data.shop_payment_note || '').trim(),
   };
 }
 
@@ -279,6 +300,9 @@ export async function persistStoreSettings(tenantId, s) {
         ? Math.max(0, Math.round(Number(s.GOOGLE_REVIEW_COUNT)))
         : null,
     google_reviews: sanitizeGoogleReviewsList(s.GOOGLE_REVIEWS),
+    shop_qris_image_url: sanitizeOptionalHttpUrl(s.SHOP_QRIS_IMAGE_URL) || null,
+    shop_bank_accounts: sanitizeShopBankAccounts(s.SHOP_BANK_ACCOUNTS),
+    shop_payment_note: String(s.SHOP_PAYMENT_NOTE || '').trim() || null,
     updated_at: new Date().toISOString(),
   };
   const { error } = await supabase.from('tenants').update(payload).eq('id', tenantId);
