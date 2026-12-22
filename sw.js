@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mendtrack-shell-v57-brkhdenim-domain';
+const CACHE_NAME = 'mendtrack-shell-v58-footer-logo-size';
 const APP_SHELL = [
   '/admin.html',
   '/index.html',

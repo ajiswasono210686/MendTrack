@@ -165,6 +165,11 @@ textarea {
   object-fit: contain;
 }
 
+.brkh-footer .brkh-brand-img {
+  height: 68px;
+  width: auto;
+}
+
 .brkh-brand-img-light {
   display: block;
 }
