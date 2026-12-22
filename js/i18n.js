@@ -843,6 +843,7 @@ const DICTIONARIES = {
     'cash.sourceOrder': 'Order',
     'cash.sourceManual': 'Manual',
     'cash.modalTitle': 'Tambah Kas',
+    'cash.editModalTitle': 'Edit Kas',
     'cash.modalSub': 'Transaksi di luar pembayaran order',
     'cash.closeAria': 'Tutup form kas',
     'cash.typeLabel': 'Jenis transaksi',
@@ -855,6 +856,9 @@ const DICTIONARIES = {
     'cash.descLabel': 'Keterangan (opsional)',
     'cash.descPlaceholder': 'Contoh: beli benang jahit',
     'cash.saveBtn': 'Simpan Transaksi',
+    'cash.editSaveBtn': 'Simpan Perubahan',
+    'cash.editBtn': 'Edit',
+    'cash.editAria': 'Edit transaksi kas manual {desc}',
     'cash.saveFailed': 'Gagal menyimpan transaksi kas: {message}',
 
     // Services & Duration
@@ -3150,6 +3154,7 @@ const DICTIONARIES = {
     'cash.sourceOrder': 'Order',
     'cash.sourceManual': 'Manual',
     'cash.modalTitle': 'Add Cash Entry',
+    'cash.editModalTitle': 'Edit Cash Entry',
     'cash.modalSub': 'Transactions outside order payments',
     'cash.closeAria': 'Close cash entry form',
     'cash.typeLabel': 'Transaction type',
@@ -3162,6 +3167,9 @@ const DICTIONARIES = {
     'cash.descLabel': 'Description (optional)',
     'cash.descPlaceholder': 'Example: sewing thread supplies',
     'cash.saveBtn': 'Save Entry',
+    'cash.editSaveBtn': 'Save Changes',
+    'cash.editBtn': 'Edit',
+    'cash.editAria': 'Edit manual cash transaction {desc}',
     'cash.saveFailed': 'Failed to save cash entry: {message}',
 
     // Services & Duration

@@ -3492,6 +3492,7 @@ function closeActiveDialogOnEscape({ skipExitModal = false } = {}) {
 }
 
 function closeCashModal() {
+  editingCashTransactionId = null;
   document.getElementById('cash-modal')?.classList.add('hidden');
   restoreTriggerFocus();
 }
@@ -3741,7 +3742,7 @@ function bindGlobalEvents() {
   bindOrderDatePicker();
   bindQuoteDatePicker();
   document.getElementById('cash-period')?.addEventListener('change', renderCash);
-  document.getElementById('cash-add-btn')?.addEventListener('click', openCashModal);
+  document.getElementById('cash-add-btn')?.addEventListener('click', () => openCashModal(null));
   document.getElementById('cash-modal-close')?.addEventListener('click', closeCashModal);
   document.getElementById('cash-modal')?.addEventListener('click', (e) => {
     if (e.target.id === 'cash-modal') closeCashModal();
@@ -8249,6 +8250,9 @@ async function handlePaymentSubmit(e) {
 }
 
 // Manual cash entries only; order payments post through record_order_payment_v3 RPC.
+let editingCashTransactionId = null;
+let currentCashRows = [];
+
 function updateCashCategoryOptions() {
   const type = document.getElementById('cash-type')?.value || 'income';
   const select = document.getElementById('cash-category');
@@ -8287,6 +8291,7 @@ async function renderCash() {
     const { data, error } = await query;
     if (error) throw error;
     const rows = data || [];
+    currentCashRows = rows;
     const { data: allRows, error: allError } = await supabase
       .from('cash_transactions')
       .select('transaction_type,amount')
@@ -8309,11 +8314,19 @@ async function renderCash() {
     document.getElementById('cash-balance').textContent = formatCurrency(balance);
 
     const allowCashDelete = canDeleteCash();
+    const allowCashEdit = isAdminOrOwnerRole();
     target.innerHTML = rows.length
       ? rows
           .map((x) => {
-            const label = x.description || getCashCategoryLabel(x.category);
-            const canDeleteRow = allowCashDelete && x.source_type === 'manual' && !x.order_id;
+            const linkedOrder = x.order_id ? allOrders.find((o) => o.id === x.order_id) : null;
+            const customerName = String(linkedOrder?.customer_name || '').trim();
+            let label = x.description || getCashCategoryLabel(x.category);
+            if (customerName && !label.toLocaleLowerCase().includes(customerName.toLocaleLowerCase())) {
+              label = `${label} - ${customerName}`;
+            }
+            const isManualRow = x.source_type === 'manual' && !x.order_id;
+            const canEditRow = allowCashEdit && isManualRow;
+            const canDeleteRow = allowCashDelete && isManualRow;
             return `<div class="flex items-center justify-between gap-3 py-3 border-b last:border-0" style="border-color: var(--mt-border);">
               <div class="min-w-0">
                 <p class="text-sm font-semibold mt-text">${escapeHTML(label)}</p>
@@ -8322,8 +8335,17 @@ async function renderCash() {
               <div class="mt-cash-row-right">
                 <b class="text-sm font-mono-code whitespace-nowrap ${x.transaction_type === 'income' ? 'mt-success-text' : 'mt-danger-text'}">${x.transaction_type === 'income' ? '+' : '-'}${escapeHTML(formatCurrency(x.amount))}</b>
                 ${
+                  canEditRow
+                    ? `<button type="button" data-edit-cash="${escapeHTML(x.id)}" title="${escapeHTML(t('cash.editBtn'))}" aria-label="${escapeHTML(t('cash.editAria', { desc: label }))}" class="mt-btn-icon mt-btn-secondary">
+                        <i data-lucide="pencil" class="w-4 h-4" aria-hidden="true"></i>
+                      </button>`
+                    : ''
+                }
+                ${
                   canDeleteRow
-                    ? `<button type="button" data-delete-cash="${escapeHTML(x.id)}" data-delete-cash-desc="${escapeHTML(label)}" data-delete-cash-amount="${escapeHTML(formatCurrency(x.amount))}" aria-label="${escapeHTML(t('cash.deleteAria', { desc: label }))}" class="mt-btn mt-btn-danger-ghost mt-btn-sm-inline">${escapeHTML(t('cash.deleteBtn'))}</button>`
+                    ? `<button type="button" data-delete-cash="${escapeHTML(x.id)}" data-delete-cash-desc="${escapeHTML(label)}" data-delete-cash-amount="${escapeHTML(formatCurrency(x.amount))}" title="${escapeHTML(t('cash.deleteBtn'))}" aria-label="${escapeHTML(t('cash.deleteAria', { desc: label }))}" class="mt-btn-icon mt-btn-danger-ghost">
+                        <i data-lucide="trash-2" class="w-4 h-4" aria-hidden="true"></i>
+                      </button>`
                     : ''
                 }
               </div>
@@ -8331,6 +8353,14 @@ async function renderCash() {
           })
           .join('')
       : `<p class="text-sm mt-muted py-5 text-center">${escapeHTML(t('reports.noTransactions'))}</p>`;
+
+    target.querySelectorAll('[data-edit-cash]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const txId = btn.getAttribute('data-edit-cash');
+        const tx = currentCashRows.find((row) => row.id === txId);
+        if (tx) openCashModal(tx);
+      });
+    });
 
     target.querySelectorAll('[data-delete-cash]').forEach((btn) => {
       btn.addEventListener('click', async () => {
@@ -8352,6 +8382,8 @@ async function renderCash() {
         }
       });
     });
+
+    if (window.lucide) window.lucide.createIcons();
   } catch (err) {
     target.innerHTML = `<div role="alert" class="text-sm mt-danger-text flex items-center justify-between gap-2">
       <span>${escapeHTML(t('cash.loadFailed', { message: err.message || '' }))}</span>
@@ -8361,11 +8393,32 @@ async function renderCash() {
   }
 }
 
-function openCashModal() {
+function openCashModal(tx = null) {
   rememberTrigger();
-  updateCashCategoryOptions();
+  const isEditing = Boolean(tx && tx.id);
+  editingCashTransactionId = isEditing ? tx.id : null;
+
+  const titleEl = document.getElementById('cash-modal-title');
+  if (titleEl) titleEl.textContent = isEditing ? t('cash.editModalTitle') : t('cash.modalTitle');
+  const submitEl = document.getElementById('cash-submit-btn');
+  if (submitEl) submitEl.textContent = isEditing ? t('cash.editSaveBtn') : t('cash.saveBtn');
+
   document.getElementById('cash-form')?.reset();
+  const typeEl = document.getElementById('cash-type');
+  if (typeEl) typeEl.value = isEditing && tx.transaction_type === 'expense' ? 'expense' : 'income';
   updateCashCategoryOptions();
+
+  if (isEditing) {
+    const catEl = document.getElementById('cash-category');
+    if (catEl && tx.category) catEl.value = tx.category;
+    const amountEl = document.getElementById('cash-amount');
+    if (amountEl) amountEl.value = Number(tx.amount || 0) || '';
+    const methodEl = document.getElementById('cash-method');
+    if (methodEl && tx.payment_method) methodEl.value = tx.payment_method;
+    const descEl = document.getElementById('cash-description');
+    if (descEl) descEl.value = tx.description || '';
+  }
+
   const modal = document.getElementById('cash-modal');
   if (modal) syncCurrencyInputs(modal);
   modal?.classList.remove('hidden');
@@ -8374,21 +8427,28 @@ function openCashModal() {
 
 async function submitCashForm(e) {
   e.preventDefault();
-  const btn = e.submitter;
+  const btn = e.submitter || document.getElementById('cash-submit-btn');
   if (btn) btn.disabled = true;
   try {
     const tenantId = getActiveTenantId();
     if (!tenantId) throw new Error(t('common.noActiveTenant'));
-    const args = {
+    const commonArgs = {
       p_tenant_id: tenantId,
       p_transaction_type: document.getElementById('cash-type').value,
       p_category: document.getElementById('cash-category').value,
       p_amount: roundCurrencyAmount(Number(document.getElementById('cash-amount').value)),
       p_payment_method: document.getElementById('cash-method').value,
       p_description: document.getElementById('cash-description').value.trim() || null,
-      p_occurred_at: new Date().toISOString(),
     };
-    const { error } = await supabase.rpc('add_manual_cash_transaction', args);
+    const { error } = editingCashTransactionId
+      ? await supabase.rpc('update_manual_cash_transaction', {
+          ...commonArgs,
+          p_transaction_id: editingCashTransactionId,
+        })
+      : await supabase.rpc('add_manual_cash_transaction', {
+          ...commonArgs,
+          p_occurred_at: new Date().toISOString(),
+        });
     if (error) throw error;
     closeCashModal();
     await renderCash();

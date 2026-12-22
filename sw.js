@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mendtrack-shell-v70-customer-row-baseline';
+const CACHE_NAME = 'mendtrack-shell-v71-cash-edit-icons-order-name';
 const APP_SHELL = [
   '/admin.html',
   '/index.html',
