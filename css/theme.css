@@ -5295,12 +5295,51 @@ html[data-theme="dark"] .mt-guide-status-banner {
   }
 }
 
-/* 3. Mobile floating bottom dock (Jadwal | + Order Baru | Pelanggan in 1 frame) */
+/* 3. Mobile floating bottom dock (hidden below edge by default; swipe up to reveal) */
+.mt-mobile-dock-handle {
+  position: fixed;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  z-index: 33;
+  width: 96px;
+  height: calc(24px + env(safe-area-inset-bottom));
+  padding-bottom: max(6px, env(safe-area-inset-bottom));
+  border: 0;
+  background: transparent;
+  display: inline-flex;
+  align-items: flex-end;
+  justify-content: center;
+  cursor: pointer;
+  transition: opacity 180ms ease;
+}
+
+.mt-mobile-dock-pill {
+  width: 40px;
+  height: 4px;
+  border-radius: 999px;
+  background-color: var(--mt-text-muted);
+  opacity: 0.45;
+  transition: opacity 150ms ease, width 150ms ease;
+}
+
+.mt-mobile-dock-handle:active .mt-mobile-dock-pill {
+  opacity: 0.85;
+  width: 48px;
+}
+
+.mt-mobile-dock-handle.is-hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
 .mt-mobile-dock {
   position: fixed;
   left: 50%;
   bottom: max(12px, env(safe-area-inset-bottom));
-  transform: translateX(-50%);
+  transform: translate(-50%, calc(100% + 32px));
+  opacity: 0;
+  pointer-events: none;
   z-index: 34;
   display: inline-flex;
   align-items: center;
@@ -5311,6 +5350,13 @@ html[data-theme="dark"] .mt-guide-status-banner {
   border: 1px solid var(--mt-border);
   background-color: var(--mt-surface);
   box-shadow: var(--mt-shadow-elevated);
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease;
+}
+
+.mt-mobile-dock.is-visible {
+  transform: translate(-50%, 0);
+  opacity: 1;
+  pointer-events: auto;
 }
 
 .mt-mobile-dock-btn {
@@ -5375,19 +5421,28 @@ html[data-theme="dark"] .mt-mobile-dock-btn.is-active {
 
 @media (max-width: 1023px) {
   #app-shell footer {
-    padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+    padding-bottom: calc(2.25rem + env(safe-area-inset-bottom));
   }
 }
 
 @media (min-width: 1024px) {
-  .mt-mobile-dock {
+  .mt-mobile-dock,
+  .mt-mobile-dock-handle {
     display: none;
   }
 }
 
 @media print {
-  .mt-mobile-dock {
+  .mt-mobile-dock,
+  .mt-mobile-dock-handle {
     display: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mt-mobile-dock,
+  .mt-mobile-dock-handle {
+    transition: none;
   }
 }
 

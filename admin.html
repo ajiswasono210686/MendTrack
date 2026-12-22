@@ -1071,7 +1071,18 @@
       BRKH Denim Workshop
     </footer>
 
-    <nav id="mobile-floating-dock" class="mt-mobile-dock lg:hidden no-print" aria-label="Navigasi cepat mobile">
+    <button
+      type="button"
+      id="mobile-dock-handle"
+      class="mt-mobile-dock-handle lg:hidden no-print"
+      aria-label="Geser ke atas atau ketuk untuk membuka navigasi cepat"
+      aria-expanded="false"
+      aria-controls="mobile-floating-dock"
+    >
+      <span class="mt-mobile-dock-pill" aria-hidden="true"></span>
+    </button>
+
+    <nav id="mobile-floating-dock" class="mt-mobile-dock lg:hidden no-print" aria-label="Navigasi cepat mobile" aria-hidden="true">
       <button
         type="button"
         id="mobile-dock-schedule"

@@ -85,4 +85,91 @@
   document.addEventListener('mendtrack:localechange', syncA11y);
   desktop.addEventListener?.('change', () => setDrawer(false, false));
   syncA11y();
+
+  // Mobile floating dock: hidden below bottom edge by default; swipe up reveals it, swipe down hides it.
+  const dock = $('#mobile-floating-dock');
+  const dockHandle = $('#mobile-dock-handle');
+  if (dock) {
+    let dockVisible = false;
+    let touchStartX = 0;
+    let touchStartY = 0;
+    let touchActive = false;
+
+    const hasBlockingOverlayOpen = () => {
+      if ($('#admin-sidebar')?.classList.contains('is-open')) return true;
+      return Boolean(document.querySelector('[role="dialog"]:not(.hidden), [role="alertdialog"]:not(.hidden)'));
+    };
+
+    const setDockVisible = (visible) => {
+      dockVisible = Boolean(visible) && !desktop.matches;
+      dock.classList.toggle('is-visible', dockVisible);
+      dock.setAttribute('aria-hidden', String(!dockVisible));
+      if (dockHandle) {
+        dockHandle.classList.toggle('is-hidden', dockVisible);
+        dockHandle.setAttribute('aria-expanded', String(dockVisible));
+      }
+    };
+
+    dockHandle?.addEventListener('click', () => {
+      if (!hasBlockingOverlayOpen()) setDockVisible(true);
+    });
+
+    dock.addEventListener('click', (e) => {
+      if (e.target.closest('.mt-mobile-dock-btn')) {
+        setDockVisible(false);
+      }
+    });
+
+    document.addEventListener(
+      'touchstart',
+      (e) => {
+        if (desktop.matches || e.touches.length !== 1 || hasBlockingOverlayOpen()) {
+          touchActive = false;
+          return;
+        }
+        const t0 = e.touches[0];
+        touchStartX = t0.clientX;
+        touchStartY = t0.clientY;
+        touchActive = true;
+      },
+      { passive: true }
+    );
+
+    document.addEventListener(
+      'touchmove',
+      (e) => {
+        if (!touchActive || desktop.matches || e.touches.length !== 1) return;
+        const t1 = e.touches[0];
+        const dx = t1.clientX - touchStartX;
+        const dy = t1.clientY - touchStartY;
+        if (Math.abs(dy) < 36 || Math.abs(dy) <= Math.abs(dx) * 1.2) return;
+
+        if (dy < -36 && !dockVisible) {
+          // Swipe upward -> reveal dock from bottom
+          setDockVisible(true);
+          touchActive = false;
+        } else if (dy > 36 && dockVisible) {
+          // Swipe downward -> tuck dock back below bottom
+          setDockVisible(false);
+          touchActive = false;
+        }
+      },
+      { passive: true }
+    );
+
+    document.addEventListener(
+      'touchend',
+      () => {
+        touchActive = false;
+      },
+      { passive: true }
+    );
+
+    document.addEventListener('mendtrack:drawerchange', (e) => {
+      if (e.detail?.open) setDockVisible(false);
+    });
+
+    desktop.addEventListener?.('change', () => setDockVisible(false));
+    setDockVisible(false);
+  }
 })();
