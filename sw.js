@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mendtrack-shell-v73-mobile-dock-swipe';
+const CACHE_NAME = 'mendtrack-shell-v74-mobile-dock-bottom-edge';
 const APP_SHELL = [
   '/admin.html',
   '/index.html',

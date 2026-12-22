@@ -5302,8 +5302,8 @@ html[data-theme="dark"] .mt-guide-status-banner {
   bottom: 0;
   transform: translateX(-50%);
   z-index: 33;
-  width: 96px;
-  height: calc(24px + env(safe-area-inset-bottom));
+  width: 120px;
+  height: calc(28px + env(safe-area-inset-bottom));
   padding-bottom: max(6px, env(safe-area-inset-bottom));
   border: 0;
   background: transparent;
@@ -5311,6 +5311,7 @@ html[data-theme="dark"] .mt-guide-status-banner {
   align-items: flex-end;
   justify-content: center;
   cursor: pointer;
+  touch-action: none;
   transition: opacity 180ms ease;
 }
 
