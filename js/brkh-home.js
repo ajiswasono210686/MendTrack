@@ -570,8 +570,45 @@ function renderInlineTrackerOutput() {
     const paidAmount = Math.max(0, Number(order.paid_amount || 0));
     const remaining = Math.max(0, totalAmount - paidAmount);
     const discountAmount = Math.max(0, Number(order.discount_amount || 0));
-    const deadline = getDeadlineStatus(order.estimated_done_date);
-    const orderTypeLabel = order.order_type === 'mail_in' ? t('home.stepShipTitle') : t('home.stepVisitTitle');
+    const isMailInOrder = order.order_type === 'mail_in';
+    const isCompletedStage = order.status === 'completed' || order.status === 'shipped';
+    const isReadyStage = order.status === 'ready';
+    const isDoneStage = isReadyStage || isCompletedStage;
+    const findLatestLogTime = (statuses) => {
+      for (let i = logs.length - 1; i >= 0; i -= 1) {
+        if (statuses.includes(logs[i]?.status) && logs[i]?.created_at) {
+          return logs[i].created_at;
+        }
+      }
+      return null;
+    };
+    const readyAt = findLatestLogTime(['ready']);
+    const completedAt = findLatestLogTime(['completed', 'shipped']);
+    const deadline = isDoneStage ? null : getDeadlineStatus(order.estimated_done_date);
+    const orderTypeLabel = isMailInOrder ? t('home.stepShipTitle') : t('home.stepVisitTitle');
+
+    let scheduleLineHtml = '';
+    if (isCompletedStage) {
+      const doneDate = completedAt || readyAt || order.updated_at || order.estimated_done_date;
+      if (doneDate) {
+        const doneLabel = isMailInOrder ? t('home.trackShippedAtLabel') : t('home.trackCompletedAtLabel');
+        scheduleLineHtml = `<p style="margin:0.25rem 0 0; font-family:var(--brkh-font-mono); font-size:0.78rem; color:var(--brkh-muted);">
+            ${escapeHTML(doneLabel)}: <strong style="color:var(--brkh-ink);">${escapeHTML(formatDate(doneDate))}</strong>
+          </p>`;
+      }
+    } else if (isReadyStage) {
+      const readyDate = readyAt || order.updated_at || order.estimated_done_date;
+      if (readyDate) {
+        const readyLabel = isMailInOrder ? t('home.trackMailInReadySinceLabel') : t('home.trackReadySinceLabel');
+        scheduleLineHtml = `<p style="margin:0.25rem 0 0; font-family:var(--brkh-font-mono); font-size:0.78rem; color:var(--brkh-muted);">
+            ${escapeHTML(readyLabel)}: <strong style="color:var(--brkh-ink);">${escapeHTML(formatDate(readyDate))}</strong>
+          </p>`;
+      }
+    } else if (order.estimated_done_date) {
+      scheduleLineHtml = `<p style="margin:0.25rem 0 0; font-family:var(--brkh-font-mono); font-size:0.78rem; color:var(--brkh-muted);">
+          ${escapeHTML(t('home.trackEstDoneLabel'))}: <strong style="color:var(--brkh-ink);">${escapeHTML(formatDate(order.estimated_done_date))}</strong> (${escapeHTML(deadline.label)})
+        </p>`;
+    }
 
     const backBtnHtml =
       trackerTickets.length > 1
@@ -686,13 +723,7 @@ function renderInlineTrackerOutput() {
 
           <div class="brkh-stepper">${stepperHtml}</div>
 
-          ${
-            order.estimated_done_date
-              ? `<p style="margin:0.25rem 0 0; font-family:var(--brkh-font-mono); font-size:0.78rem; color:var(--brkh-muted);">
-                  ${escapeHTML(t('home.trackEstDoneLabel'))}: <strong style="color:var(--brkh-ink);">${escapeHTML(formatDate(order.estimated_done_date))}</strong> (${escapeHTML(deadline.label)})
-                </p>`
-              : ''
-          }
+          ${scheduleLineHtml}
           ${
             order.notes
               ? `<p style="margin:0; font-size:0.82rem; color:var(--brkh-muted); padding-top:0.5rem; border-top:1px solid var(--brkh-line);">${escapeHTML(order.notes)}</p>`

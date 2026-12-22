@@ -654,8 +654,10 @@ function renderOrderDetail(payload) {
   const typeInfo = getOrderTypeMeta(orderType);
   const payInfo = getPaymentStatusMeta(order.payment_status);
   const remainingAmount = Math.max(0, Number(order.total_amount) - Number(order.paid_amount));
-  const deadlineInfo = getDeadlineStatus(order.estimated_done_date);
-  const isDoneStage = ['ready', 'shipped', 'completed'].includes(order.status);
+  const isReadyStage = order.status === 'ready';
+  const isCompletedOrder = order.status === 'completed' || order.status === 'shipped';
+  const isDoneStage = isReadyStage || isCompletedOrder;
+  const deadlineInfo = isDoneStage ? { isOverdue: false, isUrgent: false, label: '' } : getDeadlineStatus(order.estimated_done_date);
 
   const normalizeStepKey = (rawStatus) => {
     if (rawStatus === 'awaiting_package' || rawStatus === 'queued') return 'received';
@@ -664,7 +666,6 @@ function renderOrderDetail(payload) {
     return rawStatus;
   };
 
-  const isCompletedOrder = order.status === 'completed' || order.status === 'shipped';
   const effectiveStatus = normalizeStepKey(order.status);
   const currentStepIdx = Math.max(
     0,
@@ -677,6 +678,17 @@ function renderOrderDetail(payload) {
     statusTimestamps[log.status] = log.created_at;
     if (!statusTimestamps[normalized]) statusTimestamps[normalized] = log.created_at;
   });
+
+  const scheduleSummaryLabel = isCompletedOrder
+    ? `${isMailIn ? t('home.trackShippedAtLabel') : t('home.trackCompletedAtLabel')}:`
+    : isReadyStage
+      ? `${isMailIn ? t('home.trackMailInReadySinceLabel') : t('home.trackReadySinceLabel')}:`
+      : t('tracker.targetDoneLabel');
+  const scheduleSummaryDate = isCompletedOrder
+    ? statusTimestamps.completed || statusTimestamps.shipped || statusTimestamps.ready || order.updated_at || order.estimated_done_date
+    : isReadyStage
+      ? statusTimestamps.ready || order.updated_at || order.estimated_done_date
+      : order.estimated_done_date;
 
   const stepperHTML = orderSteps
     .map((step, idx) => {
@@ -965,7 +977,7 @@ function renderOrderDetail(payload) {
             </span>
           </div>
           <span class="text-xs mt-muted">
-            ${escapeHTML(t('tracker.targetDoneLabel'))} <strong class="${deadlineInfo.isOverdue && !isDoneStage ? 'mt-danger-text' : 'mt-text'}">${escapeHTML(formatDateID(order.estimated_done_date))}</strong>
+            ${escapeHTML(scheduleSummaryLabel)} <strong class="${deadlineInfo.isOverdue && !isDoneStage ? 'mt-danger-text' : 'mt-text'}">${escapeHTML(formatDateID(scheduleSummaryDate))}</strong>
           </span>
         </div>
       </div>
