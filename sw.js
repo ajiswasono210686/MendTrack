@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mendtrack-shell-v58-footer-logo-size';
+const CACHE_NAME = 'mendtrack-shell-v59-exit-wa-review-fixes';
 const APP_SHELL = [
   '/admin.html',
   '/index.html',

@@ -160,6 +160,7 @@ export function createAdminCmsController({
     setVal('store-instagram-input', settings.INSTAGRAM_URL || '');
     setVal('store-tiktok-input', settings.TIKTOK_URL || '');
     setVal('store-maps-url-input', settings.MAPS_URL || '');
+    setVal('store-google-review-url-input', settings.GOOGLE_REVIEW_URL || '');
     setVal('store-maps-embed-input', settings.MAPS_EMBED_URL || '');
   }
 
@@ -187,6 +188,7 @@ export function createAdminCmsController({
         'https://www.tiktok.com/@'
       ),
       MAPS_URL: String(document.getElementById('store-maps-url-input')?.value || '').trim(),
+      GOOGLE_REVIEW_URL: String(document.getElementById('store-google-review-url-input')?.value || '').trim(),
       MAPS_EMBED_URL: String(document.getElementById('store-maps-embed-input')?.value || '').trim(),
     };
   }

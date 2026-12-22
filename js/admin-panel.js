@@ -1321,8 +1321,11 @@ function closeExitAppModal({ rearm = true } = {}) {
 
 function confirmExitApp() {
   closeExitAppModal({ rearm: false });
+  hideExitAppToast();
   isExitConfirmUnlocked = true;
   clearTimeout(exitFallbackTimer);
+
+  const stepsOut = Math.max(1, getBackHistoryState().depth + 1);
 
   try {
     if (window.navigator?.app && typeof window.navigator.app.exitApp === 'function') {
@@ -1338,17 +1341,18 @@ function confirmExitApp() {
     window.close();
   } catch (_) {}
   try {
-    window.history.back();
-  } catch (_) {}
-
-  exitFallbackTimer = setTimeout(() => {
-    if (document.visibilityState === 'visible' && isExitConfirmUnlocked) {
-      showExitAppToast();
+    if (stepsOut > 1) {
+      window.history.go(-stepsOut);
+    } else {
+      window.history.back();
     }
-  }, 350);
+  } catch (_) {}
 }
 
 function handleMobileBackPopstate(event) {
+  if (isExitConfirmUnlocked) {
+    return;
+  }
   if (pendingHistoryCollapse) {
     pendingHistoryCollapse = false;
     clearTimeout(pendingHistoryCollapseTimer);
@@ -4211,6 +4215,7 @@ function bindGlobalEvents() {
           instagram_url: workshopSettings.INSTAGRAM_URL || null,
           tiktok_url: workshopSettings.TIKTOK_URL || null,
           maps_url: workshopSettings.MAPS_URL || null,
+          google_review_url: workshopSettings.GOOGLE_REVIEW_URL || null,
           maps_embed_url: workshopSettings.MAPS_EMBED_URL || null,
           google_rating: workshopSettings.GOOGLE_RATING || null,
           google_review_count: workshopSettings.GOOGLE_REVIEW_COUNT || null,
@@ -4496,6 +4501,9 @@ function bindGlobalEvents() {
   });
   copyReceiptWaBtn?.addEventListener('click', handleSendReceiptViaWA);
   closeWaToastBtn?.addEventListener('click', () => waReadyToast?.classList.add('hidden'));
+  waToastSendLink?.addEventListener('click', () => {
+    waReadyToast?.classList.add('hidden');
+  });
 }
 
 async function fetchCustomers() {
@@ -6477,6 +6485,12 @@ function showWhatsAppStatusToast(order, mode = 'ready') {
   let desc = t('wa.toastDesc', { customer: order.customer_name, ticket: order.ticket_code });
   let message = '';
 
+  const reviewUrl =
+    workshopSettings.GOOGLE_REVIEW_URL ||
+    workshopSettings.MAPS_URL ||
+    'https://share.google/qkyIM2FzEHHHE0ifW';
+  const reviewLine = reviewUrl ? `${t('wa.reviewInviteLine', { reviewUrl })}\n\n` : '';
+
   if (mode === 'mail_in_received') {
     title = t('wa.mailInReceivedTitle');
     desc = t('wa.mailInReceivedDesc', { customer: order.customer_name, ticket: order.ticket_code });
@@ -6515,6 +6529,7 @@ function showWhatsAppStatusToast(order, mode = 'ready') {
       ticket: order.ticket_code,
       outboundLine,
       trackingUrl,
+      reviewLine,
     });
   } else if (mode === 'completed') {
     title = t('wa.completedTitle');
@@ -6524,6 +6539,7 @@ function showWhatsAppStatusToast(order, mode = 'ready') {
       store: workshopSettings.NAME,
       ticket: order.ticket_code,
       trackingUrl,
+      reviewLine,
     });
   } else {
     const billingLine =

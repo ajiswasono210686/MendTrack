@@ -27,13 +27,14 @@ export const DEFAULT_STORE_SETTINGS = {
   TIKTOK_URL: '',
   MAPS_URL: '',
   MAPS_EMBED_URL: '',
+  GOOGLE_REVIEW_URL: '',
   GOOGLE_RATING: '',
   GOOGLE_REVIEW_COUNT: '',
   GOOGLE_REVIEWS: [],
 };
 
 const TENANT_COLUMNS =
-  'id,slug,name,address,admin_phone,notification_email,tagline,opening_hours,logo_data_url,daily_capacity_minutes,locale,currency,timezone,ticket_prefix,embed_enabled,embed_allow_all_https,embed_allowed_domains,embed_default_mode,embed_default_theme,embed_default_locale,hero_banner_url,instagram_url,tiktok_url,maps_url,maps_embed_url,google_rating,google_review_count,google_reviews';
+  'id,slug,name,address,admin_phone,notification_email,tagline,opening_hours,logo_data_url,daily_capacity_minutes,locale,currency,timezone,ticket_prefix,embed_enabled,embed_allow_all_https,embed_allowed_domains,embed_default_mode,embed_default_theme,embed_default_locale,hero_banner_url,instagram_url,tiktok_url,maps_url,maps_embed_url,google_review_url,google_rating,google_review_count,google_reviews';
 
 const VALID_HOSTNAME_RE = /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/;
 const VALID_WILDCARD_HOST_RE = /^\*\.(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/;
@@ -200,6 +201,7 @@ export function mapTenantToSettings(data) {
     TIKTOK_URL: sanitizeOptionalHttpUrl(data.tiktok_url || ''),
     MAPS_URL: sanitizeOptionalHttpUrl(data.maps_url || ''),
     MAPS_EMBED_URL: extractMapsEmbedUrl(data.maps_embed_url || ''),
+    GOOGLE_REVIEW_URL: sanitizeOptionalHttpUrl(data.google_review_url || ''),
     GOOGLE_RATING:
       data.google_rating !== null && data.google_rating !== undefined && data.google_rating !== ''
         ? String(data.google_rating)
@@ -267,6 +269,7 @@ export async function persistStoreSettings(tenantId, s) {
     tiktok_url: sanitizeOptionalHttpUrl(s.TIKTOK_URL) || null,
     maps_url: sanitizeOptionalHttpUrl(s.MAPS_URL) || null,
     maps_embed_url: extractMapsEmbedUrl(s.MAPS_EMBED_URL) || null,
+    google_review_url: sanitizeOptionalHttpUrl(s.GOOGLE_REVIEW_URL) || null,
     google_rating:
       s.GOOGLE_RATING !== '' && s.GOOGLE_RATING !== null && s.GOOGLE_RATING !== undefined
         ? Math.min(5, Math.max(1, Number(s.GOOGLE_RATING)))
