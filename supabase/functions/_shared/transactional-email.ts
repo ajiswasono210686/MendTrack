@@ -80,8 +80,8 @@ export function escapeHtml(raw: unknown): string {
 export function getEmailEnvConfig(): EmailEnvConfig {
   const apiKey = String(Deno.env.get("RESEND_API_KEY") || "").trim();
   const fromEmail = String(Deno.env.get("RESEND_FROM_EMAIL") || "").trim();
-  const rawBase = String(Deno.env.get("APP_BASE_URL") || "https://mendtrack.vercel.app").trim();
-  const appBaseUrl = (rawBase || "https://mendtrack.vercel.app").replace(/\/+$/, "");
+  const rawBase = String(Deno.env.get("APP_BASE_URL") || "https://www.brkhdenim.com").trim();
+  const appBaseUrl = (rawBase || "https://www.brkhdenim.com").replace(/\/+$/, "");
   return { apiKey, fromEmail, appBaseUrl };
 }
 

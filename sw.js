@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mendtrack-shell-v56-brkh-editorial-cms';
+const CACHE_NAME = 'mendtrack-shell-v57-brkhdenim-domain';
 const APP_SHELL = [
   '/admin.html',
   '/index.html',

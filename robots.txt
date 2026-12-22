@@ -8,4 +8,4 @@ Disallow: /embed
 Disallow: /embed.html
 Disallow: /api/
 
-Sitemap: https://mendtrack.vercel.app/sitemap.xml
+Sitemap: https://www.brkhdenim.com/sitemap.xml

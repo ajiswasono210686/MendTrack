@@ -22,7 +22,12 @@ function isAllowedOrigin(origin: string | null): boolean {
     ) {
       return true;
     }
-    if (url.protocol === "https:" && url.hostname.endsWith(".vercel.app")) {
+    if (
+      url.protocol === "https:" &&
+      (url.hostname.endsWith(".vercel.app") ||
+        url.hostname === "brkhdenim.com" ||
+        url.hostname === "www.brkhdenim.com")
+    ) {
       return true;
     }
   } catch {
