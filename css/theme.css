@@ -5952,6 +5952,27 @@ html[data-theme="dark"] .mt-order-step-btn.is-complete .mt-order-step-num {
   color: var(--mt-ink);
 }
 
+.mt-customer-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.mt-customer-row > .mt-customer-name {
+  padding: 0;
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+}
+
+.mt-customer-row > a,
+.mt-customer-row > span {
+  display: inline-flex;
+  align-items: center;
+  line-height: 1.25;
+}
+
 @media (min-width: 640px) {
   .mt-customer-name {
     font-size: 1.125rem;

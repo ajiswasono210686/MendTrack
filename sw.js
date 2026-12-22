@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mendtrack-shell-v67-bold-customer-names';
+const CACHE_NAME = 'mendtrack-shell-v68-customer-row-align';
 const APP_SHELL = [
   '/admin.html',
   '/index.html',

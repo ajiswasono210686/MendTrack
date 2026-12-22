@@ -944,7 +944,7 @@ function renderOrderDetail(payload) {
               <i data-lucide="copy" class="w-4 h-4" aria-hidden="true"></i>
             </button>
           </div>
-          <p class="text-sm mt-muted mt-1.5 flex items-baseline gap-1.5 flex-wrap">
+          <p class="text-sm mt-muted mt-1.5 mt-customer-row">
             <span>${escapeHTML(t('tracker.customerLabel'))}</span>
             <strong class="mt-customer-name">${escapeHTML(order.customer_name)}</strong>
           </p>

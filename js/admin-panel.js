@@ -2326,7 +2326,7 @@ function renderWorkloadSelectedOrders(dateKey) {
                   <span>${escapeHTML(statusMeta.label)}</span>
                 </span>
               </div>
-              <p class="mt-1.5 flex items-baseline gap-2 flex-wrap text-xs sm:text-sm mt-muted">
+              <p class="mt-1.5 mt-customer-row text-xs sm:text-sm mt-muted">
                 <span class="mt-customer-name">${escapeHTML(order.customer_name)}</span>
                 ${
                   !staff && order.customer_phone
@@ -5738,7 +5738,7 @@ function renderOrdersList() {
                 </span>
               </div>
 
-              <div class="mt-1.5 flex items-baseline gap-2 text-xs sm:text-sm mt-muted flex-wrap">
+              <div class="mt-1.5 mt-customer-row text-xs sm:text-sm mt-muted">
                 ${
                   staff
                     ? `<button type="button" data-open-staff-detail="${escapeHTML(order.id)}" class="mt-customer-name hover:underline text-left">${escapeHTML(order.customer_name)}</button>`
