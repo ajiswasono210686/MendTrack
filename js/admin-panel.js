@@ -6405,11 +6405,8 @@ async function updateOrderStatus(orderId, newStatus, { skipWorkstationGate = fal
       showWhatsAppStatusToast(updatedOrder, updatedOrder.order_type === 'mail_in' ? 'mail_in_ready' : 'ready');
       triggerOrderStatusEmail(updatedOrder, 'order_ready');
     } else if (newStatus === 'completed') {
-      const hasEmail = Boolean(resolveOrderRecipientEmail(updatedOrder));
-      if (hasEmail) {
-        showWhatsAppStatusToast(updatedOrder, 'completed');
-        triggerOrderStatusEmail(updatedOrder, 'order_completed');
-      }
+      showWhatsAppStatusToast(updatedOrder, 'completed');
+      triggerOrderStatusEmail(updatedOrder, 'order_completed');
     }
   } catch (err) {
     alert(t('orders.statusUpdateFailed', { message: err.message }));

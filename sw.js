@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mendtrack-shell-v62-pwa-icons-fix';
+const CACHE_NAME = 'mendtrack-shell-v63-completed-wa-toast-fix';
 const APP_SHELL = [
   '/admin.html',
   '/index.html',
