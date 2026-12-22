@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mendtrack-shell-v66-tracker-qr-clean';
+const CACHE_NAME = 'mendtrack-shell-v67-bold-customer-names';
 const APP_SHELL = [
   '/admin.html',
   '/index.html',

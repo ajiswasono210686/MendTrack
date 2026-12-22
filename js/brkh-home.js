@@ -732,8 +732,9 @@ function renderInlineTrackerOutput() {
                 <span style="font-family:var(--brkh-font-mono); font-size:1.05rem; font-weight:700; color:var(--brkh-ink);">${escapeHTML(order.ticket_code)}</span>
                 ${order.is_warranty ? `<span class="brkh-tracker-badge is-accent">${escapeHTML(t('warranty.badge'))}</span>` : ''}
               </div>
-              <p style="margin:0.25rem 0 0; font-size:0.85rem; color:var(--brkh-muted);">
-                ${escapeHTML(order.customer_name || '-')} · ${escapeHTML(orderTypeLabel)}
+              <p style="margin:0.35rem 0 0; display:flex; flex-wrap:wrap; align-items:baseline; gap:0.45rem; font-size:0.85rem; color:var(--brkh-muted);">
+                <strong style="font-size:1.125rem; font-weight:700; color:var(--brkh-ink); line-height:1.25;">${escapeHTML(order.customer_name || '-')}</strong>
+                <span>· ${escapeHTML(orderTypeLabel)}</span>
               </p>
             </div>
             <span class="brkh-tracker-badge${order.status === 'ready' || order.status === 'completed' ? ' is-done' : ' is-accent'}">${escapeHTML(statusMeta.label)}</span>

@@ -5937,6 +5937,27 @@ html[data-theme="dark"] .mt-order-step-btn.is-complete .mt-order-step-num {
   font-weight: 600;
 }
 
+.mt-customer-name {
+  font-size: 1.0625rem;
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  color: var(--mt-ink);
+}
+
+.mt-customer-name-compact {
+  font-size: 0.9375rem;
+  font-weight: 800;
+  line-height: 1.25;
+  color: var(--mt-ink);
+}
+
+@media (min-width: 640px) {
+  .mt-customer-name {
+    font-size: 1.125rem;
+  }
+}
+
 
 
 

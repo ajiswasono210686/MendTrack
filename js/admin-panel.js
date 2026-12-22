@@ -1684,7 +1684,7 @@ function renderArchiveOrders() {
                 ${typeMeta ? `<span class="${typeMeta.badgeClass}">${escapeHTML(typeMeta.label)}</span>` : ''}
                 ${renderWarrantyBadgeHTML(order)}
               </div>
-              <p class="text-sm mt-text">${escapeHTML(order.customer_name || '')}</p>
+              <p class="mt-customer-name mt-1">${escapeHTML(order.customer_name || '')}</p>
               <p class="text-xs mt-muted">${escapeHTML(t('archive.completedMeta', { date: formatDateID(order.updated_at || order.created_at) }))}</p>
             </div>
             <div class="text-right flex flex-col items-end gap-1.5">
@@ -2049,7 +2049,7 @@ async function renderReports() {
                     <div class="flex items-center gap-2.5 min-w-0 flex-1">
                       <span class="mt-loyal-rank ${idx === 0 ? 'is-top' : ''}">#${idx + 1}</span>
                       <div class="min-w-0">
-                        <p class="font-semibold text-sm mt-text truncate">${escapeHTML(cust.customer_name)}</p>
+                        <p class="mt-customer-name truncate">${escapeHTML(cust.customer_name)}</p>
                         <p class="text-xs mt-muted">
                           <span>${escapeHTML(t('reports.orderCountLabel', { count: cust.order_count }))}</span>
                           <span aria-hidden="true"> · </span>
@@ -2326,11 +2326,11 @@ function renderWorkloadSelectedOrders(dateKey) {
                   <span>${escapeHTML(statusMeta.label)}</span>
                 </span>
               </div>
-              <p class="mt-1 text-xs sm:text-sm mt-muted">
-                <span class="font-semibold mt-text">${escapeHTML(order.customer_name)}</span>
+              <p class="mt-1.5 flex items-baseline gap-2 flex-wrap text-xs sm:text-sm mt-muted">
+                <span class="mt-customer-name">${escapeHTML(order.customer_name)}</span>
                 ${
                   !staff && order.customer_phone
-                    ? `<span aria-hidden="true"> · </span><span class="font-mono-code text-xs">+${escapeHTML(order.customer_phone)}</span>`
+                    ? `<span aria-hidden="true">·</span><span class="font-mono-code text-xs">+${escapeHTML(order.customer_phone)}</span>`
                     : ''
                 }
               </p>
@@ -4558,7 +4558,7 @@ function renderCustomersList() {
       (customer) => `
     <div class="py-3 flex items-center gap-2 border-b last:border-0 min-w-0" style="border-color: var(--mt-border);">
       <div class="min-w-0 flex-1 text-left">
-        <span class="block text-sm font-semibold mt-text truncate">${escapeHTML(customer.name)}</span>
+        <span class="block mt-customer-name truncate">${escapeHTML(customer.name)}</span>
         <span class="block text-xs mt-muted font-mono-code truncate">${escapeHTML(customer.phone)}</span>
         ${customer.email ? `<span class="block text-xs mt-muted font-mono-code truncate">${escapeHTML(customer.email)}</span>` : ''}
       </div>
@@ -5738,11 +5738,11 @@ function renderOrdersList() {
                 </span>
               </div>
 
-              <div class="mt-1.5 flex items-center gap-2 text-xs sm:text-sm mt-muted flex-wrap">
+              <div class="mt-1.5 flex items-baseline gap-2 text-xs sm:text-sm mt-muted flex-wrap">
                 ${
                   staff
-                    ? `<button type="button" data-open-staff-detail="${escapeHTML(order.id)}" class="font-semibold mt-text hover:underline text-left">${escapeHTML(order.customer_name)}</button>`
-                    : `<button type="button" data-edit-order="${escapeHTML(order.id)}" class="font-semibold mt-text hover:underline text-left">${escapeHTML(order.customer_name)}</button>
+                    ? `<button type="button" data-open-staff-detail="${escapeHTML(order.id)}" class="mt-customer-name hover:underline text-left">${escapeHTML(order.customer_name)}</button>`
+                    : `<button type="button" data-edit-order="${escapeHTML(order.id)}" class="mt-customer-name hover:underline text-left">${escapeHTML(order.customer_name)}</button>
                        <span aria-hidden="true">·</span>
                        <a href="${buildWhatsAppLink(
                          order.customer_phone,
@@ -8404,7 +8404,7 @@ function openReceiptModal(order, { justCreated = false } = {}) {
       <span class="font-mono-code font-bold text-right mt-text">${escapeHTML(order.ticket_code)}</span>
 
       <span class="mt-muted">${escapeHTML(t('receipt.customer'))}</span>
-      <span class="font-semibold text-right mt-text">${escapeHTML(order.customer_name)}</span>
+      <span class="mt-customer-name-compact text-right">${escapeHTML(order.customer_name)}</span>
 
       ${
         order.order_type === 'mail_in'
@@ -10616,7 +10616,7 @@ function renderWorkshopVouchersRowsHTML() {
             ${emailBadgeHTML}
           </div>
           <p class="text-xs mt-muted">
-            <strong class="mt-text">${escapeHTML(v.customer_name || t('voucher.cardDefaultCustomer'))}</strong>
+            <strong class="mt-customer-name-compact">${escapeHTML(v.customer_name || t('voucher.cardDefaultCustomer'))}</strong>
             <span aria-hidden="true"> · </span>
             <span>${escapeHTML(expiryText)}</span>
           </p>
