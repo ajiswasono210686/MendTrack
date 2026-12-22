@@ -593,8 +593,12 @@ function getActiveTenantId() {
 }
 
 function getPublicTrackingUrl() {
-  const slug = activeTenant?.slug || workshopSettings.SLUG || '';
-  return slug ? `${window.location.origin}/t/${encodeURIComponent(slug)}` : `${window.location.origin}/`;
+  const isLocalHtml =
+    (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost') &&
+    window.location.pathname.endsWith('.html');
+  return isLocalHtml
+    ? `${window.location.origin}/index.html#cek-order`
+    : `${window.location.origin}/#cek-order`;
 }
 
 function getPublicQuoteUrl() {

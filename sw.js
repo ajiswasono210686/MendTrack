@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mendtrack-shell-v65-tracker-done-date-fix';
+const CACHE_NAME = 'mendtrack-shell-v66-tracker-qr-clean';
 const APP_SHELL = [
   '/admin.html',
   '/index.html',

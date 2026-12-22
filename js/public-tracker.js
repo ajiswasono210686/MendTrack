@@ -815,23 +815,6 @@ function renderOrderDetail(payload) {
 
   const itemsHTML = items
     .map((item, index) => {
-      const specs = item.measurement_specs || {};
-      const specEntries = Object.entries(specs).filter(([_, v]) => v !== '' && v !== null);
-
-      const specsBadges =
-        specEntries.length > 0
-          ? `<div class="flex flex-wrap gap-1.5 mt-2">
-              ${specEntries
-                .map(
-                  ([k, v]) => `
-                  <span class="inline-flex items-center px-2 py-1 rounded text-xs font-medium mt-card">
-                    ${escapeHTML(k)}: <strong class="ml-1">${escapeHTML(v)}</strong>
-                  </span>`
-                )
-                .join('')}
-            </div>`
-          : '';
-
       const hasBefore = Boolean(item.before_photo_url);
       const hasAfter = Boolean(item.after_photo_url);
       const photosHTML =
@@ -868,7 +851,6 @@ function renderOrderDetail(payload) {
               ${escapeHTML(formatCurrency(item.price))}
             </span>
           </div>
-          ${specsBadges}
           ${photosHTML}
         </article>
       `;
@@ -916,9 +898,7 @@ function renderOrderDetail(payload) {
       : '';
 
   const qrDeepLinkUrl = `${window.location.origin}/admin?ticket=${encodeURIComponent(order.ticket_code || '')}`;
-  const trackingPortalUrl = activeSlug
-    ? `${window.location.origin}/t/${encodeURIComponent(activeSlug)}`
-    : `${window.location.origin}${window.location.pathname}`;
+  const trackingPortalUrl = `${window.location.origin}/#cek-order`;
   const visibleQrItems = items.slice(0, 3);
   const extraQrItemCount = Math.max(0, items.length - visibleQrItems.length);
   const qrItemLines = visibleQrItems.map((it) => `• ${it.garment_name} (${it.service_type})`);
@@ -1024,14 +1004,6 @@ function renderOrderDetail(payload) {
       </h3>
 
       <div>${stepperHTML}</div>
-
-      <details class="mt-5 pt-4 mt-seam-t group">
-        <summary class="text-xs font-semibold mt-text min-h-11 flex items-center justify-between list-none">
-          <span>${escapeHTML(t('tracker.activityLogSummary', { count: logs.length }))}</span>
-          <i data-lucide="chevron-down" class="w-4 h-4 group-open:rotate-180 transition" aria-hidden="true"></i>
-        </summary>
-        <div class="mt-2">${logsHTML}</div>
-      </details>
     </section>
 
     <section class="mt-card p-5 sm:p-6">

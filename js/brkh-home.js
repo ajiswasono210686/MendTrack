@@ -19,9 +19,9 @@ import {
   getOrderSteps,
   getStatusMeta,
   getPaymentStatusMeta,
-  translateSystemLogNote,
   LOCALE_STORAGE_KEY,
 } from './i18n.js';
+import { renderQrSvg, downloadQrTagCardPng } from './qr-svg.js';
 
 const DEFAULT_WORKSHOP_SLUG = 'brkh-denim';
 const DEFAULT_FALLBACK_WORKSHOP = {
@@ -58,6 +58,7 @@ let lastTrackerTrigger = null;
 let trackerPhone = '';
 let trackerTickets = [];
 let trackerDetail = null;
+let currentTrackerQrPayload = null;
 let trackerStatusView = 'idle'; // idle | loading | empty | list | detail
 let trackerEmptyMessage = '';
 
@@ -631,13 +632,6 @@ function renderInlineTrackerOutput() {
 
     const itemsHtml = items
       .map((it) => {
-        const specs =
-          it.measurement_specs && typeof it.measurement_specs === 'object'
-            ? Object.entries(it.measurement_specs)
-                .filter(([, v]) => v !== null && v !== undefined && String(v).trim() !== '')
-                .map(([k, v]) => `${k}: ${v}`)
-                .join(' · ')
-            : '';
         const photos = [];
         if (it.before_photo_url) photos.push({ url: it.before_photo_url, tag: 'Before' });
         if (it.after_photo_url) photos.push({ url: it.after_photo_url, tag: 'After' });
@@ -661,7 +655,6 @@ function renderInlineTrackerOutput() {
             <span style="font-family:var(--brkh-font-mono); font-size:0.82rem; color:var(--brkh-ink);">${escapeHTML(formatCurrency(it.price || 0, currencyOpts))}</span>
           </div>
           <p style="margin:0.2rem 0 0; font-size:0.8rem; color:var(--brkh-muted);">${escapeHTML(it.service_type || '-')}</p>
-          ${specs ? `<p style="margin:0.25rem 0 0; font-family:var(--brkh-font-mono); font-size:0.74rem; color:var(--brkh-muted);">${escapeHTML(specs)}</p>` : ''}
           ${photosHtml}
         </div>`;
       })
@@ -684,23 +677,48 @@ function renderInlineTrackerOutput() {
         </div>`
       : '';
 
-    const logsHtml = logs.length
-      ? `<div class="brkh-tracker-box">
-          <p class="brkh-field-label" style="margin:0;">${escapeHTML(t('home.trackHistoryTitle'))}</p>
-          <div style="display:flex; flex-direction:column; gap:0.6rem;">
-            ${[...logs]
-              .reverse()
-              .map(
-                (lg) => `
-              <div style="display:flex; justify-content:space-between; gap:0.75rem; font-size:0.8rem; padding-bottom:0.5rem; border-bottom:1px solid var(--brkh-line);">
-                <span style="color:var(--brkh-ink);">${escapeHTML(translateSystemLogNote(lg.log_note) || getStatusMeta(lg.status).label)}</span>
-                <span style="font-family:var(--brkh-font-mono); font-size:0.72rem; color:var(--brkh-muted); flex-shrink:0;">${escapeHTML(formatDate(lg.created_at, true))}</span>
-              </div>`
-              )
-              .join('')}
-          </div>
-        </div>`
-      : '';
+    const qrDeepLinkUrl = `${window.location.origin}/admin?ticket=${encodeURIComponent(order.ticket_code || '')}`;
+    const trackingPortalUrl = `${window.location.origin}/#cek-order`;
+    const visibleQrItems = items.slice(0, 3);
+    const extraQrItemCount = Math.max(0, items.length - visibleQrItems.length);
+    const qrItemLines = visibleQrItems.map((it) => `• ${it.garment_name} (${it.service_type})`);
+    if (extraQrItemCount > 0) {
+      qrItemLines.push(t('qrTag.moreItems', { count: extraQrItemCount }));
+    }
+    const qrScheduleDate = isCompletedStage
+      ? completedAt || readyAt || order.updated_at || order.estimated_done_date
+      : isReadyStage
+        ? readyAt || order.updated_at || order.estimated_done_date
+        : order.estimated_done_date;
+    const qrScheduleLabel = isCompletedStage
+      ? isMailInOrder
+        ? t('home.trackShippedAtLabel')
+        : t('home.trackCompletedAtLabel')
+      : isReadyStage
+        ? isMailInOrder
+          ? t('home.trackMailInReadySinceLabel')
+          : t('home.trackReadySinceLabel')
+        : t('qrTag.targetLabel');
+    currentTrackerQrPayload = {
+      workshopName: workshopData.name || 'BRKH Denim',
+      workshopLogo: workshopData.logo_data_url || '',
+      badgeText: t('qrTag.cardBadge'),
+      orderTypeLabel,
+      ticketCode: order.ticket_code || '',
+      warrantyBadge: order.is_warranty ? t('warranty.badge') : '',
+      customerLabel: t('qrTag.cardCustomerLabel'),
+      customerName: order.customer_name || '-',
+      targetLabel: qrScheduleLabel,
+      targetDate: qrScheduleDate ? formatDate(qrScheduleDate) : '-',
+      itemLines: qrItemLines,
+      hintText: t('qrTag.cardHint'),
+      portalUrl: trackingPortalUrl.replace(/^https?:\/\//, ''),
+      trackingUrl: trackingPortalUrl,
+      qrUrl: qrDeepLinkUrl,
+    };
+    const trackerQrSvg = renderQrSvg(qrDeepLinkUrl, {
+      ariaLabel: `${t('qrTag.trackerHeading')} ${order.ticket_code || ''}`,
+    });
 
     const waHref = getWorkshopWhatsAppHref(t('home.trackWaOrderMessage', { ticket: order.ticket_code }));
 
@@ -732,6 +750,24 @@ function renderInlineTrackerOutput() {
         </div>
 
         <div class="brkh-tracker-box">
+          <div class="brkh-tracker-qr-card">
+            <div class="brkh-tracker-qr-frame">${trackerQrSvg}</div>
+            <div class="brkh-tracker-qr-info">
+              <p class="brkh-field-label" style="margin:0;">${escapeHTML(t('qrTag.trackerHeading'))}</p>
+              <strong style="font-family:var(--brkh-font-mono); font-size:0.95rem; color:var(--brkh-ink);">${escapeHTML(order.ticket_code || '')}</strong>
+              <p style="margin:0; font-size:0.8rem; line-height:1.55; color:var(--brkh-muted);">${escapeHTML(t('qrTag.cardHint'))}</p>
+              <div style="padding-top:0.25rem;">
+                <button type="button" id="inline-track-save-qr-btn" class="brkh-btn brkh-btn-primary brkh-btn-sm">
+                  <i data-lucide="download" aria-hidden="true"></i>
+                  <span>${escapeHTML(t('qrTag.saveBtn'))}</span>
+                </button>
+              </div>
+              <p id="inline-track-qr-feedback" role="status" aria-live="polite" class="brkh-tracker-qr-feedback brkh-hidden"></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="brkh-tracker-box">
           <p class="brkh-field-label" style="margin:0;">${escapeHTML(t('home.trackItemsTitle'))}</p>
           <div>${itemsHtml}</div>
         </div>
@@ -754,7 +790,6 @@ function renderInlineTrackerOutput() {
         </div>
 
         ${courierHtml}
-        ${logsHtml}
 
         <a href="${escapeHTML(waHref)}" target="_blank" rel="noopener noreferrer" class="brkh-btn brkh-btn-outline brkh-btn-full">
           <i data-lucide="message-circle" aria-hidden="true"></i>
@@ -855,6 +890,9 @@ function closeTrackerModal() {
   if (!modal || modal.classList.contains('brkh-hidden')) return;
   modal.classList.add('brkh-hidden');
   trackerModalOpen = false;
+  if (window.location.hash.toLowerCase() === '#cek-order') {
+    window.history.replaceState(null, '', window.location.pathname + window.location.search);
+  }
   if (!lightboxItem) document.body.style.overflow = '';
   if (lastTrackerTrigger instanceof HTMLElement) {
     lastTrackerTrigger.focus();
@@ -972,7 +1010,31 @@ function bindEvents() {
     if (e.target.id === 'track-order-modal') closeTrackerModal();
   });
   document.getElementById('inline-track-form')?.addEventListener('submit', handleInlineTrackSubmit);
-  document.getElementById('inline-track-output')?.addEventListener('click', (e) => {
+  document.getElementById('inline-track-output')?.addEventListener('click', async (e) => {
+    const saveQrBtn = e.target.closest('#inline-track-save-qr-btn');
+    if (saveQrBtn && currentTrackerQrPayload) {
+      const feedbackEl = document.getElementById('inline-track-qr-feedback');
+      saveQrBtn.disabled = true;
+      if (feedbackEl) {
+        feedbackEl.classList.add('brkh-hidden');
+        feedbackEl.textContent = '';
+      }
+      try {
+        const fileName = await downloadQrTagCardPng(currentTrackerQrPayload);
+        if (feedbackEl) {
+          feedbackEl.textContent = t('qrTag.pngDownloaded', { file: fileName });
+          feedbackEl.classList.remove('brkh-hidden');
+        }
+      } catch (err) {
+        if (feedbackEl) {
+          feedbackEl.textContent = err?.message || t('common.genericError');
+          feedbackEl.classList.remove('brkh-hidden');
+        }
+      } finally {
+        saveQrBtn.disabled = false;
+      }
+      return;
+    }
     const ticketBtn = e.target.closest('[data-select-ticket]');
     if (ticketBtn) {
       loadTrackerTicketDetail(ticketBtn.dataset.selectTicket);
@@ -1021,8 +1083,20 @@ document.addEventListener('DOMContentLoaded', () => {
   syncAllTextAndRenders();
   fetchPublicSiteData();
 
-  const params = new URLSearchParams(window.location.search);
-  if (params.get('cek-order') === '1' || params.get('track') === '1') {
+  const shouldOpenTrackerFromUrl = () => {
+    const params = new URLSearchParams(window.location.search);
+    return (
+      window.location.hash.toLowerCase() === '#cek-order' ||
+      params.get('cek-order') === '1' ||
+      params.get('track') === '1'
+    );
+  };
+  if (shouldOpenTrackerFromUrl()) {
     openTrackerModal();
   }
+  window.addEventListener('hashchange', () => {
+    if (window.location.hash.toLowerCase() === '#cek-order' && !trackerModalOpen) {
+      openTrackerModal();
+    }
+  });
 });

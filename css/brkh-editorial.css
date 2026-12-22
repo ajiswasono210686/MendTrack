@@ -1782,3 +1782,51 @@ html[data-theme='dark'] .brkh-brand-img-dark {
   text-align: center;
   padding: 2px 0;
 }
+
+.brkh-tracker-qr-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+@media (min-width: 520px) {
+  .brkh-tracker-qr-card {
+    flex-direction: row;
+    align-items: center;
+    gap: 1.25rem;
+  }
+}
+
+.brkh-tracker-qr-frame {
+  width: 132px;
+  height: 132px;
+  padding: 0.5rem;
+  background-color: #ffffff;
+  border: 1px solid var(--brkh-line-strong);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.brkh-tracker-qr-frame svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.brkh-tracker-qr-info {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.brkh-tracker-qr-feedback {
+  margin: 0.25rem 0 0;
+  font-family: var(--brkh-font-mono);
+  font-size: 0.72rem;
+  color: var(--brkh-copper);
+}
