@@ -251,8 +251,8 @@ export function createAdminCmsController({
           : `<i data-lucide="file-text" class="w-6 h-6 mt-muted" aria-hidden="true"></i>`;
         const publicUrl = `/blog/${encodeURIComponent(post.slug)}`;
         return `
-        <article class="mt-card p-4 flex flex-col sm:flex-row items-start sm:items-center gap-4">
-          <div class="w-full sm:w-28 h-36 sm:h-20 rounded-md mt-card-muted flex items-center justify-center overflow-hidden shrink-0">
+        <article class="mt-card p-4 mt-cms-blog-card">
+          <div class="mt-cms-blog-thumb mt-card-muted">
             ${thumb}
           </div>
           <div class="min-w-0 flex-1 space-y-1.5">
@@ -265,7 +265,7 @@ export function createAdminCmsController({
             <h3 class="text-sm sm:text-base font-bold mt-text truncate">${escapeHTML(post.title)}</h3>
             <p class="text-xs mt-muted font-mono-code truncate">/blog/${escapeHTML(post.slug)}</p>
           </div>
-          <div class="flex flex-wrap items-center gap-2 shrink-0 w-full sm:w-auto justify-end">
+          <div class="mt-cms-blog-actions">
             ${
               post.is_published
                 ? `<a href="${publicUrl}" target="_blank" rel="noopener noreferrer" class="mt-btn mt-btn-secondary text-xs">
@@ -315,8 +315,8 @@ export function createAdminCmsController({
     grid.innerHTML = pendingBlogExtraPhotos
       .map(
         (url, idx) => `
-      <div class="relative rounded-md overflow-hidden mt-card-muted aspect-square">
-        <img src="${escapeHTML(url)}" alt="" class="w-full h-full object-cover" />
+      <div class="mt-cms-thumb-square mt-card-muted">
+        <img src="${escapeHTML(url)}" alt="" />
         <button
           type="button"
           data-remove-blog-extra="${idx}"
@@ -586,10 +586,10 @@ export function createAdminCmsController({
           : `<span class="mt-badge mt-badge-queued">${escapeHTML(t('cms.statusHidden'))}</span>`;
         return `
         <article class="mt-card overflow-hidden flex flex-col">
-          <div class="relative aspect-[4/3] mt-card-muted flex items-center justify-center overflow-hidden">
+          <div class="mt-cms-gallery-media mt-card-muted">
             ${
               cover
-                ? `<img src="${escapeHTML(cover)}" alt="${escapeHTML(item.title)}" class="w-full h-full object-cover" loading="lazy" />`
+                ? `<img src="${escapeHTML(cover)}" alt="${escapeHTML(item.title)}" loading="lazy" />`
                 : `<i data-lucide="image" class="w-8 h-8 mt-muted" aria-hidden="true"></i>`
             }
             <span class="mt-cms-photo-pill">${imgs.length} ${escapeHTML(t('cms.photosUnit'))}</span>
@@ -601,7 +601,7 @@ export function createAdminCmsController({
                 <span class="text-xs font-mono-code mt-muted uppercase">${escapeHTML(getGalleryCategoryLabel(item.category))}</span>
               </div>
               <h3 class="text-sm font-bold mt-text">${escapeHTML(item.title)}</h3>
-              ${item.caption ? `<p class="text-xs mt-muted line-clamp-2">${escapeHTML(item.caption)}</p>` : ''}
+              ${item.caption ? `<p class="text-xs mt-muted mt-cms-line-clamp-2">${escapeHTML(item.caption)}</p>` : ''}
             </div>
             <div class="flex items-center justify-end gap-2 pt-2 mt-seam-t">
               <button type="button" data-edit-gallery="${item.id}" class="mt-btn mt-btn-secondary text-xs">${escapeHTML(t('common.edit'))}</button>
@@ -629,8 +629,8 @@ export function createAdminCmsController({
     grid.innerHTML = pendingGalleryPhotos
       .map(
         (url, idx) => `
-      <div class="relative rounded-md overflow-hidden mt-card-muted aspect-square">
-        <img src="${escapeHTML(url)}" alt="" class="w-full h-full object-cover" />
+      <div class="mt-cms-thumb-square mt-card-muted">
+        <img src="${escapeHTML(url)}" alt="" />
         ${idx === 0 ? `<span class="mt-cms-cover-tag">${escapeHTML(t('cms.coverTag'))}</span>` : ''}
         <button
           type="button"

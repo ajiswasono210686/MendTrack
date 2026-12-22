@@ -789,10 +789,10 @@
       </section>
 
       <section id="blog-page" class="hidden space-y-4">
-        <div class="mt-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="mt-card p-4 mt-cms-toolbar">
           <div class="flex flex-wrap items-center gap-2.5">
             <label for="cms-blog-filter" class="sr-only" data-i18n="cms.filterStatus">Filter status</label>
-            <select id="cms-blog-filter" class="mt-select text-xs w-auto min-w-[160px]">
+            <select id="cms-blog-filter" class="mt-select text-xs mt-cms-filter-select">
               <option value="all" data-i18n="cms.filterAll">Semua status</option>
               <option value="published" data-i18n="cms.statusPublished">Terbit</option>
               <option value="draft" data-i18n="cms.statusDraft">Draf</option>
@@ -814,10 +814,10 @@
       </section>
 
       <section id="gallery-page" class="hidden space-y-4">
-        <div class="mt-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="mt-card p-4 mt-cms-toolbar">
           <div class="flex flex-wrap items-center gap-2.5">
             <label for="cms-gallery-filter" class="sr-only" data-i18n="cms.filterCategory">Filter kategori</label>
-            <select id="cms-gallery-filter" class="mt-select text-xs w-auto min-w-[180px]">
+            <select id="cms-gallery-filter" class="mt-select text-xs mt-cms-filter-select">
               <option value="all" data-i18n="cms.allCategories">Semua kategori</option>
               <option value="tambal" data-i18n="cms.galleryCat.tambal">Tambal / Darning</option>
               <option value="hemming" data-i18n="cms.galleryCat.hemming">Jahit Rantai</option>
@@ -839,7 +839,7 @@
             </button>
           </div>
         </div>
-        <div id="cms-gallery-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        <div id="cms-gallery-list" class="mt-cms-gallery-grid"></div>
       </section>
 
       <section id="workstations-page" class="hidden space-y-4">
@@ -1793,7 +1793,7 @@
               <h3 data-i18n="settings.heroBannerHeading" class="text-sm font-bold mt-text">Foto Banner Hero Halaman Depan</h3>
               <p data-i18n="settings.heroBannerDesc" class="text-xs mt-muted mt-0.5">Tampil besar di bagian paling atas halaman utama. Disarankan foto horizontal bengkel atau detail denim.</p>
             </div>
-            <div id="store-hero-banner-preview" class="w-full h-40 rounded-lg mt-card-muted flex items-center justify-center overflow-hidden"></div>
+            <div id="store-hero-banner-preview" class="mt-cms-hero-preview mt-card-muted"></div>
             <div class="flex flex-wrap items-center gap-2">
               <label for="store-hero-banner-input" class="mt-btn mt-btn-secondary text-xs">
                 <i data-lucide="upload" class="w-4 h-4" aria-hidden="true"></i>
@@ -2357,8 +2357,8 @@
     </div>
   </div>
 
-  <div id="blog-editor-modal" role="dialog" aria-modal="true" aria-labelledby="blog-editor-modal-title" class="hidden fixed inset-0 z-[72] mt-modal-backdrop items-center justify-center p-4 no-print">
-    <div class="w-full max-w-2xl max-h-[92vh] overflow-y-auto mt-modal-panel">
+  <div id="blog-editor-modal" role="dialog" aria-modal="true" aria-labelledby="blog-editor-modal-title" class="hidden fixed inset-0 mt-cms-modal mt-modal-backdrop items-center justify-center p-4 no-print">
+    <div class="w-full max-w-2xl mt-cms-modal-panel mt-modal-panel">
       <div class="sticky top-0 z-10 mt-modal-head px-5 py-4 flex items-center justify-between gap-2">
         <h2 id="blog-editor-modal-title" data-i18n="cms.newBlogTitle" class="font-bold text-base">Tulis Blog Baru</h2>
         <button type="button" id="close-blog-editor-btn" data-i18n-aria-label="common.close" aria-label="Tutup" class="mt-btn-icon mt-btn-on-dark">
@@ -2391,8 +2391,8 @@
 
         <div class="space-y-2">
           <span data-i18n="cms.coverPhotoLabel" class="block text-xs font-semibold mt-text">Foto cover</span>
-          <div class="flex flex-col sm:flex-row items-start sm:items-center gap-3">
-            <div id="blog-cover-preview" class="w-full sm:w-44 h-28 rounded-md mt-card-muted flex items-center justify-center overflow-hidden shrink-0"></div>
+          <div class="mt-cms-cover-row">
+            <div id="blog-cover-preview" class="mt-cms-cover-preview mt-card-muted"></div>
             <div class="flex flex-wrap items-center gap-2">
               <label for="blog-cover-input" class="mt-btn mt-btn-secondary text-xs">
                 <i data-lucide="upload" class="w-4 h-4" aria-hidden="true"></i>
@@ -2414,13 +2414,13 @@
           <div class="flex flex-wrap items-center justify-between gap-2">
             <label for="blog-content-input" data-i18n="cms.contentLabel" class="block text-xs font-semibold mt-text">Isi tulisan</label>
             <div class="flex flex-wrap items-center gap-1.5" role="toolbar" aria-label="Format teks">
-              <button type="button" data-blog-format="heading" class="mt-btn mt-btn-secondary text-xs px-2.5 py-1 min-h-8">
+              <button type="button" data-blog-format="heading" class="mt-btn mt-btn-secondary text-xs mt-cms-format-btn">
                 <span data-i18n="cms.formatHeading">Subjudul</span>
               </button>
-              <button type="button" data-blog-format="bold" class="mt-btn mt-btn-secondary text-xs px-2.5 py-1 min-h-8 font-bold">
+              <button type="button" data-blog-format="bold" class="mt-btn mt-btn-secondary text-xs mt-cms-format-btn font-bold">
                 <span data-i18n="cms.formatBold">Tebal</span>
               </button>
-              <button type="button" data-blog-format="bullet" class="mt-btn mt-btn-secondary text-xs px-2.5 py-1 min-h-8">
+              <button type="button" data-blog-format="bullet" class="mt-btn mt-btn-secondary text-xs mt-cms-format-btn">
                 <span data-i18n="cms.formatBullet">Poin</span>
               </button>
             </div>
@@ -2443,7 +2443,7 @@
               <input id="blog-extra-photos-input" type="file" accept="image/*" multiple class="sr-only" />
             </div>
           </div>
-          <div id="blog-extra-photos-grid" class="grid grid-cols-3 sm:grid-cols-6 gap-2"></div>
+          <div id="blog-extra-photos-grid" class="mt-cms-extra-grid"></div>
         </div>
 
         <label for="blog-published-input" class="mt-card-muted p-3 flex items-center gap-2.5 min-h-11 cursor-pointer">
@@ -2459,8 +2459,8 @@
     </div>
   </div>
 
-  <div id="gallery-editor-modal" role="dialog" aria-modal="true" aria-labelledby="gallery-editor-modal-title" class="hidden fixed inset-0 z-[72] mt-modal-backdrop items-center justify-center p-4 no-print">
-    <div class="w-full max-w-xl max-h-[92vh] overflow-y-auto mt-modal-panel">
+  <div id="gallery-editor-modal" role="dialog" aria-modal="true" aria-labelledby="gallery-editor-modal-title" class="hidden fixed inset-0 mt-cms-modal mt-modal-backdrop items-center justify-center p-4 no-print">
+    <div class="w-full max-w-xl mt-cms-modal-panel mt-modal-panel">
       <div class="sticky top-0 z-10 mt-modal-head px-5 py-4 flex items-center justify-between gap-2">
         <h2 id="gallery-editor-modal-title" data-i18n="cms.newGalleryTitle" class="font-bold text-base">Tambah Foto Galeri</h2>
         <button type="button" id="close-gallery-editor-btn" data-i18n-aria-label="common.close" aria-label="Tutup" class="mt-btn-icon mt-btn-on-dark">
@@ -2507,7 +2507,7 @@
               <input id="gallery-photos-input" type="file" accept="image/*" multiple class="sr-only" />
             </div>
           </div>
-          <div id="gallery-photos-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+          <div id="gallery-photos-grid" class="mt-cms-album-grid"></div>
           <p data-i18n="cms.galleryCoverHint" class="text-xs mt-muted">Foto pertama tampil sebagai sampul di grid galeri. Gunakan tombol panah untuk menggeser urutan.</p>
         </div>
 

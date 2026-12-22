@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mendtrack-shell-v59-exit-wa-review-fixes';
+const CACHE_NAME = 'mendtrack-shell-v60-cms-layout-fix';
 const APP_SHELL = [
   '/admin.html',
   '/index.html',
