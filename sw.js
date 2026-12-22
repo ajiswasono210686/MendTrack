@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mendtrack-shell-v68-customer-row-align';
+const CACHE_NAME = 'mendtrack-shell-v69-reports-charts-interactive';
 const APP_SHELL = [
   '/admin.html',
   '/index.html',

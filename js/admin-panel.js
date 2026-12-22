@@ -1884,15 +1884,16 @@ async function renderReports() {
       <h3 class="font-bold text-sm mt-text mb-3">${escapeHTML(title)}</h3>
       ${
         entries.length
-          ? `<div class="flex items-center gap-3">
-              <div class="w-24 h-24 rounded-full shrink-0 border" style="background:conic-gradient(${stops}); border-color: var(--mt-border);" aria-hidden="true"></div>
-              <div class="space-y-2 min-w-0 flex-1">
+          ? `<div class="mt-pie-layout">
+              <div class="mt-pie-circle" style="background:conic-gradient(${stops});" aria-hidden="true"></div>
+              <div class="mt-pie-legend">
                 ${entries
                   .map(
-                    ([k, v], i) => `<div class="flex items-center gap-2 text-xs min-w-0">
+                    ([k, v], i) => `<div class="mt-pie-legend-row">
                       <i class="w-2.5 h-2.5 rounded-sm shrink-0" style="background:${colorFor(k, i)}" aria-hidden="true"></i>
-                      <span class="truncate mt-text">${escapeHTML(getCashCategoryLabel(k))}</span>
-                      <b class="ml-auto font-mono-code mt-text">${Math.round((v / (total || 1)) * 100)}%</b>
+                      <span class="mt-pie-legend-label" title="${escapeHTML(getCashCategoryLabel(k))}">${escapeHTML(getCashCategoryLabel(k))}</span>
+                      <span class="mt-pie-legend-amount">${escapeHTML(formatCurrency(v))}</span>
+                      <b class="mt-pie-legend-pct">${Math.round((v / (total || 1)) * 100)}%</b>
                     </div>`
                   )
                   .join('')}
@@ -1939,6 +1940,7 @@ async function renderReports() {
   const plotHeight = svgHeight - padTop - padBottom;
   const chartWidth = Math.max(300, padX * 2 + Math.max(0, chartData.length - 1) * stepX);
 
+  let lineChartPoints = [];
   const lineChartHTML = chartData.length
     ? (() => {
         const points = chartData.map(([key, v], idx) => {
@@ -1948,8 +1950,9 @@ async function renderReports() {
               : padX + (idx * (chartWidth - padX * 2)) / (chartData.length - 1);
           const yIncome = padTop + plotHeight - (v.income / maxValue) * plotHeight;
           const yExpense = padTop + plotHeight - (v.expense / maxValue) * plotHeight;
-          return { key, label: labelFor(key), income: v.income, expense: v.expense, x, yIncome, yExpense };
+          return { idx, key, label: labelFor(key), income: v.income, expense: v.expense, x, yIncome, yExpense };
         });
+        lineChartPoints = points;
 
         const incomePolyline = points.map((p) => `${p.x.toFixed(1)},${p.yIncome.toFixed(1)}`).join(' ');
         const expensePolyline = points.map((p) => `${p.x.toFixed(1)},${p.yExpense.toFixed(1)}`).join(' ');
@@ -1960,32 +1963,50 @@ async function renderReports() {
           })
           .join('');
 
+        const guideLines = points
+          .map(
+            (p) =>
+              `<line data-chart-guide="${p.idx}" class="mt-chart-guide" x1="${p.x.toFixed(1)}" y1="${padTop}" x2="${p.x.toFixed(1)}" y2="${(padTop + plotHeight).toFixed(1)}" stroke="var(--mt-accent)" stroke-width="1.5" stroke-dasharray="3 3" />`
+          )
+          .join('');
+
         const incomeDots = points
           .map(
             (p) =>
-              `<circle cx="${p.x.toFixed(1)}" cy="${p.yIncome.toFixed(1)}" r="4" fill="var(--mt-success-text)" stroke="var(--mt-surface)" stroke-width="2"><title>${escapeHTML(p.label)} | ${escapeHTML(t('reports.income'))}: ${escapeHTML(formatCurrency(p.income))}</title></circle>`
+              `<circle data-chart-dot="${p.idx}" class="mt-chart-dot" cx="${p.x.toFixed(1)}" cy="${p.yIncome.toFixed(1)}" r="4.5" fill="var(--mt-success-text)" stroke="var(--mt-surface)" stroke-width="2"><title>${escapeHTML(p.label)} | ${escapeHTML(t('reports.income'))}: ${escapeHTML(formatCurrency(p.income))}</title></circle>`
           )
           .join('');
         const expenseDots = points
           .map(
             (p) =>
-              `<circle cx="${p.x.toFixed(1)}" cy="${p.yExpense.toFixed(1)}" r="4" fill="var(--mt-danger-text)" stroke="var(--mt-surface)" stroke-width="2"><title>${escapeHTML(p.label)} | ${escapeHTML(t('reports.expense'))}: ${escapeHTML(formatCurrency(p.expense))}</title></circle>`
+              `<circle data-chart-dot="${p.idx}" class="mt-chart-dot" cx="${p.x.toFixed(1)}" cy="${p.yExpense.toFixed(1)}" r="4.5" fill="var(--mt-danger-text)" stroke="var(--mt-surface)" stroke-width="2"><title>${escapeHTML(p.label)} | ${escapeHTML(t('reports.expense'))}: ${escapeHTML(formatCurrency(p.expense))}</title></circle>`
           )
+          .join('');
+        const hitHalf = points.length > 1 ? Math.max(22, (points[1].x - points[0].x) / 2) : Math.max(44, chartWidth / 2);
+        const hitTargets = points
+          .map((p) => {
+            const rx = Math.max(0, p.x - hitHalf);
+            const rw = Math.min(chartWidth - rx, hitHalf * 2);
+            const aria = `${p.label} | ${t('reports.income')}: ${formatCurrency(p.income)}, ${t('reports.expense')}: ${formatCurrency(p.expense)}`;
+            return `<rect data-chart-hit="${p.idx}" class="mt-chart-hit-col" x="${rx.toFixed(1)}" y="0" width="${rw.toFixed(1)}" height="${svgHeight}" fill="transparent" tabindex="0" role="button" aria-label="${escapeHTML(aria)}"><title>${escapeHTML(aria)}</title></rect>`;
+          })
           .join('');
         const xLabels = points
           .map(
             (p) =>
-              `<text x="${p.x.toFixed(1)}" y="${svgHeight - 8}" text-anchor="middle" font-size="11" fill="var(--mt-text-muted)">${escapeHTML(p.label)}</text>`
+              `<text x="${p.x.toFixed(1)}" y="${svgHeight - 8}" text-anchor="middle" font-size="11" fill="var(--mt-text-muted)" pointer-events="none">${escapeHTML(p.label)}</text>`
           )
           .join('');
 
-        return `<svg role="img" aria-label="${escapeHTML(t('reports.incomeVsExpense'))}" width="${chartWidth}" height="${svgHeight}" viewBox="0 0 ${chartWidth} ${svgHeight}" class="block min-w-full">
+        return `<svg id="reports-line-chart-svg" role="img" aria-label="${escapeHTML(t('reports.incomeVsExpense'))}" width="${chartWidth}" height="${svgHeight}" viewBox="0 0 ${chartWidth} ${svgHeight}" class="block min-w-full">
           ${gridLines}
+          ${guideLines}
           ${points.length > 1 ? `<polyline fill="none" stroke="var(--mt-success-text)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${incomePolyline}" />` : ''}
           ${points.length > 1 ? `<polyline fill="none" stroke="var(--mt-danger-text)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${expensePolyline}" />` : ''}
           ${incomeDots}
           ${expenseDots}
           ${xLabels}
+          ${hitTargets}
         </svg>`;
       })()
     : `<p class="text-xs mt-muted p-4">${escapeHTML(t('reports.noTransactions'))}</p>`;
@@ -2003,6 +2024,13 @@ async function renderReports() {
       <span class="inline-flex items-center gap-1.5 mt-success-text font-semibold"><span class="inline-block w-3 h-0.5 rounded-full" style="background:var(--mt-success-text)" aria-hidden="true"></span>${escapeHTML(t('reports.income'))}</span>
       <span class="inline-flex items-center gap-1.5 mt-danger-text font-semibold"><span class="inline-block w-3 h-0.5 rounded-full" style="background:var(--mt-danger-text)" aria-hidden="true"></span>${escapeHTML(t('reports.expense'))}</span>
     </div>
+    ${
+      lineChartPoints.length
+        ? `<div id="reports-line-readout" class="mt-chart-readout" aria-live="polite">
+            <span class="mt-muted">${escapeHTML(t('reports.lineChartHint'))}</span>
+          </div>`
+        : ''
+    }
     <div class="overflow-x-auto">
       <div class="min-w-full" style="min-height:168px">${lineChartHTML}</div>
     </div>
@@ -2117,6 +2145,36 @@ async function renderReports() {
   `;
 
   target.querySelector('[data-retry-reports]')?.addEventListener('click', renderReports);
+
+  const chartSvg = target.querySelector('#reports-line-chart-svg');
+  const chartReadout = target.querySelector('#reports-line-readout');
+  if (chartSvg && chartReadout && lineChartPoints.length) {
+    const activateChartPoint = (idx) => {
+      const pt = lineChartPoints[idx];
+      if (!pt) return;
+      chartSvg.querySelectorAll('[data-chart-guide]').forEach((el) => {
+        el.classList.toggle('is-active', Number(el.getAttribute('data-chart-guide')) === idx);
+      });
+      chartSvg.querySelectorAll('[data-chart-dot]').forEach((el) => {
+        el.classList.toggle('is-active', Number(el.getAttribute('data-chart-dot')) === idx);
+      });
+      chartReadout.innerHTML = `
+        <span class="mt-chart-readout-date">${escapeHTML(pt.label)}</span>
+        <span class="mt-chart-readout-values">
+          <span class="mt-success-text">${escapeHTML(t('reports.inShort', { amount: formatCurrency(pt.income) }))}</span>
+          <span class="mt-danger-text">${escapeHTML(t('reports.outShort', { amount: formatCurrency(pt.expense) }))}</span>
+        </span>
+      `;
+    };
+    chartSvg.querySelectorAll('[data-chart-hit]').forEach((rect) => {
+      const idx = Number(rect.getAttribute('data-chart-hit'));
+      rect.addEventListener('pointerenter', () => activateChartPoint(idx));
+      rect.addEventListener('pointerdown', () => activateChartPoint(idx));
+      rect.addEventListener('click', () => activateChartPoint(idx));
+      rect.addEventListener('focus', () => activateChartPoint(idx));
+    });
+  }
+
   target.querySelectorAll('[data-create-loyal-voucher]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const idx = Number(btn.getAttribute('data-create-loyal-voucher'));

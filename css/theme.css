@@ -2941,6 +2941,123 @@ html[data-theme="dark"] .mt-badge-warranty {
   gap: 0.75rem;
 }
 
+.mt-chart-readout {
+  min-height: 36px;
+  padding: 6px 10px;
+  margin-bottom: 8px;
+  border-radius: 8px;
+  border: 1px solid var(--mt-border);
+  background-color: var(--mt-surface-muted);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 10px;
+  font-size: 0.75rem;
+}
+
+.mt-chart-readout-date {
+  font-weight: 700;
+  color: var(--mt-ink);
+  white-space: nowrap;
+}
+
+.mt-chart-readout-values {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  font-family: var(--mt-font-mono);
+  font-weight: 700;
+}
+
+.mt-chart-hit-col {
+  cursor: pointer;
+  outline: none;
+}
+
+.mt-chart-hit-col:focus-visible {
+  stroke: var(--mt-accent);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 3;
+}
+
+.mt-chart-guide {
+  opacity: 0;
+  transition: opacity 120ms ease;
+  pointer-events: none;
+}
+
+.mt-chart-guide.is-active {
+  opacity: 1;
+}
+
+.mt-chart-dot {
+  transition: r 120ms ease, stroke-width 120ms ease;
+  pointer-events: none;
+}
+
+.mt-chart-dot.is-active {
+  r: 6;
+  stroke-width: 2.5;
+}
+
+.mt-pie-layout {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+}
+
+.mt-pie-circle {
+  width: 108px;
+  height: 108px;
+  border-radius: 9999px;
+  flex-shrink: 0;
+  border: 1px solid var(--mt-border);
+}
+
+.mt-pie-legend {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.mt-pie-legend-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.75rem;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.mt-pie-legend-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--mt-ink);
+}
+
+.mt-pie-legend-amount {
+  font-family: var(--mt-font-mono);
+  font-size: 0.72rem;
+  color: var(--mt-text-muted);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.mt-pie-legend-pct {
+  font-family: var(--mt-font-mono);
+  font-weight: 700;
+  color: var(--mt-ink);
+  min-width: 3.2ch;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
 @media (min-width: 640px) {
   .mt-reports-kpi-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
