@@ -4,10 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#FAF9F6" />
-  <link rel="manifest" href="/manifest.webmanifest?v=brkh3" />
-  <link rel="icon" href="/icons/app-icon-32.png?v=brkh3" sizes="32x32" type="image/png" />
-  <link rel="icon" href="/icons/icon-192.png?v=brkh3" sizes="192x192" type="image/png" />
-  <link rel="apple-touch-icon" href="/icons/app-icon-180.png?v=brkh3" />
+  <link rel="manifest" href="/manifest.webmanifest?v=brkh4" />
+  <link rel="icon" href="/icons/app-icon-32.png?v=brkh4" sizes="32x32" type="image/png" />
+  <link rel="icon" href="/icons/icon-192.png?v=brkh4" sizes="192x192" type="image/png" />
+  <link rel="apple-touch-icon" href="/icons/app-icon-180.png?v=brkh4" />
 
   <title>BRKH Denim | Workshop Reparasi, Vermak &amp; Custom Denim Malang</title>
   <meta name="description" content="BRKH Denim Malang (RAW AUTHENTIC DURABLE). Workshop spesialis reparasi denim, darning, jahit rantai, vermak, dan custom denim. Lihat galeri hasil kerja, blog workshop, dan cek estimasi cepat." />
@@ -466,6 +466,13 @@
     </div>
   </div>
 
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("/sw.js", { updateViaCache: "none" }).then((reg) => reg.update()).catch(console.warn);
+      });
+    }
+  </script>
   <script src="/js/theme-toggle.js" defer></script>
   <script type="module" src="/js/brkh-home.js"></script>
 </body>

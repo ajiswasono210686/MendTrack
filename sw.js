@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mendtrack-shell-v61-workshop-terminology';
+const CACHE_NAME = 'mendtrack-shell-v62-pwa-icons-fix';
 const APP_SHELL = [
   '/admin.html',
   '/index.html',
@@ -34,7 +34,7 @@ const APP_SHELL = [
   '/icons/04-symbol-only-transparent.png',
   '/icons/app-icon-32.png',
   '/icons/app-icon-180.png',
-  '/icons/app-icon-192.png',
+  '/icons/icon-192.png',
   '/icons/icon-512.png',
   '/assets/brkh-logo-dark.png',
   '/assets/brkh-logo-light.png',
