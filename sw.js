@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mendtrack-shell-v69-reports-charts-interactive';
+const CACHE_NAME = 'mendtrack-shell-v70-customer-row-baseline';
 const APP_SHELL = [
   '/admin.html',
   '/index.html',

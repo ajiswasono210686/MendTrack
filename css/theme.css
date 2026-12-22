@@ -6071,22 +6071,21 @@ html[data-theme="dark"] .mt-order-step-btn.is-complete .mt-order-step-num {
 
 .mt-customer-row {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: 0.45rem;
 }
 
 .mt-customer-row > .mt-customer-name {
   padding: 0;
   margin: 0;
-  display: inline-flex;
-  align-items: center;
+  border: 0;
+  background: transparent;
+  line-height: 1.25;
 }
 
 .mt-customer-row > a,
 .mt-customer-row > span {
-  display: inline-flex;
-  align-items: center;
   line-height: 1.25;
 }
 
