@@ -6499,7 +6499,6 @@ async function updateOrderStatus(orderId, newStatus, { skipWorkstationGate = fal
       showWhatsAppStatusToast(updatedOrder, updatedOrder.order_type === 'mail_in' ? 'mail_in_ready' : 'ready');
       triggerOrderStatusEmail(updatedOrder, 'order_ready');
     } else if (newStatus === 'completed') {
-      showWhatsAppStatusToast(updatedOrder, 'completed');
       triggerOrderStatusEmail(updatedOrder, 'order_completed');
     }
   } catch (err) {
@@ -6608,6 +6607,7 @@ function showWhatsAppStatusToast(order, mode = 'ready') {
       ticket: order.ticket_code,
       billingLine,
       trackingUrl,
+      reviewLine,
     });
   } else if (mode === 'shipped') {
     title = t('wa.mailInShippedTitle');
@@ -6620,7 +6620,6 @@ function showWhatsAppStatusToast(order, mode = 'ready') {
       ticket: order.ticket_code,
       outboundLine,
       trackingUrl,
-      reviewLine,
     });
   } else if (mode === 'completed') {
     title = t('wa.completedTitle');
@@ -6630,7 +6629,6 @@ function showWhatsAppStatusToast(order, mode = 'ready') {
       store: workshopSettings.NAME,
       ticket: order.ticket_code,
       trackingUrl,
-      reviewLine,
     });
   } else {
     const billingLine =
@@ -6645,6 +6643,7 @@ function showWhatsAppStatusToast(order, mode = 'ready') {
       trackingUrl,
       address: workshopSettings.ADDRESS,
       hours: workshopSettings.OPENING_HOURS,
+      reviewLine,
     });
   }
 
