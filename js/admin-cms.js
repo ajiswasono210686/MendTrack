@@ -323,6 +323,13 @@ export function createAdminCmsController({
           aria-label="${escapeHTML(t('common.delete'))}"
           class="mt-cms-thumb-remove"
         >&times;</button>
+        <button
+          type="button"
+          data-insert-blog-extra="${idx}"
+          title="${escapeHTML(t('cms.insertPhotoAtCursor'))}"
+          aria-label="${escapeHTML(t('cms.insertPhotoAtCursor'))}"
+          class="mt-cms-thumb-move"
+        >+</button>
       </div>`
       )
       .join('');
@@ -382,6 +389,24 @@ export function createAdminCmsController({
     modal.classList.remove('flex');
     editingBlogId = null;
     restoreTriggerFocus?.();
+  }
+
+  function insertBlogImageMarkdown(url, caption = '') {
+    const textarea = document.getElementById('blog-content-input');
+    if (!textarea || !url) return;
+    const start = textarea.selectionStart ?? textarea.value.length;
+    const end = textarea.selectionEnd ?? textarea.value.length;
+    const selected = textarea.value.slice(start, end).trim();
+    const before = textarea.value.slice(0, start);
+    const after = textarea.value.slice(end);
+    const lead = before.length > 0 && !before.endsWith('\n\n') ? (before.endsWith('\n') ? '\n' : '\n\n') : '';
+    const trail = after.length > 0 && !after.startsWith('\n') ? '\n\n' : '\n';
+    const altText = (selected || caption || '').replace(/[\[\]\r\n]+/g, ' ').trim();
+    const snippet = `${lead}![${altText}](${url})${trail}`;
+    textarea.value = before + snippet + after;
+    const nextPos = start + snippet.length;
+    textarea.focus();
+    textarea.setSelectionRange(nextPos, nextPos);
   }
 
   function applyBlogFormat(kind) {
@@ -459,6 +484,7 @@ export function createAdminCmsController({
     const plainExcerpt =
       rawExcerpt ||
       content
+        .replace(/!\[[^\]]*\]\([^)]+\)/g, ' ')
         .replace(/^##\s+/gm, '')
         .replace(/\*\*(.*?)\*\*/g, '$1')
         .replace(/^-\s+/gm, '')
@@ -890,6 +916,25 @@ export function createAdminCmsController({
       btn.addEventListener('click', () => applyBlogFormat(btn.dataset.blogFormat));
     });
 
+    document.getElementById('blog-inline-image-input')?.addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const statusEl = document.getElementById('blog-inline-image-status');
+      isUploadingBlogMedia = true;
+      if (statusEl) statusEl.textContent = t('cms.uploadingPhoto');
+      try {
+        const url = await uploadPublicMediaFile(file, 'blog', 1400, 0.84);
+        insertBlogImageMarkdown(url);
+        if (statusEl) statusEl.textContent = '';
+      } catch (err) {
+        if (statusEl) statusEl.textContent = '';
+        alert(err.message || t('cms.uploadFailed'));
+      } finally {
+        isUploadingBlogMedia = false;
+        e.target.value = '';
+      }
+    });
+
     document.getElementById('blog-cover-input')?.addEventListener('change', async (e) => {
       const file = e.target.files?.[0];
       if (!file) return;
@@ -943,6 +988,14 @@ export function createAdminCmsController({
     });
 
     document.getElementById('blog-extra-photos-grid')?.addEventListener('click', (e) => {
+      const insBtn = e.target.closest('[data-insert-blog-extra]');
+      if (insBtn) {
+        const idx = Number(insBtn.dataset.insertBlogExtra);
+        if (Number.isInteger(idx) && pendingBlogExtraPhotos[idx]) {
+          insertBlogImageMarkdown(pendingBlogExtraPhotos[idx]);
+        }
+        return;
+      }
       const btn = e.target.closest('[data-remove-blog-extra]');
       if (!btn) return;
       const idx = Number(btn.dataset.removeBlogExtra);

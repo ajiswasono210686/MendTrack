@@ -2541,6 +2541,12 @@
               <button type="button" data-blog-format="bullet" class="mt-btn mt-btn-secondary text-xs mt-cms-format-btn">
                 <span data-i18n="cms.formatBullet">Poin</span>
               </button>
+              <label for="blog-inline-image-input" class="mt-btn mt-btn-secondary text-xs mt-cms-format-btn cursor-pointer">
+                <i data-lucide="image-plus" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                <span data-i18n="cms.formatImage">Gambar</span>
+              </label>
+              <input id="blog-inline-image-input" type="file" accept="image/*" class="sr-only" />
+              <span id="blog-inline-image-status" class="text-xs mt-muted"></span>
             </div>
           </div>
           <textarea id="blog-content-input" rows="8" required placeholder="Tulis cerita pengerjaan, detail benang, atau tips perawatan denim di sini..." class="mt-textarea"></textarea>

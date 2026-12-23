@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mendtrack-shell-v75-shop-search-header';
+const CACHE_NAME = 'mendtrack-shell-v76-blog-inline-images';
 const APP_SHELL = [
   '/admin.html',
   '/index.html',

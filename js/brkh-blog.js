@@ -83,11 +83,26 @@ function getWaHref(msg) {
   return buildWhatsAppLink(phone, msg || t('home.waDefaultMessage'));
 }
 
-// Safely render lightweight markdown (## Heading, **bold**, - list items, paragraphs) with full HTML escaping.
-function renderFormattedProse(rawText) {
+function isSafeBlogImageUrl(rawUrl) {
+  const trimmed = String(rawUrl || '').trim();
+  if (!trimmed) return false;
+  if (/^\/assets\/[a-zA-Z0-9._/-]+$/.test(trimmed) && !trimmed.includes('..')) return true;
+  try {
+    const u = new URL(trimmed);
+    return u.protocol === 'https:' || u.protocol === 'http:';
+  } catch {
+    return false;
+  }
+}
+
+// Safely render lightweight markdown (## Heading, **bold**, - list items, ![caption](url), paragraphs)
+// and automatically interleave unplaced extra gallery images below subheadings or between paragraphs.
+function renderFormattedProse(rawText, extraGalleryUrls = [], fallbackTitle = '') {
   const lines = String(rawText || '').replace(/\r\n/g, '\n').split('\n');
-  const htmlParts = [];
+  const blocks = [];
+  const usedInlineUrls = new Set();
   let inList = false;
+  let listItems = [];
   let paragraphBuf = [];
 
   const formatInline = (text) => {
@@ -97,13 +112,14 @@ function renderFormattedProse(rawText) {
 
   const flushParagraph = () => {
     if (!paragraphBuf.length) return;
-    htmlParts.push(`<p>${formatInline(paragraphBuf.join(' '))}</p>`);
+    blocks.push({ type: 'p', html: `<p>${formatInline(paragraphBuf.join(' '))}</p>` });
     paragraphBuf = [];
   };
 
   const closeList = () => {
     if (!inList) return;
-    htmlParts.push('</ul>');
+    blocks.push({ type: 'ul', html: `<ul>${listItems.join('')}</ul>` });
+    listItems = [];
     inList = false;
   };
 
@@ -114,19 +130,26 @@ function renderFormattedProse(rawText) {
       closeList();
       continue;
     }
+    const imgMatch = line.match(/^!\[([^\]]*)\]\(([^)\s]+)\)$/);
+    if (imgMatch && isSafeBlogImageUrl(imgMatch[2])) {
+      flushParagraph();
+      closeList();
+      const url = imgMatch[2].trim();
+      const caption = imgMatch[1].trim();
+      usedInlineUrls.add(url);
+      blocks.push({ type: 'img', url, caption });
+      continue;
+    }
     if (line.startsWith('## ')) {
       flushParagraph();
       closeList();
-      htmlParts.push(`<h2>${formatInline(line.slice(3).trim())}</h2>`);
+      blocks.push({ type: 'h2', html: `<h2>${formatInline(line.slice(3).trim())}</h2>` });
       continue;
     }
     if (line.startsWith('- ')) {
       flushParagraph();
-      if (!inList) {
-        htmlParts.push('<ul>');
-        inList = true;
-      }
-      htmlParts.push(`<li>${formatInline(line.slice(2).trim())}</li>`);
+      if (!inList) inList = true;
+      listItems.push(`<li>${formatInline(line.slice(2).trim())}</li>`);
       continue;
     }
     closeList();
@@ -135,7 +158,84 @@ function renderFormattedProse(rawText) {
 
   flushParagraph();
   closeList();
-  return htmlParts.join('');
+
+  // Interleave any remaining extra gallery images right under subheadings or evenly between paragraphs
+  const remainingExtras = (Array.isArray(extraGalleryUrls) ? extraGalleryUrls : []).filter(
+    (u) => isSafeBlogImageUrl(u) && !usedInlineUrls.has(String(u).trim())
+  );
+
+  if (remainingExtras.length && blocks.length > 0) {
+    // Prefer slots directly after <h2> headings that aren't already followed by an image
+    const headingSlots = [];
+    for (let i = 0; i < blocks.length; i += 1) {
+      if (blocks[i].type === 'h2' && blocks[i + 1]?.type !== 'img') {
+        headingSlots.push(i + 1);
+      }
+    }
+
+    const chosenSlots = [];
+    for (const slot of headingSlots) {
+      if (chosenSlots.length >= remainingExtras.length) break;
+      chosenSlots.push(slot);
+    }
+
+    // If more images remain, distribute them evenly between paragraph/list blocks (never clumped at the very end)
+    if (chosenSlots.length < remainingExtras.length) {
+      const needed = remainingExtras.length - chosenSlots.length;
+      const candidateSlots = [];
+      for (let i = 0; i < blocks.length; i += 1) {
+        const pos = i + 1;
+        if (blocks[i].type === 'img' || blocks[pos]?.type === 'img') continue;
+        if (chosenSlots.includes(pos)) continue;
+        // Prefer interior positions before the very last block when article has multiple blocks
+        if (pos < blocks.length || blocks.length <= 2) {
+          candidateSlots.push(pos);
+        }
+      }
+      if (candidateSlots.length) {
+        for (let k = 0; k < needed; k += 1) {
+          const pickIdx = Math.min(
+            candidateSlots.length - 1,
+            Math.floor(((k + 1) * candidateSlots.length) / (needed + 1))
+          );
+          const pos = candidateSlots.splice(pickIdx, 1)[0];
+          if (pos !== undefined) chosenSlots.push(pos);
+        }
+      }
+    }
+
+    // Insert from back to front so earlier indices stay accurate
+    const placements = remainingExtras.map((url, idx) => ({
+      url: String(url).trim(),
+      pos: chosenSlots[idx] !== undefined ? chosenSlots[idx] : blocks.length,
+    }));
+    placements.sort((a, b) => b.pos - a.pos);
+    for (const item of placements) {
+      blocks.splice(item.pos, 0, { type: 'img', url: item.url, caption: '' });
+    }
+  } else if (remainingExtras.length) {
+    for (const url of remainingExtras) {
+      blocks.push({ type: 'img', url: String(url).trim(), caption: '' });
+    }
+  }
+
+  const collectedImages = [];
+  const renderedHtml = blocks
+    .map((blk) => {
+      if (blk.type !== 'img') return blk.html;
+      const photoIdx = collectedImages.length;
+      collectedImages.push(blk.url);
+      const altText = blk.caption || fallbackTitle || 'BRKH Denim';
+      return `<figure class="brkh-prose-figure">
+        <button type="button" class="brkh-prose-figure-btn" data-open-article-photo="${photoIdx}" aria-label="${escapeHTML(t('blogPage.openPhotoAria', { index: photoIdx + 1 }))}">
+          <img src="${escapeHTML(blk.url)}" alt="${escapeHTML(altText)}" loading="lazy" />
+        </button>
+        ${blk.caption ? `<figcaption class="brkh-prose-figcaption">${escapeHTML(blk.caption)}</figcaption>` : ''}
+      </figure>`;
+    })
+    .join('');
+
+  return { html: renderedHtml, images: collectedImages };
 }
 
 function syncHeaderAndFooter() {
@@ -256,29 +356,18 @@ function renderDetailView() {
     }
   }
 
-  const proseEl = document.getElementById('article-prose');
-  if (proseEl) proseEl.innerHTML = renderFormattedProse(activePost.content);
-
   const extras = Array.isArray(activePost.gallery_images)
     ? activePost.gallery_images.filter(Boolean)
     : [];
-  lightboxImages = extras;
+  const rendered = renderFormattedProse(activePost.content, extras, activePost.title);
+  const proseEl = document.getElementById('article-prose');
+  if (proseEl) proseEl.innerHTML = rendered.html;
+
+  lightboxImages = rendered.images;
   const galleryWrap = document.getElementById('article-extra-gallery');
   if (galleryWrap) {
-    if (extras.length) {
-      galleryWrap.classList.remove('brkh-hidden');
-      galleryWrap.innerHTML = extras
-        .map(
-          (url, idx) => `
-        <button type="button" data-open-article-photo="${idx}" aria-label="${escapeHTML(t('blogPage.openPhotoAria', { index: idx + 1 }))}">
-          <img src="${escapeHTML(url)}" alt="${escapeHTML(activePost.title)}" loading="lazy" />
-        </button>`
-        )
-        .join('');
-    } else {
-      galleryWrap.classList.add('brkh-hidden');
-      galleryWrap.innerHTML = '';
-    }
+    galleryWrap.classList.add('brkh-hidden');
+    galleryWrap.innerHTML = '';
   }
 
   const shareWa = document.getElementById('article-share-wa');
@@ -448,11 +537,13 @@ function bindEvents() {
     }
   });
 
-  document.getElementById('article-extra-gallery')?.addEventListener('click', (e) => {
+  const handleArticlePhotoClick = (e) => {
     const btn = e.target.closest('[data-open-article-photo]');
     if (!btn) return;
     openArticleLightbox(Number(btn.dataset.openArticlePhoto) || 0);
-  });
+  };
+  document.getElementById('article-prose')?.addEventListener('click', handleArticlePhotoClick);
+  document.getElementById('article-extra-gallery')?.addEventListener('click', handleArticlePhotoClick);
 
   document.getElementById('article-lightbox-close')?.addEventListener('click', closeArticleLightbox);
   document.getElementById('article-lightbox-prev')?.addEventListener('click', () => {
