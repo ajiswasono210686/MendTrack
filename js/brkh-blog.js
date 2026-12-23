@@ -95,12 +95,10 @@ function isSafeBlogImageUrl(rawUrl) {
   }
 }
 
-// Safely render lightweight markdown (## Heading, **bold**, - list items, ![caption](url), paragraphs)
-// and automatically interleave unplaced extra gallery images below subheadings or between paragraphs.
-function renderFormattedProse(rawText, extraGalleryUrls = [], fallbackTitle = '') {
+// Safely render lightweight markdown (## Heading, **bold**, - list items, ![caption](url), paragraphs).
+function renderFormattedProse(rawText, fallbackTitle = '') {
   const lines = String(rawText || '').replace(/\r\n/g, '\n').split('\n');
   const blocks = [];
-  const usedInlineUrls = new Set();
   let inList = false;
   let listItems = [];
   let paragraphBuf = [];
@@ -134,10 +132,7 @@ function renderFormattedProse(rawText, extraGalleryUrls = [], fallbackTitle = ''
     if (imgMatch && isSafeBlogImageUrl(imgMatch[2])) {
       flushParagraph();
       closeList();
-      const url = imgMatch[2].trim();
-      const caption = imgMatch[1].trim();
-      usedInlineUrls.add(url);
-      blocks.push({ type: 'img', url, caption });
+      blocks.push({ type: 'img', url: imgMatch[2].trim(), caption: imgMatch[1].trim() });
       continue;
     }
     if (line.startsWith('## ')) {
@@ -158,66 +153,6 @@ function renderFormattedProse(rawText, extraGalleryUrls = [], fallbackTitle = ''
 
   flushParagraph();
   closeList();
-
-  // Interleave any remaining extra gallery images right under subheadings or evenly between paragraphs
-  const remainingExtras = (Array.isArray(extraGalleryUrls) ? extraGalleryUrls : []).filter(
-    (u) => isSafeBlogImageUrl(u) && !usedInlineUrls.has(String(u).trim())
-  );
-
-  if (remainingExtras.length && blocks.length > 0) {
-    // Prefer slots directly after <h2> headings that aren't already followed by an image
-    const headingSlots = [];
-    for (let i = 0; i < blocks.length; i += 1) {
-      if (blocks[i].type === 'h2' && blocks[i + 1]?.type !== 'img') {
-        headingSlots.push(i + 1);
-      }
-    }
-
-    const chosenSlots = [];
-    for (const slot of headingSlots) {
-      if (chosenSlots.length >= remainingExtras.length) break;
-      chosenSlots.push(slot);
-    }
-
-    // If more images remain, distribute them evenly between paragraph/list blocks (never clumped at the very end)
-    if (chosenSlots.length < remainingExtras.length) {
-      const needed = remainingExtras.length - chosenSlots.length;
-      const candidateSlots = [];
-      for (let i = 0; i < blocks.length; i += 1) {
-        const pos = i + 1;
-        if (blocks[i].type === 'img' || blocks[pos]?.type === 'img') continue;
-        if (chosenSlots.includes(pos)) continue;
-        // Prefer interior positions before the very last block when article has multiple blocks
-        if (pos < blocks.length || blocks.length <= 2) {
-          candidateSlots.push(pos);
-        }
-      }
-      if (candidateSlots.length) {
-        for (let k = 0; k < needed; k += 1) {
-          const pickIdx = Math.min(
-            candidateSlots.length - 1,
-            Math.floor(((k + 1) * candidateSlots.length) / (needed + 1))
-          );
-          const pos = candidateSlots.splice(pickIdx, 1)[0];
-          if (pos !== undefined) chosenSlots.push(pos);
-        }
-      }
-    }
-
-    // Insert from back to front so earlier indices stay accurate
-    const placements = remainingExtras.map((url, idx) => ({
-      url: String(url).trim(),
-      pos: chosenSlots[idx] !== undefined ? chosenSlots[idx] : blocks.length,
-    }));
-    placements.sort((a, b) => b.pos - a.pos);
-    for (const item of placements) {
-      blocks.splice(item.pos, 0, { type: 'img', url: item.url, caption: '' });
-    }
-  } else if (remainingExtras.length) {
-    for (const url of remainingExtras) {
-      blocks.push({ type: 'img', url: String(url).trim(), caption: '' });
-    }
-  }
 
   const collectedImages = [];
   const renderedHtml = blocks
@@ -356,10 +291,7 @@ function renderDetailView() {
     }
   }
 
-  const extras = Array.isArray(activePost.gallery_images)
-    ? activePost.gallery_images.filter(Boolean)
-    : [];
-  const rendered = renderFormattedProse(activePost.content, extras, activePost.title);
+  const rendered = renderFormattedProse(activePost.content, activePost.title);
   const proseEl = document.getElementById('article-prose');
   if (proseEl) proseEl.innerHTML = rendered.html;
 

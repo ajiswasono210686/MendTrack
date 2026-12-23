@@ -499,6 +499,11 @@ export function createAdminCmsController({
 
     if (saveBtn) saveBtn.disabled = true;
     try {
+      const inlineImageUrls = Array.from(content.matchAll(/^!\[[^\]]*\]\(([^)\s]+)\)$/gm))
+        .map((m) => String(m[1] || '').trim())
+        .filter(Boolean)
+        .slice(0, MAX_BLOG_EXTRA_PHOTOS);
+
       const payload = {
         tenant_id: tenantId,
         title,
@@ -507,7 +512,7 @@ export function createAdminCmsController({
         excerpt: plainExcerpt,
         content,
         cover_image_url: pendingBlogCoverUrl || null,
-        gallery_images: pendingBlogExtraPhotos.slice(0, MAX_BLOG_EXTRA_PHOTOS),
+        gallery_images: inlineImageUrls,
         is_published: isPublished,
         published_at: publishedAt,
         updated_at: new Date().toISOString(),
@@ -923,7 +928,7 @@ export function createAdminCmsController({
       isUploadingBlogMedia = true;
       if (statusEl) statusEl.textContent = t('cms.uploadingPhoto');
       try {
-        const url = await uploadPublicMediaFile(file, 'blog', 1400, 0.84);
+        const url = await uploadPublicMediaFile(file, 'blog', 1000, 0.82);
         insertBlogImageMarkdown(url);
         if (statusEl) statusEl.textContent = '';
       } catch (err) {

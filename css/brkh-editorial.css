@@ -1523,7 +1523,8 @@ html[data-theme='dark'] .brkh-brand-img-dark {
 }
 
 .brkh-prose-figure {
-  margin: 2rem 0 2.25rem;
+  max-width: 480px;
+  margin: 1.75rem auto 2rem;
 }
 
 .brkh-prose-figure-btn {
@@ -1538,7 +1539,7 @@ html[data-theme='dark'] .brkh-brand-img-dark {
 
 .brkh-prose-figure-btn img {
   width: 100%;
-  max-height: 520px;
+  max-height: 340px;
   object-fit: cover;
   display: block;
   transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
