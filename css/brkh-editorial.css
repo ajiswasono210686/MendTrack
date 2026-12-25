@@ -2542,6 +2542,15 @@ html[data-theme="dark"] .brkh-shop-alert {
   border: 1px solid var(--brkh-line-strong);
   max-width: 240px;
   cursor: zoom-in;
+  transition: border-color 150ms ease, opacity 150ms ease;
+}
+
+.brkh-qris-preview-btn:hover {
+  border-color: var(--brkh-copper);
+}
+
+.brkh-qris-preview-btn:active {
+  opacity: 0.88;
 }
 
 .brkh-qris-preview-btn img {
@@ -2559,4 +2568,15 @@ html[data-theme="dark"] .brkh-shop-alert {
   padding: 0.75rem;
   border: 1px solid var(--brkh-line);
   background-color: var(--brkh-bg);
+}
+
+.brkh-bank-row .brkh-btn-sm,
+[data-download-qris].brkh-btn-sm {
+  min-height: 44px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brkh-qris-preview-btn {
+    transition: none;
+  }
 }

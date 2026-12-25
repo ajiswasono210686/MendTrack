@@ -1062,6 +1062,73 @@ function renderOrderDetail(payload) {
           : ''
       }
     </section>
+
+    ${(() => {
+      const qrisUrl = String(publicStoreSettings.SHOP_QRIS_IMAGE_URL || '').trim();
+      const banks = Array.isArray(publicStoreSettings.SHOP_BANK_ACCOUNTS)
+        ? publicStoreSettings.SHOP_BANK_ACCOUNTS.filter((b) => b && (b.bank_name || b.account_number))
+        : [];
+      const payNote = String(publicStoreSettings.SHOP_PAYMENT_NOTE || '').trim();
+      const storeLabel = publicStoreSettings.NAME || 'BRKH Denim';
+      if (!qrisUrl && !banks.length && !payNote) return '';
+      return `
+        <section class="mt-card p-5 sm:p-6 space-y-4">
+          <h3 class="text-sm font-bold mt-text flex items-center gap-2">
+            <i data-lucide="wallet" class="w-4 h-4 mt-accent shrink-0" aria-hidden="true"></i>
+            <span>${escapeHTML(t('tracker.paymentMethodsTitle'))}</span>
+          </h3>
+          ${
+            qrisUrl
+              ? `<div class="flex flex-col items-center gap-3 text-center">
+                  <p class="text-xs font-mono-code font-semibold mt-muted">${escapeHTML(t('tracker.qrisTitle', { store: storeLabel }))}</p>
+                  <button
+                    type="button"
+                    data-photo-url="${escapeHTML(qrisUrl)}"
+                    data-photo-title="${escapeHTML(t('tracker.qrisTitle', { store: storeLabel }))}"
+                    aria-label="${escapeHTML(t('tracker.qrisZoomAria'))}"
+                    class="mt-qris-preview-btn"
+                  >
+                    <img src="${escapeHTML(qrisUrl)}" alt="${escapeHTML(t('tracker.qrisTitle', { store: storeLabel }))}" width="240" height="240" loading="lazy" />
+                  </button>
+                  <button type="button" id="tracker-save-qris-btn" data-download-qris="${escapeHTML(qrisUrl)}" class="mt-btn mt-btn-secondary text-xs">
+                    <i data-lucide="download" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+                    <span>${escapeHTML(t('shop.saveQrisBtn'))}</span>
+                  </button>
+                  <div id="tracker-qris-feedback" role="status" aria-live="polite" class="hidden text-xs font-medium p-2.5"></div>
+                </div>`
+              : ''
+          }
+          ${
+            banks.length
+              ? `<div class="space-y-2.5">
+                  <p class="text-xs font-semibold mt-muted">${escapeHTML(t('shop.bankListTitle'))}</p>
+                  ${banks
+                    .map(
+                      (b) => `
+                    <div class="mt-bank-row">
+                      <div class="min-w-0">
+                        <p class="text-xs font-bold mt-text">${escapeHTML(b.bank_name || '')}</p>
+                        <p class="mt-bank-account-num mt-0.5">${escapeHTML(b.account_number || '')}</p>
+                        ${b.account_holder ? `<p class="text-xs mt-muted mt-0.5">a.n. ${escapeHTML(b.account_holder)}</p>` : ''}
+                      </div>
+                      ${
+                        b.account_number
+                          ? `<button type="button" data-copy-account="${escapeHTML(b.account_number)}" aria-label="${escapeHTML(t('tracker.copyAccountAria', { bank: b.bank_name || b.account_number }))}" class="mt-btn mt-btn-secondary text-xs">${escapeHTML(t('common.copy'))}</button>`
+                          : ''
+                      }
+                    </div>`
+                    )
+                    .join('')}
+                </div>`
+              : ''
+          }
+          ${
+            payNote
+              ? `<p class="text-xs mt-accent font-medium leading-relaxed">${escapeHTML(payNote)}</p>`
+              : ''
+          }
+        </section>`;
+    })()}
   `;
 
   document.getElementById('back-to-ticket-list-btn')?.addEventListener('click', () => {
@@ -1127,6 +1194,64 @@ function renderOrderDetail(payload) {
       saveQrBtn.innerHTML = `<i data-lucide="download" class="w-4 h-4 shrink-0" aria-hidden="true"></i><span>${escapeHTML(t('qrTag.saveBtn'))}</span>`;
       if (window.lucide) window.lucide.createIcons();
     }
+  });
+
+  const saveQrisBtn = document.getElementById('tracker-save-qris-btn');
+  const qrisFeedbackEl = document.getElementById('tracker-qris-feedback');
+  saveQrisBtn?.addEventListener('click', async () => {
+    const url = saveQrisBtn.getAttribute('data-download-qris') || '';
+    if (!url) return;
+    saveQrisBtn.disabled = true;
+    const safeSlug = String(publicStoreSettings.NAME || 'BRKH-Denim')
+      .replace(/[^a-z0-9]+/gi, '-')
+      .replace(/^-+|-+$/g, '') || 'BRKH-Denim';
+    let usedFallback = false;
+    try {
+      const res = await fetch(url, { mode: 'cors' });
+      if (!res.ok) throw new Error('fetch failed');
+      const blob = await res.blob();
+      const ext = blob.type.includes('png') ? 'png' : blob.type.includes('webp') ? 'webp' : 'jpg';
+      const objUrl = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = objUrl;
+      a.download = `QRIS-${safeSlug}.${ext}`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(objUrl), 2500);
+    } catch {
+      usedFallback = true;
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `QRIS-${safeSlug}.jpg`;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    } finally {
+      saveQrisBtn.disabled = false;
+      if (qrisFeedbackEl) {
+        qrisFeedbackEl.textContent = usedFallback ? t('tracker.qrisOpenedTab') : t('tracker.qrisDownloadSaved');
+        qrisFeedbackEl.className = 'mt-notice-ok text-xs font-medium p-2.5';
+      }
+    }
+  });
+
+  resultEl.querySelectorAll('[data-copy-account]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const acc = btn.getAttribute('data-copy-account') || '';
+      if (!acc) return;
+      try {
+        await navigator.clipboard.writeText(acc);
+        btn.textContent = t('common.copied');
+        setTimeout(() => {
+          btn.textContent = t('common.copy');
+        }, 1800);
+      } catch {
+        window.prompt(t('common.copy'), acc);
+      }
+    });
   });
 
   resultEl.querySelectorAll('[data-photo-url]').forEach((btn) => {

@@ -6581,6 +6581,30 @@ function showWhatsAppStatusToast(order, mode = 'ready') {
     'https://share.google/qkyIM2FzEHHHE0ifW';
   const reviewLine = reviewUrl ? `${t('wa.reviewInviteLine', { reviewUrl })}\n\n` : '';
 
+  const buildReadyPaymentInfoLine = () => {
+    const qrisUrl = String(workshopSettings.SHOP_QRIS_IMAGE_URL || '').trim();
+    const banks = Array.isArray(workshopSettings.SHOP_BANK_ACCOUNTS)
+      ? workshopSettings.SHOP_BANK_ACCOUNTS.filter((b) => b && (b.bank_name || b.account_number))
+      : [];
+    const payNote = String(workshopSettings.SHOP_PAYMENT_NOTE || '').trim();
+    if (!qrisUrl && !banks.length && !payNote) return '';
+    const lines = [];
+    if (banks.length) {
+      lines.push(t('wa.readyPaymentHeader'));
+      banks.forEach((b) => {
+        const holder = b.account_holder ? ` (a.n. ${b.account_holder})` : '';
+        lines.push(`• ${[b.bank_name, b.account_number].filter(Boolean).join(': ')}${holder}`);
+      });
+    } else {
+      lines.push(t('wa.readyPaymentQrisOnly'));
+    }
+    if (payNote) {
+      lines.push(`${t('wa.readyPaymentNotePrefix')} ${payNote}`);
+    }
+    return `${lines.join('\n')}\n\n`;
+  };
+  const paymentInfoLine = buildReadyPaymentInfoLine();
+
   if (mode === 'mail_in_received') {
     title = t('wa.mailInReceivedTitle');
     desc = t('wa.mailInReceivedDesc', { customer: order.customer_name, ticket: order.ticket_code });
@@ -6607,6 +6631,7 @@ function showWhatsAppStatusToast(order, mode = 'ready') {
       ticket: order.ticket_code,
       billingLine,
       trackingUrl,
+      paymentInfoLine,
       reviewLine,
     });
   } else if (mode === 'shipped') {
@@ -6641,6 +6666,7 @@ function showWhatsAppStatusToast(order, mode = 'ready') {
       ticket: order.ticket_code,
       billingLine,
       trackingUrl,
+      paymentInfoLine,
       address: workshopSettings.ADDRESS,
       hours: workshopSettings.OPENING_HOURS,
       reviewLine,

@@ -196,7 +196,7 @@ Deno.serve(async (req: Request) => {
   const { data: tenant, error: tenantError } = await supabaseAdmin
     .from("tenants")
     .select(
-      "id, slug, name, tagline, address, admin_phone, opening_hours, logo_data_url, locale, currency, timezone, is_active, embed_enabled, embed_allow_all_https, embed_allowed_domains, embed_default_mode, embed_default_theme, embed_default_locale"
+      "id, slug, name, tagline, address, admin_phone, opening_hours, logo_data_url, locale, currency, timezone, is_active, embed_enabled, embed_allow_all_https, embed_allowed_domains, embed_default_mode, embed_default_theme, embed_default_locale, shop_qris_image_url, shop_bank_accounts, shop_payment_note"
     )
     .eq("slug", slug)
     .eq("is_active", true)
@@ -302,6 +302,9 @@ Deno.serve(async (req: Request) => {
           embed_default_mode: normalizeEmbedMode(tenant.embed_default_mode),
           embed_default_theme: normalizeEmbedTheme(tenant.embed_default_theme),
           embed_default_locale: normalizeOptionalLocale(tenant.embed_default_locale),
+          shop_qris_image_url: tenant.shop_qris_image_url || "",
+          shop_bank_accounts: Array.isArray(tenant.shop_bank_accounts) ? tenant.shop_bank_accounts : [],
+          shop_payment_note: tenant.shop_payment_note || "",
         },
         services,
       },

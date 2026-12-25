@@ -41,6 +41,9 @@ const DEFAULT_FALLBACK_WORKSHOP = {
   google_reviews: [],
   currency: 'IDR',
   locale: 'id',
+  shop_qris_image_url: '',
+  shop_bank_accounts: [],
+  shop_payment_note: '',
 };
 
 let workshopData = { ...DEFAULT_FALLBACK_WORKSHOP };
@@ -782,6 +785,64 @@ function renderInlineTrackerOutput() {
 
     const waHref = getWorkshopWhatsAppHref(t('home.trackWaOrderMessage', { ticket: order.ticket_code }));
 
+    const qrisUrl = String(workshopData.shop_qris_image_url || '').trim();
+    const bankAccounts = Array.isArray(workshopData.shop_bank_accounts)
+      ? workshopData.shop_bank_accounts.filter((b) => b && (b.bank_name || b.account_number))
+      : [];
+    const paymentNote = String(workshopData.shop_payment_note || '').trim();
+    const storeName = workshopData.name || 'BRKH Denim';
+
+    const paymentInfoHtml =
+      qrisUrl || bankAccounts.length || paymentNote
+        ? `<div class="brkh-tracker-box" style="gap:0.9rem;">
+            <p class="brkh-field-label" style="margin:0;">${escapeHTML(t('tracker.paymentMethodsTitle'))}</p>
+            ${
+              qrisUrl
+                ? `<div style="display:flex; flex-direction:column; align-items:center; gap:0.65rem; text-align:center;">
+                    <p style="margin:0; font-family:var(--brkh-font-mono); font-size:0.75rem; font-weight:600; color:var(--brkh-muted);">${escapeHTML(t('tracker.qrisTitle', { store: storeName }))}</p>
+                    <button type="button" data-track-photo="${escapeHTML(qrisUrl)}" data-track-photo-title="${escapeHTML(t('tracker.qrisTitle', { store: storeName }))}" class="brkh-qris-preview-btn" aria-label="${escapeHTML(t('tracker.qrisZoomAria'))}">
+                      <img src="${escapeHTML(qrisUrl)}" alt="${escapeHTML(t('tracker.qrisTitle', { store: storeName }))}" width="240" height="240" loading="lazy" />
+                    </button>
+                    <button type="button" data-download-qris="${escapeHTML(qrisUrl)}" class="brkh-btn brkh-btn-outline brkh-btn-sm">
+                      <i data-lucide="download" aria-hidden="true"></i>
+                      <span>${escapeHTML(t('shop.saveQrisBtn'))}</span>
+                    </button>
+                    <p id="inline-track-qris-feedback" role="status" aria-live="polite" class="brkh-tracker-qr-feedback brkh-hidden"></p>
+                  </div>`
+                : ''
+            }
+            ${
+              bankAccounts.length
+                ? `<div style="display:flex; flex-direction:column; gap:0.55rem;">
+                    <p class="brkh-field-label" style="margin:0;">${escapeHTML(t('shop.bankListTitle'))}</p>
+                    ${bankAccounts
+                      .map(
+                        (b) => `
+                      <div class="brkh-bank-row">
+                        <div style="min-width:0;">
+                          <strong style="font-size:0.85rem; color:var(--brkh-ink);">${escapeHTML(b.bank_name || '')}</strong>
+                          <p style="margin:0.15rem 0 0; font-family:var(--brkh-font-mono); font-variant-numeric:tabular-nums; font-size:0.95rem; font-weight:700; color:var(--brkh-ink); overflow-wrap:anywhere;">${escapeHTML(b.account_number || '')}</p>
+                          ${b.account_holder ? `<p style="margin:0.1rem 0 0; font-size:0.76rem; color:var(--brkh-muted);">a.n. ${escapeHTML(b.account_holder)}</p>` : ''}
+                        </div>
+                        ${
+                          b.account_number
+                            ? `<button type="button" data-copy-account="${escapeHTML(b.account_number)}" aria-label="${escapeHTML(t('tracker.copyAccountAria', { bank: b.bank_name || b.account_number }))}" class="brkh-btn brkh-btn-outline brkh-btn-sm">${escapeHTML(t('common.copy'))}</button>`
+                            : ''
+                        }
+                      </div>`
+                      )
+                      .join('')}
+                  </div>`
+                : ''
+            }
+            ${
+              paymentNote
+                ? `<p style="margin:0; font-size:0.78rem; color:var(--brkh-copper); line-height:1.5;">${escapeHTML(paymentNote)}</p>`
+                : ''
+            }
+          </div>`
+        : '';
+
     out.innerHTML = `
       <div style="display:flex; flex-direction:column; gap:1rem;">
         ${backBtnHtml}
@@ -849,6 +910,8 @@ function renderInlineTrackerOutput() {
             <div class="brkh-tracker-kv"><span>${escapeHTML(t('home.trackRemainingLabel'))}</span><strong style="font-family:var(--brkh-font-mono);">${escapeHTML(formatCurrency(remaining, currencyOpts))}</strong></div>
           </div>
         </div>
+
+        ${paymentInfoHtml}
 
         ${courierHtml}
 
@@ -1106,6 +1169,64 @@ function bindEvents() {
     if (e.target.closest('#inline-track-back-list-btn')) {
       trackerStatusView = 'list';
       renderInlineTrackerOutput();
+      return;
+    }
+    const downloadQrisBtn = e.target.closest('[data-download-qris]');
+    if (downloadQrisBtn) {
+      const url = downloadQrisBtn.getAttribute('data-download-qris') || '';
+      const feedbackEl = document.getElementById('inline-track-qris-feedback');
+      if (!url) return;
+      downloadQrisBtn.disabled = true;
+      const safeSlug = String(workshopData.name || 'BRKH-Denim')
+        .replace(/[^a-z0-9]+/gi, '-')
+        .replace(/^-+|-+$/g, '') || 'BRKH-Denim';
+      let usedFallback = false;
+      try {
+        const res = await fetch(url, { mode: 'cors' });
+        if (!res.ok) throw new Error('fetch failed');
+        const blob = await res.blob();
+        const ext = blob.type.includes('png') ? 'png' : blob.type.includes('webp') ? 'webp' : 'jpg';
+        const objUrl = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = objUrl;
+        a.download = `QRIS-${safeSlug}.${ext}`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(objUrl), 2500);
+      } catch {
+        usedFallback = true;
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `QRIS-${safeSlug}.jpg`;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      } finally {
+        downloadQrisBtn.disabled = false;
+        if (feedbackEl) {
+          feedbackEl.textContent = usedFallback ? t('tracker.qrisOpenedTab') : t('tracker.qrisDownloadSaved');
+          feedbackEl.classList.remove('brkh-hidden');
+        }
+      }
+      return;
+    }
+    const copyAccBtn = e.target.closest('[data-copy-account]');
+    if (copyAccBtn) {
+      const acc = copyAccBtn.getAttribute('data-copy-account') || '';
+      if (acc) {
+        try {
+          await navigator.clipboard.writeText(acc);
+          copyAccBtn.textContent = t('common.copied');
+          setTimeout(() => {
+            copyAccBtn.textContent = t('common.copy');
+          }, 1800);
+        } catch {
+          window.prompt(t('common.copy'), acc);
+        }
+      }
       return;
     }
     const photoBtn = e.target.closest('[data-track-photo]');

@@ -6178,6 +6178,62 @@ html[data-theme="dark"] .mt-order-step-btn.is-complete .mt-order-step-num {
   }
 }
 
+/* ==================== TRACKER PAYMENT INFO (QRIS & BANK) ==================== */
+.mt-qris-preview-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.75rem;
+  border-radius: 8px;
+  background-color: #ffffff;
+  border: 1px solid var(--mt-border);
+  max-width: 240px;
+  width: 100%;
+  cursor: zoom-in;
+  transition: border-color 150ms ease, opacity 150ms ease;
+}
+
+.mt-qris-preview-btn:hover {
+  border-color: var(--mt-accent);
+}
+
+.mt-qris-preview-btn:active {
+  opacity: 0.9;
+}
+
+.mt-qris-preview-btn img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.mt-bank-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  border-radius: 8px;
+  border: 1px solid var(--mt-border);
+  background-color: var(--mt-surface-muted);
+}
+
+.mt-bank-account-num {
+  font-family: var(--mt-font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--mt-ink);
+  overflow-wrap: anywhere;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mt-qris-preview-btn {
+    transition: none;
+  }
+}
+
 
 
 
