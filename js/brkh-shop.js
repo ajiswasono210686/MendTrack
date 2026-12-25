@@ -192,12 +192,12 @@ function renderProductCardHtml(prod) {
       <div class="brkh-product-frame">
         ${
           primaryImg
-            ? `<img src="${escapeHTML(primaryImg)}" alt="${escapeHTML(prod.name)}" class="brkh-product-img-primary" loading="lazy" />`
+            ? `<img src="${escapeHTML(primaryImg)}" alt="${escapeHTML(prod.name)}" width="400" height="500" class="brkh-product-img-primary" loading="lazy" />`
             : `<span class="brkh-blog-cover-placeholder">BRKH DENIM</span>`
         }
         ${
           hoverImg
-            ? `<img src="${escapeHTML(hoverImg)}" alt="" aria-hidden="true" class="brkh-product-img-hover" loading="lazy" />`
+            ? `<img src="${escapeHTML(hoverImg)}" alt="" aria-hidden="true" width="400" height="500" class="brkh-product-img-hover" loading="lazy" />`
             : ''
         }
         <span class="brkh-stock-pill ${statusClass}">${escapeHTML(getStockLabel(prod.stock_status))}</span>

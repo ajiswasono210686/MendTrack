@@ -1902,30 +1902,35 @@ html[data-theme='dark'] .brkh-brand-img-dark {
 
 .brkh-shop-grid {
   display: grid;
-  grid-template-columns: repeat(1, minmax(0, 1fr));
-  gap: 3.5rem 1.75rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.15rem 0.6rem;
 }
 
-@media (min-width: 560px) {
+@media (min-width: 768px) {
   .brkh-shop-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 3.75rem 1.75rem;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.75rem 1rem;
   }
 }
 
 @media (min-width: 1024px) {
   .brkh-shop-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 4.25rem 2rem;
+    gap: 2.25rem 1.25rem;
   }
 }
 
 .brkh-product-card {
   display: flex;
   flex-direction: column;
+  min-width: 0;
   height: 100%;
   text-decoration: none;
   color: inherit;
+  transition: opacity 150ms ease;
+}
+
+.brkh-product-card:active {
+  opacity: 0.86;
 }
 
 .brkh-product-frame {
@@ -1967,17 +1972,45 @@ html[data-theme='dark'] .brkh-brand-img-dark {
   opacity: 0.68;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .brkh-product-card,
+  .brkh-product-img-primary,
+  .brkh-product-img-hover {
+    transition: none;
+  }
+
+  .brkh-product-card:hover .brkh-product-img-primary,
+  .brkh-product-card:hover .brkh-product-img-hover {
+    transform: none;
+  }
+}
+
 .brkh-stock-pill {
   position: absolute;
-  top: 0.7rem;
-  left: 0.7rem;
+  top: 0.35rem;
+  left: 0.35rem;
   z-index: 2;
-  padding: 0.24rem 0.55rem;
+  max-width: calc(100% - 0.7rem);
+  padding: 0.16rem 0.35rem;
   font-family: var(--brkh-font-mono);
-  font-size: 0.64rem;
+  font-size: 0.56rem;
   font-weight: 600;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (min-width: 768px) {
+  .brkh-stock-pill {
+    top: 0.5rem;
+    left: 0.5rem;
+    max-width: calc(100% - 1rem);
+    padding: 0.2rem 0.45rem;
+    font-size: 0.6rem;
+    letter-spacing: 0.08em;
+  }
 }
 
 .brkh-stock-pill.is-ready,
@@ -2010,21 +2043,34 @@ html[data-theme='dark'] .brkh-brand-img-dark {
 }
 
 .brkh-product-meta {
-  padding-top: 0.8rem;
-  padding-bottom: 1rem;
+  padding-top: 0.45rem;
+  padding-bottom: 0.55rem;
   border-bottom: 1px solid var(--brkh-line);
   display: flex;
   flex-direction: column;
-  gap: 0.3rem;
+  gap: 0.18rem;
   flex: 1;
+}
+
+.brkh-product-meta .brkh-meta-cat {
+  font-size: 0.58rem;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .brkh-product-title {
   margin: 0;
-  font-size: 0.96rem;
+  font-size: 0.75rem;
   font-weight: 600;
-  line-height: 1.4;
+  line-height: 1.3;
   color: var(--brkh-ink);
+  display: -webkit-box;
+  line-clamp: 2;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .brkh-product-card:hover .brkh-product-title {
@@ -2034,24 +2080,60 @@ html[data-theme='dark'] .brkh-brand-img-dark {
 
 .brkh-product-price-row {
   margin-top: auto;
-  padding-top: 0.35rem;
+  padding-top: 0.2rem;
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.5rem;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.1rem;
 }
 
 .brkh-product-price {
   font-family: var(--brkh-font-mono);
-  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.74rem;
   font-weight: 700;
   color: var(--brkh-ink);
+  overflow-wrap: anywhere;
 }
 
 .brkh-product-oz {
   font-family: var(--brkh-font-mono);
-  font-size: 0.7rem;
+  font-size: 0.62rem;
   color: var(--brkh-muted);
+}
+
+@media (min-width: 768px) {
+  .brkh-product-meta {
+    padding-top: 0.6rem;
+    padding-bottom: 0.75rem;
+    gap: 0.22rem;
+  }
+
+  .brkh-product-meta .brkh-meta-cat {
+    font-size: 0.64rem;
+    letter-spacing: 0.12em;
+  }
+
+  .brkh-product-title {
+    font-size: 0.875rem;
+    line-height: 1.35;
+  }
+
+  .brkh-product-price-row {
+    padding-top: 0.25rem;
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.4rem;
+  }
+
+  .brkh-product-price {
+    font-size: 0.84rem;
+  }
+
+  .brkh-product-oz {
+    font-size: 0.68rem;
+  }
 }
 
 /* Product Detail */
