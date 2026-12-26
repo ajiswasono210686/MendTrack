@@ -1825,6 +1825,7 @@ async function renderReports() {
   lastReportsLoyalCustomers = loyalCustomers;
 
   let cashRows = [];
+  let priorCashRows = [];
   let cashFetchError = null;
   let vouchersFetchError = null;
   const tenantId = getActiveTenantId();
@@ -1835,8 +1836,17 @@ async function renderReports() {
       .select('transaction_type,category,amount,occurred_at')
       .eq('tenant_id', tenantId);
     if (period !== 'all') q = q.gte('occurred_at', start.toISOString()).lte('occurred_at', now.toISOString());
-    const [cashRes, vouchersRes] = await Promise.all([
+    const priorQuery =
+      period !== 'all'
+        ? supabase
+            .from('cash_transactions')
+            .select('transaction_type,amount')
+            .eq('tenant_id', tenantId)
+            .lt('occurred_at', start.toISOString())
+        : Promise.resolve({ data: [], error: null });
+    const [cashRes, priorRes, vouchersRes] = await Promise.all([
       q,
+      priorQuery,
       supabase
         .from('vouchers')
         .select('*')
@@ -1845,7 +1855,9 @@ async function renderReports() {
         .limit(100),
     ]);
     if (cashRes.error) throw cashRes.error;
+    if (priorRes.error) throw priorRes.error;
     cashRows = cashRes.data || [];
+    priorCashRows = priorRes.data || [];
     if (vouchersRes.error) {
       vouchersFetchError = vouchersRes.error.message || t('common.genericError');
     } else {
@@ -2053,6 +2065,195 @@ async function renderReports() {
     <p class="text-xs mt-muted mt-2">${escapeHTML(period === 'all' ? t('reports.groupedByMonth') : t('reports.groupedByDay'))}</p>
   </section>`;
 
+  const openingBalance = priorCashRows.reduce((sum, r) => {
+    const amt = Number(r.amount || 0);
+    if (r.transaction_type === 'income') return sum + amt;
+    if (r.transaction_type === 'expense') return sum - amt;
+    return sum;
+  }, 0);
+
+  let runningBalance = openingBalance;
+  let balanceChartPoints = [];
+  const balanceRawSeries = chartData.map(([key, v], idx) => {
+    const net = v.income - v.expense;
+    runningBalance += net;
+    return {
+      idx,
+      key,
+      label: labelFor(key),
+      balance: runningBalance,
+      net,
+      income: v.income,
+      expense: v.expense,
+    };
+  });
+  const closingBalance = balanceRawSeries.length
+    ? balanceRawSeries[balanceRawSeries.length - 1].balance
+    : openingBalance;
+  const netPeriodChange = closingBalance - openingBalance;
+  const balanceHigh = balanceRawSeries.length
+    ? Math.max(...balanceRawSeries.map((p) => p.balance))
+    : openingBalance;
+  const balanceLow = balanceRawSeries.length
+    ? Math.min(...balanceRawSeries.map((p) => p.balance))
+    : openingBalance;
+
+  const formatSignedCurrency = (val) => {
+    if (val > 0) return `+${formatCurrency(val)}`;
+    if (val < 0) return `-${formatCurrency(Math.abs(val))}`;
+    return formatCurrency(0);
+  };
+
+  const compactAxisFmt = new Intl.NumberFormat(intlLoc, {
+    notation: 'compact',
+    maximumFractionDigits: 1,
+  });
+  const formatAxisCurrency = (val) => compactAxisFmt.format(Math.round(val));
+
+  const balanceChartHTML = balanceRawSeries.length
+    ? (() => {
+        const bHeight = 196;
+        const bPadTop = 18;
+        const bPadBottom = 28;
+        const bPadLeft = 58;
+        const bPadRight = 24;
+        const bPlotH = bHeight - bPadTop - bPadBottom;
+        const bStepX = period === 'day' ? 84 : period === 'week' ? 72 : period === 'month' ? 56 : 64;
+        const bWidth = Math.max(480, bPadLeft + bPadRight + Math.max(0, balanceRawSeries.length - 1) * bStepX);
+
+        const rawMin = Math.min(...balanceRawSeries.map((p) => p.balance));
+        const rawMax = Math.max(...balanceRawSeries.map((p) => p.balance));
+        let yMin = rawMin;
+        let yMax = rawMax;
+        if (rawMin === rawMax) {
+          const pad = Math.max(1000, Math.abs(rawMin) * 0.2);
+          yMin = rawMin - pad;
+          yMax = rawMax + pad;
+        } else {
+          const span = rawMax - rawMin;
+          yMin = rawMin - span * 0.12;
+          yMax = rawMax + span * 0.12;
+        }
+        const ySpan = Math.max(1, yMax - yMin);
+        const yFor = (val) => bPadTop + bPlotH - ((val - yMin) / ySpan) * bPlotH;
+
+        const points = balanceRawSeries.map((p, idx) => {
+          const x =
+            balanceRawSeries.length === 1
+              ? bPadLeft + (bWidth - bPadLeft - bPadRight) / 2
+              : bPadLeft + (idx * (bWidth - bPadLeft - bPadRight)) / (balanceRawSeries.length - 1);
+          const y = yFor(p.balance);
+          return { ...p, x, y };
+        });
+        balanceChartPoints = points;
+
+        const polylineStr = points.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+        const baselineY = (bPadTop + bPlotH).toFixed(1);
+        const areaStr =
+          points.length > 1
+            ? `${points[0].x.toFixed(1)},${baselineY} ${polylineStr} ${points[points.length - 1].x.toFixed(1)},${baselineY}`
+            : '';
+
+        const yTicks = [yMax, (yMax + yMin) / 2, yMin];
+        const bGridLines = yTicks
+          .map((tickVal, tIdx) => {
+            const y = yFor(tickVal).toFixed(1);
+            return `
+              <line x1="${bPadLeft}" y1="${y}" x2="${bWidth - bPadRight}" y2="${y}" stroke="var(--mt-border)" stroke-width="1" stroke-dasharray="${tIdx === 2 ? 'none' : '3 3'}" />
+              <text x="${bPadLeft - 8}" y="${(Number(y) + 4).toFixed(1)}" text-anchor="end" font-size="10" font-family="var(--mt-font-mono)" fill="var(--mt-text-muted)">${escapeHTML(formatAxisCurrency(tickVal))}</text>
+            `;
+          })
+          .join('');
+
+        const zeroLine =
+          yMin < 0 && yMax > 0
+            ? `<line x1="${bPadLeft}" y1="${yFor(0).toFixed(1)}" x2="${bWidth - bPadRight}" y2="${yFor(0).toFixed(1)}" stroke="var(--mt-text-muted)" stroke-width="1" stroke-dasharray="4 2" opacity="0.6" />`
+            : '';
+
+        const bGuides = points
+          .map(
+            (p) =>
+              `<line data-balance-guide="${p.idx}" class="mt-chart-guide" x1="${p.x.toFixed(1)}" y1="${bPadTop}" x2="${p.x.toFixed(1)}" y2="${baselineY}" stroke="var(--mt-accent)" stroke-width="1.5" stroke-dasharray="3 3" />`
+          )
+          .join('');
+
+        const bDots = points
+          .map(
+            (p) =>
+              `<circle data-balance-dot="${p.idx}" class="mt-chart-dot" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4.5" fill="var(--mt-accent)" stroke="var(--mt-surface)" stroke-width="2"><title>${escapeHTML(p.label)} | ${escapeHTML(t('reports.balancePointLabel', { amount: formatCurrency(p.balance) }))} (${escapeHTML(formatSignedCurrency(p.net))})</title></circle>`
+          )
+          .join('');
+
+        const hitHalf = points.length > 1 ? Math.max(22, (points[1].x - points[0].x) / 2) : Math.max(44, (bWidth - bPadLeft) / 2);
+        const bHitTargets = points
+          .map((p) => {
+            const rx = Math.max(bPadLeft, p.x - hitHalf);
+            const rw = Math.min(bWidth - rx, hitHalf * 2);
+            const aria = `${p.label} | ${t('reports.balancePointLabel', { amount: formatCurrency(p.balance) })}, ${t('reports.balanceDeltaLabel', { amount: formatSignedCurrency(p.net) })}`;
+            return `<rect data-balance-hit="${p.idx}" class="mt-chart-hit-col" x="${rx.toFixed(1)}" y="0" width="${rw.toFixed(1)}" height="${bHeight}" fill="transparent" tabindex="0" role="button" aria-label="${escapeHTML(aria)}"><title>${escapeHTML(aria)}</title></rect>`;
+          })
+          .join('');
+
+        const bXLabels = points
+          .map(
+            (p) =>
+              `<text x="${p.x.toFixed(1)}" y="${bHeight - 8}" text-anchor="middle" font-size="11" fill="var(--mt-text-muted)" pointer-events="none">${escapeHTML(p.label)}</text>`
+          )
+          .join('');
+
+        return `<svg id="reports-balance-chart-svg" role="img" aria-label="${escapeHTML(t('reports.balanceTrendAria'))}" width="${bWidth}" height="${bHeight}" viewBox="0 0 ${bWidth} ${bHeight}" class="block min-w-full">
+          <defs>
+            <linearGradient id="mt-balance-area-grad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="var(--mt-accent)" stop-opacity="0.18" />
+              <stop offset="100%" stop-color="var(--mt-accent)" stop-opacity="0" />
+            </linearGradient>
+          </defs>
+          ${bGridLines}
+          ${zeroLine}
+          ${bGuides}
+          ${areaStr ? `<polygon fill="url(#mt-balance-area-grad)" points="${areaStr}" />` : ''}
+          ${points.length > 1 ? `<polyline fill="none" stroke="var(--mt-accent)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${polylineStr}" />` : ''}
+          ${bDots}
+          ${bXLabels}
+          ${bHitTargets}
+        </svg>`;
+      })()
+    : `<p class="text-xs mt-muted p-4">${escapeHTML(t('reports.noTransactions'))}</p>`;
+
+  const netChangeClass =
+    netPeriodChange > 0 ? 'mt-success-text' : netPeriodChange < 0 ? 'mt-danger-text' : 'mt-text';
+
+  const balanceChartCard = `<section class="mt-card p-4 min-w-0">
+    <div class="flex flex-wrap items-start justify-between gap-3 mb-2">
+      <div>
+        <h3 class="font-bold text-sm mt-text">${escapeHTML(t('reports.balanceTrendTitle'))}</h3>
+        <p class="text-xs mt-muted mt-0.5">${escapeHTML(period === 'all' ? t('reports.groupedByMonth') : t('reports.groupedByDay'))}</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-mono-code">
+        <span class="mt-muted">${escapeHTML(t('reports.balanceOpening'))}: <b class="mt-text">${escapeHTML(formatCurrency(openingBalance))}</b></span>
+        <span class="mt-muted">${escapeHTML(t('reports.balanceClosing'))}: <b class="mt-text">${escapeHTML(formatCurrency(closingBalance))}</b></span>
+        <span class="mt-muted">${escapeHTML(t('reports.balanceNetChange'))}: <b class="${netChangeClass}">${escapeHTML(formatSignedCurrency(netPeriodChange))}</b></span>
+      </div>
+    </div>
+    ${
+      balanceChartPoints.length
+        ? `<div id="reports-balance-readout" class="mt-chart-readout" aria-live="polite">
+            <span class="mt-muted">${escapeHTML(t('reports.balanceChartHint'))}</span>
+          </div>`
+        : ''
+    }
+    <div class="overflow-x-auto">
+      <div class="min-w-full" style="min-height:196px">${balanceChartHTML}</div>
+    </div>
+    ${
+      balanceChartPoints.length
+        ? `<p class="text-xs mt-muted font-mono-code mt-2">${escapeHTML(
+            t('reports.balanceRangeNote', { high: formatCurrency(balanceHigh), low: formatCurrency(balanceLow) })
+          )}</p>`
+        : ''
+    }
+  </section>`;
+
   const cashCharts = `<div class="grid grid-cols-1 md:grid-cols-3 gap-3 items-stretch">${chart}${pie(incomeRows, t('reports.incomeCategories'), ['reparasi', 'custom'])}${pie(expenseRows, t('reports.expenseCategories'))}</div>`;
   const moneyCard = (label, value, sub) =>
     `<article class="mt-card p-4">
@@ -2063,6 +2264,7 @@ async function renderReports() {
 
   target.innerHTML = `
     ${cashErrorBanner}
+    ${balanceChartCard}
     ${cashCharts}
     <div class="mt-reports-kpi-grid">
       ${moneyCard(t('reports.orderValue'), totalSales, t('reports.orderValueSub', { count: inRange.length }))}
@@ -2157,6 +2359,42 @@ async function renderReports() {
   `;
 
   target.querySelector('[data-retry-reports]')?.addEventListener('click', renderReports);
+
+  const balanceSvg = target.querySelector('#reports-balance-chart-svg');
+  const balanceReadout = target.querySelector('#reports-balance-readout');
+  if (balanceSvg && balanceReadout && balanceChartPoints.length) {
+    const activateBalancePoint = (idx) => {
+      const pt = balanceChartPoints[idx];
+      if (!pt) return;
+      balanceSvg.querySelectorAll('[data-balance-guide]').forEach((el) => {
+        el.classList.toggle('is-active', Number(el.getAttribute('data-balance-guide')) === idx);
+      });
+      balanceSvg.querySelectorAll('[data-balance-dot]').forEach((el) => {
+        el.classList.toggle('is-active', Number(el.getAttribute('data-balance-dot')) === idx);
+      });
+      const deltaClass = pt.net > 0 ? 'mt-success-text' : pt.net < 0 ? 'mt-danger-text' : 'mt-muted';
+      balanceReadout.innerHTML = `
+        <span class="mt-chart-readout-date">${escapeHTML(pt.label)}</span>
+        <span class="mt-chart-readout-values">
+          <span class="mt-text">${escapeHTML(t('reports.balancePointLabel', { amount: formatCurrency(pt.balance) }))}</span>
+          <span class="${deltaClass}">${escapeHTML(t('reports.balanceDeltaLabel', { amount: formatSignedCurrency(pt.net) }))}</span>
+        </span>
+      `;
+    };
+    balanceSvg.querySelectorAll('[data-balance-hit]').forEach((rect) => {
+      const idx = Number(rect.getAttribute('data-balance-hit'));
+      rect.addEventListener('pointerenter', () => activateBalancePoint(idx));
+      rect.addEventListener('pointerdown', () => activateBalancePoint(idx));
+      rect.addEventListener('click', () => activateBalancePoint(idx));
+      rect.addEventListener('focus', () => activateBalancePoint(idx));
+      rect.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Enter' || ev.key === ' ') {
+          ev.preventDefault();
+          activateBalancePoint(idx);
+        }
+      });
+    });
+  }
 
   const chartSvg = target.querySelector('#reports-line-chart-svg');
   const chartReadout = target.querySelector('#reports-line-readout');

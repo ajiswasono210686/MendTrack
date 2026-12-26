@@ -3002,6 +3002,13 @@ html[data-theme="dark"] .mt-badge-warranty {
   stroke-width: 2.5;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .mt-chart-guide,
+  .mt-chart-dot {
+    transition: none;
+  }
+}
+
 .mt-pie-layout {
   display: flex;
   flex-direction: column;
