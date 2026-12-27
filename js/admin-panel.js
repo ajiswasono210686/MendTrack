@@ -22,6 +22,7 @@ import {
   mapTenantToSettings,
   fetchStoreSettings,
   persistStoreSettings,
+  persistCashBalanceTarget,
   parseEmbedAllowedDomainsText,
   applyStoreIdentity,
   fetchServices,
@@ -2223,10 +2224,52 @@ async function renderReports() {
   const netChangeClass =
     netPeriodChange > 0 ? 'mt-success-text' : netPeriodChange < 0 ? 'mt-danger-text' : 'mt-text';
 
+  const cashBalanceTarget = Math.max(0, Number(workshopSettings.CASH_BALANCE_TARGET || 0));
+  const hasCashTarget = cashBalanceTarget > 0;
+  const rawTargetPct = hasCashTarget ? (closingBalance / cashBalanceTarget) * 100 : 0;
+  const clampedTargetPct = Math.max(0, Math.min(100, rawTargetPct));
+  const formattedTargetPct = new Intl.NumberFormat(intlLoc, { maximumFractionDigits: 1 }).format(
+    Math.max(0, rawTargetPct)
+  );
+  const isTargetReached = hasCashTarget && closingBalance >= cashBalanceTarget;
+
+  const balanceTargetHero = `<div class="mt-balance-target-hero">
+    <div class="min-w-0 flex-1">
+      <p class="text-xs font-semibold mt-muted">${escapeHTML(t('reports.balanceTargetTitle'))}</p>
+      <p class="mt-balance-target-amount mt-1">${escapeHTML(formatCurrency(cashBalanceTarget))}</p>
+      ${
+        hasCashTarget
+          ? `<div class="mt-target-progress-track" role="progressbar" aria-valuenow="${Math.round(clampedTargetPct)}" aria-valuemin="0" aria-valuemax="100" aria-label="${escapeHTML(t('reports.balanceTargetTitle'))}">
+              <div class="mt-target-progress-fill ${isTargetReached ? 'is-reached' : ''}" style="width:${clampedTargetPct.toFixed(1)}%"></div>
+            </div>`
+          : `<p class="text-xs mt-muted mt-1">${escapeHTML(t('reports.balanceTargetUnset'))}</p>`
+      }
+    </div>
+    ${
+      hasCashTarget
+        ? `<div class="text-left sm:text-right shrink-0 font-mono-code">
+            <p class="text-sm font-bold ${isTargetReached ? 'mt-success-text' : 'mt-accent'}">${escapeHTML(
+              t('reports.balanceTargetPercent', { pct: formattedTargetPct })
+            )}</p>
+            <p class="text-xs mt-muted mt-1">${escapeHTML(t('reports.balanceClosing'))}: <b class="mt-text">${escapeHTML(formatCurrency(closingBalance))}</b></p>
+          </div>`
+        : ''
+    }
+  </div>`;
+
   const balanceChartCard = `<section class="mt-card p-4 min-w-0">
-    <div class="flex flex-wrap items-start justify-between gap-3 mb-2">
+    <div class="flex flex-wrap items-start justify-between gap-3 mb-3">
       <div>
-        <h3 class="font-bold text-sm mt-text">${escapeHTML(t('reports.balanceTrendTitle'))}</h3>
+        <div class="flex flex-wrap items-center gap-2">
+          <h3 class="font-bold text-sm mt-text">${escapeHTML(t('reports.balanceTrendTitle'))}</h3>
+          ${
+            hasCashTarget
+              ? `<span class="mt-balance-pct-pill ${isTargetReached ? 'is-reached' : ''}">${escapeHTML(
+                  t('reports.balanceHeaderPct', { pct: formattedTargetPct })
+                )}</span>`
+              : ''
+          }
+        </div>
         <p class="text-xs mt-muted mt-0.5">${escapeHTML(period === 'all' ? t('reports.groupedByMonth') : t('reports.groupedByDay'))}</p>
       </div>
       <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-mono-code">
@@ -2235,6 +2278,7 @@ async function renderReports() {
         <span class="mt-muted">${escapeHTML(t('reports.balanceNetChange'))}: <b class="${netChangeClass}">${escapeHTML(formatSignedCurrency(netPeriodChange))}</b></span>
       </div>
     </div>
+    ${balanceTargetHero}
     ${
       balanceChartPoints.length
         ? `<div id="reports-balance-readout" class="mt-chart-readout" aria-live="polite">
@@ -4008,6 +4052,14 @@ function bindGlobalEvents() {
   bindOrderDatePicker();
   bindQuoteDatePicker();
   document.getElementById('cash-period')?.addEventListener('change', renderCash);
+  document.getElementById('cash-search-input')?.addEventListener('input', debounce(renderCashTransactionsList, 150));
+  document.getElementById('cash-target-save-btn')?.addEventListener('click', handleSaveCashTarget);
+  document.getElementById('cash-target-input')?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      handleSaveCashTarget();
+    }
+  });
   document.getElementById('cash-add-btn')?.addEventListener('click', () => openCashModal(null));
   document.getElementById('cash-modal-close')?.addEventListener('click', closeCashModal);
   document.getElementById('cash-modal')?.addEventListener('click', (e) => {
@@ -8568,10 +8620,170 @@ function cashPeriodStart(period) {
   return period === 'all' ? null : start;
 }
 
+let lastCashTotalBalance = 0;
+
+function updateCashBalanceTargetNote() {
+  const noteEl = document.getElementById('cash-balance-target-note');
+  if (!noteEl) return;
+  const targetVal = Math.max(0, Number(workshopSettings.CASH_BALANCE_TARGET || 0));
+  if (targetVal <= 0) {
+    noteEl.classList.add('hidden');
+    noteEl.textContent = '';
+    return;
+  }
+  const pct = Math.max(0, (lastCashTotalBalance / targetVal) * 100);
+  const pctStr = new Intl.NumberFormat(getIntlLocale(), { maximumFractionDigits: 1 }).format(pct);
+  noteEl.textContent = t('cash.targetProgressInline', {
+    target: formatCurrency(targetVal),
+    pct: pctStr,
+  });
+  noteEl.classList.remove('hidden');
+}
+
+async function handleSaveCashTarget() {
+  const input = document.getElementById('cash-target-input');
+  const btn = document.getElementById('cash-target-save-btn');
+  const feedbackEl = document.getElementById('cash-target-feedback');
+  const tenantId = getActiveTenantId();
+  if (!input || !btn || !tenantId) return;
+
+  const parsed = Math.max(0, Math.round(Number(input.value || 0)));
+  btn.disabled = true;
+  const labelSpan = btn.querySelector('span');
+  if (labelSpan) labelSpan.textContent = t('cash.targetSavingBtn');
+  if (feedbackEl) {
+    feedbackEl.classList.add('hidden');
+    feedbackEl.textContent = '';
+  }
+
+  try {
+    const saved = await persistCashBalanceTarget(tenantId, parsed);
+    workshopSettings.CASH_BALANCE_TARGET = saved;
+    input.value = saved > 0 ? String(saved) : '';
+    updateCashBalanceTargetNote();
+    if (feedbackEl) {
+      feedbackEl.textContent = t('cash.targetSaved');
+      feedbackEl.className = 'text-xs mt-1 mt-success-text font-medium';
+    }
+  } catch (err) {
+    if (feedbackEl) {
+      feedbackEl.textContent = t('cash.targetSaveFailed', { message: err?.message || t('common.genericError') });
+      feedbackEl.className = 'text-xs mt-1 mt-danger-text font-medium';
+    }
+  } finally {
+    btn.disabled = false;
+    if (labelSpan) labelSpan.textContent = t('cash.targetSaveBtn');
+  }
+}
+
+function renderCashTransactionsList() {
+  const target = document.getElementById('cash-transactions');
+  const tenantId = getActiveTenantId();
+  if (!target || !tenantId) return;
+
+  const rawQuery = String(document.getElementById('cash-search-input')?.value || '').trim();
+  const q = rawQuery.toLocaleLowerCase();
+
+  const decorated = currentCashRows.map((x) => {
+    const linkedOrder = x.order_id ? allOrders.find((o) => o.id === x.order_id) : null;
+    const customerName = String(linkedOrder?.customer_name || '').trim();
+    let label = x.description || getCashCategoryLabel(x.category);
+    if (customerName && !label.toLocaleLowerCase().includes(customerName.toLocaleLowerCase())) {
+      label = `${label} - ${customerName}`;
+    }
+    const categoryLabel = getCashCategoryLabel(x.category);
+    const methodLabel = getPaymentMethodLabel(x.payment_method || 'Tunai');
+    const sourceLabel =
+      x.source_type === 'shop_order'
+        ? t('cash.sourceShop')
+        : x.order_id
+          ? t('cash.sourceOrder')
+          : t('cash.sourceManual');
+    const dateLabel = formatDateID(x.occurred_at, true);
+    const searchHaystack = `${label} ${categoryLabel} ${methodLabel} ${sourceLabel} ${dateLabel} ${x.amount || ''}`.toLocaleLowerCase();
+    return { x, label, categoryLabel, methodLabel, sourceLabel, dateLabel, searchHaystack };
+  });
+
+  const filtered = q ? decorated.filter((item) => item.searchHaystack.includes(q)) : decorated;
+  const allowCashDelete = canDeleteCash();
+  const allowCashEdit = isAdminOrOwnerRole();
+
+  target.innerHTML = filtered.length
+    ? filtered
+        .map(({ x, label, categoryLabel, methodLabel, sourceLabel, dateLabel }) => {
+          const isManualRow = x.source_type === 'manual' && !x.order_id;
+          const canEditRow = allowCashEdit && isManualRow;
+          const canDeleteRow = allowCashDelete && isManualRow;
+          return `<div class="flex items-center justify-between gap-3 py-3 border-b last:border-0" style="border-color: var(--mt-border);">
+            <div class="min-w-0">
+              <p class="text-sm font-semibold mt-text">${escapeHTML(label)}</p>
+              <p class="text-xs mt-muted">${escapeHTML(dateLabel)} · ${escapeHTML(categoryLabel)} · ${escapeHTML(methodLabel)} · ${escapeHTML(sourceLabel)}</p>
+            </div>
+            <div class="mt-cash-row-right">
+              <b class="text-sm font-mono-code whitespace-nowrap ${x.transaction_type === 'income' ? 'mt-success-text' : 'mt-danger-text'}">${x.transaction_type === 'income' ? '+' : '-'}${escapeHTML(formatCurrency(x.amount))}</b>
+              ${
+                canEditRow
+                  ? `<button type="button" data-edit-cash="${escapeHTML(x.id)}" title="${escapeHTML(t('cash.editBtn'))}" aria-label="${escapeHTML(t('cash.editAria', { desc: label }))}" class="mt-btn-icon mt-btn-secondary">
+                      <i data-lucide="pencil" class="w-4 h-4" aria-hidden="true"></i>
+                    </button>`
+                  : ''
+              }
+              ${
+                canDeleteRow
+                  ? `<button type="button" data-delete-cash="${escapeHTML(x.id)}" data-delete-cash-desc="${escapeHTML(label)}" data-delete-cash-amount="${escapeHTML(formatCurrency(x.amount))}" title="${escapeHTML(t('cash.deleteBtn'))}" aria-label="${escapeHTML(t('cash.deleteAria', { desc: label }))}" class="mt-btn-icon mt-btn-danger-ghost">
+                      <i data-lucide="trash-2" class="w-4 h-4" aria-hidden="true"></i>
+                    </button>`
+                  : ''
+              }
+            </div>
+          </div>`;
+        })
+        .join('')
+    : `<p class="text-sm mt-muted py-5 text-center">${escapeHTML(
+        q ? t('cash.noSearchMatches', { query: rawQuery }) : t('reports.noTransactions')
+      )}</p>`;
+
+  target.querySelectorAll('[data-edit-cash]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const txId = btn.getAttribute('data-edit-cash');
+      const tx = currentCashRows.find((row) => row.id === txId);
+      if (tx) openCashModal(tx);
+    });
+  });
+
+  target.querySelectorAll('[data-delete-cash]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const txId = btn.getAttribute('data-delete-cash');
+      const desc = btn.getAttribute('data-delete-cash-desc') || '';
+      const amountLabel = btn.getAttribute('data-delete-cash-amount') || '';
+      if (!txId || !confirm(t('cash.deleteConfirm', { desc, amount: amountLabel }))) return;
+      btn.disabled = true;
+      try {
+        const { error: delErr } = await supabase.rpc('delete_manual_cash_transaction', {
+          p_tenant_id: tenantId,
+          p_transaction_id: txId,
+        });
+        if (delErr) throw delErr;
+        await renderCash();
+      } catch (err) {
+        alert(t('cash.deleteFailed', { message: err.message || t('common.genericError') }));
+        btn.disabled = false;
+      }
+    });
+  });
+
+  if (window.lucide) window.lucide.createIcons();
+}
+
 async function renderCash() {
   const target = document.getElementById('cash-transactions');
   const tenantId = getActiveTenantId();
   if (!target || !tenantId) return;
+  const targetInput = document.getElementById('cash-target-input');
+  if (targetInput && document.activeElement !== targetInput) {
+    const savedTarget = Math.max(0, Number(workshopSettings.CASH_BALANCE_TARGET || 0));
+    targetInput.value = savedTarget > 0 ? String(savedTarget) : '';
+  }
   target.innerHTML = `<p class="text-sm mt-muted" role="status">${escapeHTML(t('cash.loading'))}</p>`;
   try {
     const period = document.getElementById('cash-period')?.value || 'week';
@@ -8602,82 +8814,13 @@ async function renderCash() {
       (a, x) => a + (x.transaction_type === 'income' ? 1 : -1) * Number(x.amount || 0),
       0
     );
+    lastCashTotalBalance = balance;
 
     document.getElementById('cash-income').textContent = formatCurrency(periodIncome);
     document.getElementById('cash-expense').textContent = formatCurrency(periodExpense);
     document.getElementById('cash-balance').textContent = formatCurrency(balance);
-
-    const allowCashDelete = canDeleteCash();
-    const allowCashEdit = isAdminOrOwnerRole();
-    target.innerHTML = rows.length
-      ? rows
-          .map((x) => {
-            const linkedOrder = x.order_id ? allOrders.find((o) => o.id === x.order_id) : null;
-            const customerName = String(linkedOrder?.customer_name || '').trim();
-            let label = x.description || getCashCategoryLabel(x.category);
-            if (customerName && !label.toLocaleLowerCase().includes(customerName.toLocaleLowerCase())) {
-              label = `${label} - ${customerName}`;
-            }
-            const isManualRow = x.source_type === 'manual' && !x.order_id;
-            const canEditRow = allowCashEdit && isManualRow;
-            const canDeleteRow = allowCashDelete && isManualRow;
-            return `<div class="flex items-center justify-between gap-3 py-3 border-b last:border-0" style="border-color: var(--mt-border);">
-              <div class="min-w-0">
-                <p class="text-sm font-semibold mt-text">${escapeHTML(label)}</p>
-                <p class="text-xs mt-muted">${escapeHTML(formatDateID(x.occurred_at, true))} · ${escapeHTML(getCashCategoryLabel(x.category))} · ${escapeHTML(getPaymentMethodLabel(x.payment_method || 'Tunai'))} · ${escapeHTML(x.source_type === 'shop_order' ? t('cash.sourceShop') : x.order_id ? t('cash.sourceOrder') : t('cash.sourceManual'))}</p>
-              </div>
-              <div class="mt-cash-row-right">
-                <b class="text-sm font-mono-code whitespace-nowrap ${x.transaction_type === 'income' ? 'mt-success-text' : 'mt-danger-text'}">${x.transaction_type === 'income' ? '+' : '-'}${escapeHTML(formatCurrency(x.amount))}</b>
-                ${
-                  canEditRow
-                    ? `<button type="button" data-edit-cash="${escapeHTML(x.id)}" title="${escapeHTML(t('cash.editBtn'))}" aria-label="${escapeHTML(t('cash.editAria', { desc: label }))}" class="mt-btn-icon mt-btn-secondary">
-                        <i data-lucide="pencil" class="w-4 h-4" aria-hidden="true"></i>
-                      </button>`
-                    : ''
-                }
-                ${
-                  canDeleteRow
-                    ? `<button type="button" data-delete-cash="${escapeHTML(x.id)}" data-delete-cash-desc="${escapeHTML(label)}" data-delete-cash-amount="${escapeHTML(formatCurrency(x.amount))}" title="${escapeHTML(t('cash.deleteBtn'))}" aria-label="${escapeHTML(t('cash.deleteAria', { desc: label }))}" class="mt-btn-icon mt-btn-danger-ghost">
-                        <i data-lucide="trash-2" class="w-4 h-4" aria-hidden="true"></i>
-                      </button>`
-                    : ''
-                }
-              </div>
-            </div>`;
-          })
-          .join('')
-      : `<p class="text-sm mt-muted py-5 text-center">${escapeHTML(t('reports.noTransactions'))}</p>`;
-
-    target.querySelectorAll('[data-edit-cash]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const txId = btn.getAttribute('data-edit-cash');
-        const tx = currentCashRows.find((row) => row.id === txId);
-        if (tx) openCashModal(tx);
-      });
-    });
-
-    target.querySelectorAll('[data-delete-cash]').forEach((btn) => {
-      btn.addEventListener('click', async () => {
-        const txId = btn.getAttribute('data-delete-cash');
-        const desc = btn.getAttribute('data-delete-cash-desc') || '';
-        const amountLabel = btn.getAttribute('data-delete-cash-amount') || '';
-        if (!txId || !confirm(t('cash.deleteConfirm', { desc, amount: amountLabel }))) return;
-        btn.disabled = true;
-        try {
-          const { error: delErr } = await supabase.rpc('delete_manual_cash_transaction', {
-            p_tenant_id: tenantId,
-            p_transaction_id: txId,
-          });
-          if (delErr) throw delErr;
-          await renderCash();
-        } catch (err) {
-          alert(t('cash.deleteFailed', { message: err.message || t('common.genericError') }));
-          btn.disabled = false;
-        }
-      });
-    });
-
-    if (window.lucide) window.lucide.createIcons();
+    updateCashBalanceTargetNote();
+    renderCashTransactionsList();
   } catch (err) {
     target.innerHTML = `<div role="alert" class="text-sm mt-danger-text flex items-center justify-between gap-2">
       <span>${escapeHTML(t('cash.loadFailed', { message: err.message || '' }))}</span>

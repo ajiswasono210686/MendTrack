@@ -753,26 +753,43 @@
       </section>
 
       <section id="cash-page" class="hidden space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-          <div class="sm:w-52">
-            <label for="cash-period" data-i18n="cash.periodLabel" class="block text-xs font-semibold mt-text mb-1">Periode kas</label>
-            <select id="cash-period" class="mt-select">
-              <option value="day" data-i18n="period.day">Hari ini</option>
-              <option value="week" selected data-i18n="period.week">7 hari terakhir</option>
-              <option value="month" data-i18n="period.month">Bulan ini</option>
-              <option value="all" data-i18n="period.all">Semua waktu</option>
-            </select>
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 flex-1">
+            <div>
+              <label for="cash-period" data-i18n="cash.periodLabel" class="block text-xs font-semibold mt-text mb-1">Periode kas</label>
+              <select id="cash-period" class="mt-select">
+                <option value="day" data-i18n="period.day">Hari ini</option>
+                <option value="week" selected data-i18n="period.week">7 hari terakhir</option>
+                <option value="month" data-i18n="period.month">Bulan ini</option>
+                <option value="all" data-i18n="period.all">Semua waktu</option>
+              </select>
+            </div>
+            <div>
+              <label for="cash-search-input" data-i18n="cash.searchLabel" class="block text-xs font-semibold mt-text mb-1">Cari transaksi kas</label>
+              <input id="cash-search-input" type="search" data-i18n-placeholder="cash.searchPlaceholder" placeholder="Keterangan, kategori, metode, atau pelanggan..." class="mt-input" />
+            </div>
+            <div>
+              <label for="cash-target-input" data-i18n="cash.targetLabel" class="block text-xs font-semibold mt-text mb-1">Target saldo kas</label>
+              <div class="flex items-center gap-2">
+                <input id="cash-target-input" type="number" min="0" step="50000" inputmode="numeric" data-i18n-placeholder="cash.targetPlaceholder" placeholder="Contoh: 10000000" class="mt-input font-mono-code flex-1 min-w-0" />
+                <button id="cash-target-save-btn" type="button" class="mt-btn mt-btn-secondary shrink-0 text-xs">
+                  <span data-i18n="cash.targetSaveBtn">Simpan</span>
+                </button>
+              </div>
+            </div>
           </div>
           <button id="cash-add-btn" type="button" class="mt-btn mt-btn-primary shrink-0">
             <i data-lucide="plus" class="w-4 h-4" aria-hidden="true"></i>
             <span data-i18n="cash.addBtn">Tambah Kas</span>
           </button>
         </div>
+        <p id="cash-target-feedback" role="status" aria-live="polite" class="hidden text-xs"></p>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <article class="mt-card p-4">
             <p data-i18n="cash.balance" class="text-xs font-semibold mt-muted">Saldo kas</p>
             <p id="cash-balance" class="font-mono-code text-xl font-bold mt-text mt-1">Rp 0</p>
             <p data-i18n="cash.balanceSub" class="text-xs mt-muted mt-1">Akumulasi seluruh transaksi kas</p>
+            <p id="cash-balance-target-note" class="hidden text-xs font-mono-code font-semibold mt-accent mt-1"></p>
           </article>
           <article class="mt-card p-4">
             <p data-i18n="cash.incomeLabel" class="text-xs font-semibold mt-muted">Uang masuk</p>

@@ -3009,6 +3009,81 @@ html[data-theme="dark"] .mt-badge-warranty {
   }
 }
 
+.mt-balance-target-hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.25rem;
+  padding: 0.9rem 1rem;
+  margin-bottom: 0.85rem;
+  border-radius: 8px;
+  border: 1px solid var(--mt-border);
+  background-color: var(--mt-surface-muted);
+}
+
+.mt-balance-target-amount {
+  font-family: var(--mt-font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(1.5rem, 3.2vw, 2.25rem);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--mt-ink);
+}
+
+.mt-balance-pct-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.22rem 0.55rem;
+  border-radius: 4px;
+  font-family: var(--mt-font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.75rem;
+  font-weight: 700;
+  background-color: var(--mt-surface);
+  border: 1px solid var(--mt-border);
+  color: var(--mt-accent);
+}
+
+.mt-balance-pct-pill.is-reached {
+  background-color: #dcfce7;
+  border-color: transparent;
+  color: #14532d;
+}
+
+html[data-theme="dark"] .mt-balance-pct-pill.is-reached {
+  background-color: #144936;
+  border-color: transparent;
+  color: #d1fae5;
+}
+
+.mt-target-progress-track {
+  width: 100%;
+  height: 6px;
+  border-radius: 4px;
+  background-color: var(--mt-border);
+  overflow: hidden;
+  margin-top: 0.5rem;
+}
+
+.mt-target-progress-fill {
+  height: 100%;
+  border-radius: 4px;
+  background-color: var(--mt-accent);
+  transition: width 180ms ease;
+}
+
+.mt-target-progress-fill.is-reached {
+  background-color: var(--mt-success-text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mt-target-progress-fill {
+    transition: none;
+  }
+}
+
 .mt-pie-layout {
   display: flex;
   flex-direction: column;

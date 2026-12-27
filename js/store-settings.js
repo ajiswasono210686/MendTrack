@@ -34,10 +34,11 @@ export const DEFAULT_STORE_SETTINGS = {
   SHOP_QRIS_IMAGE_URL: '',
   SHOP_BANK_ACCOUNTS: [],
   SHOP_PAYMENT_NOTE: '',
+  CASH_BALANCE_TARGET: 0,
 };
 
 const TENANT_COLUMNS =
-  'id,slug,name,address,admin_phone,notification_email,tagline,opening_hours,logo_data_url,daily_capacity_minutes,locale,currency,timezone,ticket_prefix,embed_enabled,embed_allow_all_https,embed_allowed_domains,embed_default_mode,embed_default_theme,embed_default_locale,hero_banner_url,instagram_url,tiktok_url,maps_url,maps_embed_url,google_review_url,google_rating,google_review_count,google_reviews,shop_qris_image_url,shop_bank_accounts,shop_payment_note';
+  'id,slug,name,address,admin_phone,notification_email,tagline,opening_hours,logo_data_url,daily_capacity_minutes,locale,currency,timezone,ticket_prefix,embed_enabled,embed_allow_all_https,embed_allowed_domains,embed_default_mode,embed_default_theme,embed_default_locale,hero_banner_url,instagram_url,tiktok_url,maps_url,maps_embed_url,google_review_url,google_rating,google_review_count,google_reviews,shop_qris_image_url,shop_bank_accounts,shop_payment_note,cash_balance_target';
 
 const VALID_HOSTNAME_RE = /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/;
 const VALID_WILDCARD_HOST_RE = /^\*\.(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/;
@@ -234,6 +235,7 @@ export function mapTenantToSettings(data) {
     SHOP_QRIS_IMAGE_URL: sanitizeOptionalHttpUrl(data.shop_qris_image_url || ''),
     SHOP_BANK_ACCOUNTS: sanitizeShopBankAccounts(data.shop_bank_accounts),
     SHOP_PAYMENT_NOTE: String(data.shop_payment_note || '').trim(),
+    CASH_BALANCE_TARGET: Math.max(0, Number(data.cash_balance_target || 0)) || 0,
   };
 }
 
@@ -307,6 +309,17 @@ export async function persistStoreSettings(tenantId, s) {
   };
   const { error } = await supabase.from('tenants').update(payload).eq('id', tenantId);
   if (error) throw error;
+}
+
+export async function persistCashBalanceTarget(tenantId, targetAmount) {
+  if (!tenantId) throw new Error(t('common.noActiveTenant'));
+  const cleanTarget = Math.max(0, Math.round(Number(targetAmount || 0)));
+  const { data, error } = await supabase.rpc('update_cash_balance_target', {
+    p_tenant_id: tenantId,
+    p_target: cleanTarget,
+  });
+  if (error) throw error;
+  return Math.max(0, Number(data ?? cleanTarget) || 0);
 }
 
 export function applyStoreIdentity(doc, settings) {
