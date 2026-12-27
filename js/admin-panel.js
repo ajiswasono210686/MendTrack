@@ -2234,7 +2234,7 @@ async function renderReports() {
   const isTargetReached = hasCashTarget && closingBalance >= cashBalanceTarget;
 
   const balanceTargetHero = `<div class="mt-balance-target-hero">
-    <div class="min-w-0 flex-1">
+    <div class="mt-balance-target-main">
       <p class="text-xs font-semibold mt-muted">${escapeHTML(t('reports.balanceTargetTitle'))}</p>
       <p class="mt-balance-target-amount mt-1">${escapeHTML(formatCurrency(cashBalanceTarget))}</p>
       ${
@@ -2247,11 +2247,11 @@ async function renderReports() {
     </div>
     ${
       hasCashTarget
-        ? `<div class="text-left sm:text-right shrink-0 font-mono-code">
+        ? `<div class="mt-balance-target-side">
             <p class="text-sm font-bold ${isTargetReached ? 'mt-success-text' : 'mt-accent'}">${escapeHTML(
               t('reports.balanceTargetPercent', { pct: formattedTargetPct })
             )}</p>
-            <p class="text-xs mt-muted mt-1">${escapeHTML(t('reports.balanceClosing'))}: <b class="mt-text">${escapeHTML(formatCurrency(closingBalance))}</b></p>
+            <p class="text-xs mt-muted sm:mt-1">${escapeHTML(t('reports.balanceClosing'))}: <b class="mt-text">${escapeHTML(formatCurrency(closingBalance))}</b></p>
           </div>`
         : ''
     }

@@ -3011,10 +3011,9 @@ html[data-theme="dark"] .mt-badge-warranty {
 
 .mt-balance-target-hero {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem 1.25rem;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.75rem;
   padding: 0.9rem 1rem;
   margin-bottom: 0.85rem;
   border-radius: 8px;
@@ -3022,14 +3021,55 @@ html[data-theme="dark"] .mt-badge-warranty {
   background-color: var(--mt-surface-muted);
 }
 
+.mt-balance-target-main {
+  min-width: 0;
+  width: 100%;
+}
+
+.mt-balance-target-side {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--mt-border);
+  font-family: var(--mt-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (min-width: 640px) {
+  .mt-balance-target-hero {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.25rem;
+  }
+
+  .mt-balance-target-main {
+    flex: 1 1 260px;
+    width: auto;
+  }
+
+  .mt-balance-target-side {
+    display: block;
+    flex-shrink: 0;
+    text-align: right;
+    padding-top: 0;
+    border-top: 0;
+  }
+}
+
 .mt-balance-target-amount {
   font-family: var(--mt-font-mono);
   font-variant-numeric: tabular-nums;
-  font-size: clamp(1.5rem, 3.2vw, 2.25rem);
+  font-size: clamp(1.375rem, 3.2vw, 2.25rem);
   font-weight: 800;
   line-height: 1.15;
   letter-spacing: -0.02em;
   color: var(--mt-ink);
+  overflow-wrap: anywhere;
+  max-width: 100%;
 }
 
 .mt-balance-pct-pill {
